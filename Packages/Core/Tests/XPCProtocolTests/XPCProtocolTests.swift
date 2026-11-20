@@ -327,8 +327,8 @@ func request(
 }
 
 @Test func everyMethodIsCoveredByTheEnvelope() {
-    #expect(XPCMethod.allCases.count == 65)
-    #expect(Set(XPCMethod.allCases.map(\.rawValue)).count == 65)
+    #expect(XPCMethod.allCases.count == 71)
+    #expect(Set(XPCMethod.allCases.map(\.rawValue)).count == 71)
 }
 
 @Test func serviceErrorsPropagateTyped() async throws {

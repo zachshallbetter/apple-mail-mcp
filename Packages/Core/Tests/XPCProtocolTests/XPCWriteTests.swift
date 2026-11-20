@@ -326,6 +326,8 @@ final class FakeWriteService: MailWriteService, Sendable {
 }
 
 let writeWireNames = [
+    "organize_messages_v1", "pending_organize_v1", "organize_status_v1", "resume_organize_v1", "reconcile_organize_v1",
+    "cancel_organize_v1",
     "create_draft", "update_draft", "create_reply_draft", "create_forward_draft", "create_redirect_draft",
     "discard_draft", "move_messages", "copy_messages", "set_message_state", "archive_messages", "trash_messages",
     "plan_batch", "apply_plan", "create_mailbox", "rename_mailbox", "delete_mailbox", "request_send",
@@ -578,6 +580,16 @@ let writeWireNames = [
 @Test func followUpCallsGetALongerDeadline() {
     #expect(XPCMailClient.timeout(for: .setFollowUp, default: .seconds(30)) == .seconds(120))
     #expect(XPCMailClient.timeout(for: .cancelFollowUp, default: .seconds(30)) == .seconds(120))
-    #expect(XPCMailClient.timeout(for: .moveMessages, default: .seconds(30)) == .seconds(30))
+    #expect(XPCMailClient.timeout(for: .moveMessages, default: .seconds(30)) == .seconds(120))
     #expect(XPCMailClient.timeout(for: .setFollowUp, default: .seconds(200)) == .seconds(200))
+}
+
+@Suite struct OrganizeDeadlineTests {
+    @Test func organizeTransportLeavesRoomForTheFinalScriptReceipt() {
+        for method: XPCMethod in [.moveMessages, .copyMessages, .setMessageState, .archiveMessages, .trashMessages] {
+            #expect(XPCMailClient.timeout(for: method, default: .seconds(30)) == .seconds(120))
+            #expect(XPCMailClient.timeout(for: method, default: .seconds(180)) == .seconds(180))
+        }
+        #expect(XPCMailClient.timeout(for: .listAccounts, default: .seconds(30)) == .seconds(30))
+    }
 }

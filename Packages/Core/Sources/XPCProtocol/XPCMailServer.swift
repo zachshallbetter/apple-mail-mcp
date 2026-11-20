@@ -121,6 +121,7 @@ enum DecodedCall: Sendable {
             _ = try XPCCodec.decodePayload(EmptyArguments.self, from: payload)
             self = .status
         case .createDraft, .updateDraft, .createReplyDraft, .createForwardDraft, .createRedirectDraft, .discardDraft,
+            .organizeMessages, .pendingOrganize, .organizeStatus, .resumeOrganize, .reconcileOrganize, .cancelOrganize,
             .moveMessages, .copyMessages, .setMessageState, .archiveMessages, .trashMessages, .planBatch, .applyPlan,
             .createMailbox, .renameMailbox, .deleteMailbox, .requestSend, .getSendStatus, .listRules,
             .requestRuleChange, .getRuleChangeStatus, .setFollowUp, .listFollowUps, .cancelFollowUp, .requestSnooze,
@@ -190,6 +191,12 @@ enum WriteCall: Sendable {
         signature: String?)
     case createRedirectDraft(messageID: String, mailboxID: String?, to: [Address])
     case discardDraft(id: String)
+    case organizeMessages(OrganizeRequest)
+    case pendingOrganize
+    case organizeStatus(key: String)
+    case resumeOrganize(key: String)
+    case cancelOrganize(key: String)
+    case reconcileOrganize(key: String)
     case moveMessages(ids: [String], toMailboxID: String)
     case copyMessages(ids: [String], toMailboxID: String)
     case setMessageState(ids: [String], change: MessageStateChange)
@@ -257,6 +264,19 @@ enum WriteCall: Sendable {
             self = .createRedirectDraft(messageID: a.messageID, mailboxID: a.mailboxID, to: a.to)
         case .discardDraft:
             self = .discardDraft(id: try XPCCodec.decodePayload(IDArguments.self, from: payload).id)
+        case .organizeMessages:
+            self = .organizeMessages(try XPCCodec.decodePayload(OrganizeRequest.self, from: payload))
+        case .pendingOrganize:
+            _ = try XPCCodec.decodePayload(EmptyArguments.self, from: payload)
+            self = .pendingOrganize
+        case .organizeStatus:
+            self = .organizeStatus(key: try XPCCodec.decodePayload(IDArguments.self, from: payload).id)
+        case .resumeOrganize:
+            self = .resumeOrganize(key: try XPCCodec.decodePayload(IDArguments.self, from: payload).id)
+        case .cancelOrganize:
+            self = .cancelOrganize(key: try XPCCodec.decodePayload(IDArguments.self, from: payload).id)
+        case .reconcileOrganize:
+            self = .reconcileOrganize(key: try XPCCodec.decodePayload(IDArguments.self, from: payload).id)
         case .moveMessages:
             let a = try XPCCodec.decodePayload(MoveCopyArguments.self, from: payload)
             self = .moveMessages(ids: a.ids, toMailboxID: a.toMailboxID)
@@ -382,6 +402,12 @@ enum WriteCall: Sendable {
             return try DecodedCall.encode(try await service.copyMessages(ids: ids, toMailboxID: toMailboxID))
         case .setMessageState(let ids, let change):
             return try DecodedCall.encode(try await service.setMessageState(ids: ids, change: change))
+        case .organizeMessages(let request): return try DecodedCall.encode(try await service.organizeMessages(request))
+        case .pendingOrganize: return try DecodedCall.encode(try await service.pendingOrganize())
+        case .organizeStatus(let key): return try DecodedCall.encode(try await service.organizeStatus(key: key))
+        case .resumeOrganize(let key): return try DecodedCall.encode(try await service.resumeOrganize(key: key))
+        case .cancelOrganize(let key): return try DecodedCall.encode(try await service.cancelOrganize(key: key))
+        case .reconcileOrganize(let key): return try DecodedCall.encode(try await service.reconcileOrganize(key: key))
         case .archiveMessages(let ids): return try DecodedCall.encode(try await service.archiveMessages(ids: ids))
         case .trashMessages(let ids): return try DecodedCall.encode(try await service.trashMessages(ids: ids))
         case .planBatch(let query, let actions):

@@ -138,6 +138,23 @@ final class ConfirmingWriteService: MailWriteService {
     func setMessageState(ids: [String], change: MessageStateChange) async throws(MailServiceError) -> WriteResult {
         try await inner.setMessageState(ids: ids, change: change)
     }
+    func organizeMessages(_ request: OrganizeRequest) async throws(MailServiceError) -> OrganizeReceipt {
+        try await inner.organizeMessages(request)
+    }
+    func pendingOrganize() async throws(MailServiceError) -> [OrganizeReceipt] { try await inner.pendingOrganize() }
+    func organizeStatus(key: String) async throws(MailServiceError) -> OrganizeReceipt {
+        try await inner.organizeStatus(key: key)
+    }
+    func resumeOrganize(key: String) async throws(MailServiceError) -> OrganizeReceipt {
+        try await inner.resumeOrganize(key: key)
+    }
+    func cancelOrganize(key: String) async throws(MailServiceError) -> OrganizeReceipt {
+        try await inner.cancelOrganize(key: key)
+    }
+    func reconcileOrganize(key: String) async throws(MailServiceError) -> OrganizeReceipt {
+        try await inner.reconcileOrganize(key: key)
+    }
+
     func archiveMessages(ids: [String]) async throws(MailServiceError) -> WriteResult {
         try await inner.archiveMessages(ids: ids)
     }

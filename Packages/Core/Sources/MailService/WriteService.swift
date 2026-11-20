@@ -17,7 +17,7 @@ typealias PolicyDraft = MailPolicy.DraftSnapshot
 /// - The bridge is never called when the gate denies. Allowed and denied attempts are both audited; an allowed
 ///   attempt is audited before the script runs (if that audit write fails nothing runs), its result afterwards.
 /// - Organize calls take up to `WriteResult.maxIDs` IDs, resolve each independently and return one outcome per ID;
-///   one failure never stops the rest. Read-only mode and a disabled send policy refuse the whole call; an account
+///   definitive failures do not stop the rest; uncertainty blocks further organize writes. Read-only mode and a disabled send policy refuse the whole call; an account
 ///   allowlist is applied per ID.
 /// - A message ID with copies in several mailboxes is `ambiguous` (0004) because organize calls take no mailbox.
 /// - Sends re-compose the message from the draft read back from Mail (see `requestSend`).
@@ -48,6 +48,20 @@ public actor AppleMailWriteService: MailWriteService {
     private let planIDs: @Sendable () -> String
     let refresh: Refresh
     private var plans: [String: StoredPlan] = [:]
+    // Production defaults fail closed; only @testable legacy fixtures enable the pre-journal path.
+    var allowsUnjournaledOrganize = false
+    var journalStartup: Task<MailServiceError?, Never>?
+    var journalRunning: Set<String> = []
+    var journalBootSession: @Sendable () throws(MailServiceError) -> String = SystemBootSession.current
+    let journalScope: String
+    let validateJournalOwnership: @Sendable () throws(MailServiceError) -> Void
+
+    // Never evict an uncertain receipt to make room: that could permit a duplicate write.
+    private var uncertainOrganize: [String: (action: BatchAction, outcome: WriteOutcome)] = [:]
+    private var organizing: Set<String> = []
+    var organizeWindow: Duration = .seconds(20)
+    var organizeNow: @Sendable () -> ContinuousClock.Instant = { .now }
+
     /// Rule changes waiting for, or finished with, the user's confirmation (decision 0020; RuleChanges.swift).
     var ruleChanges: [String: RuleChangeRecord] = [:]
     /// Follow-ups and snoozes (decision 0022; FollowUps.swift). Nil refuses those tools.
@@ -72,7 +86,9 @@ public actor AppleMailWriteService: MailWriteService {
         resolver: MailResolver, reader: any MailReadService, bridge: MailScriptBridge, settings: PolicySettings,
         audit: any AuditSink, registry: SendConfirmationRegistry, clock: any PolicyClock = SystemPolicyClock(),
         planIDs: @escaping @Sendable () -> String = AppleMailWriteService.randomPlanID,
-        refresh: @escaping Refresh = { _ in }, timedActions: TimedActionStore? = nil
+        refresh: @escaping Refresh = { _ in }, timedActions: TimedActionStore? = nil,
+        journalScope: String = "authenticated-local-service",
+        validateJournalOwnership: @escaping @Sendable () throws(MailServiceError) -> Void = {}
     ) {
         self.resolver = resolver
         self.reader = reader
@@ -85,6 +101,8 @@ public actor AppleMailWriteService: MailWriteService {
         self.planIDs = planIDs
         self.refresh = refresh
         self.timedActions = timedActions
+        self.journalScope = journalScope
+        self.validateJournalOwnership = validateJournalOwnership
     }
 
     /// `plan_` plus 32 lower-case hex characters from `SystemRandomNumberGenerator`.
@@ -302,15 +320,23 @@ public actor AppleMailWriteService: MailWriteService {
         for message in current where message.mailboxIDs.count == 1 { hints[message.id] = message.mailboxIDs[0] }
         var final: [String: WriteOutcome] = [:]
         var active = current.map(\.id)
-        for action in plan.actions {
-            let outcomes = try await perform(action, ids: active, hints: hints)
+        let admissionDeadline = organizeNow().advanced(by: organizeWindow)
+        for (actionIndex, action) in plan.actions.enumerated() {
+            let outcomes = try await performWorkflow(
+                action, ids: active, hints: hints, context: "plan:\(plan.id):\(actionIndex)",
+                admissionDeadline: admissionDeadline)
             if outcomes.contains(where: { $0.status == .verified || $0.status == .unverified }) {
                 await refresh(active)
             }
             for outcome in outcomes {
                 final[outcome.id] = Self.combined(final[outcome.id], outcome)
+                if outcome.status == .verified, let key = outcome.operationKey,
+                    let receipt = try? await organizeStatus(key: key), let item = receipt.items.first
+                {
+                    hints[outcome.id] = item.destinationID
+                }
             }
-            active = active.filter { final[$0]?.status != .failed }
+            active = active.filter { final[$0]?.status == .verified || final[$0]?.status == .unchanged }
         }
         let result = WriteResult(outcomes: current.compactMap { final[$0.id] })
         let overall: AuditOutcome =
@@ -583,13 +609,24 @@ public actor AppleMailWriteService: MailWriteService {
     func perform(_ action: BatchAction, ids: [String], hints: [String: String]) async throws(MailServiceError)
         -> [WriteOutcome]
     {
+        if !allowsUnjournaledOrganize {
+            switch action {
+            case .move, .archive, .trash:
+                throw .policyDenied(reason: "organize journal key required; legacy batch writers must be upgraded")
+            default: break
+            }
+        }
+        let deadline = organizeNow().advanced(by: organizeWindow)
         var outcomes: [WriteOutcome] = []
         switch action {
         case .move(let to):
             let destination = try await resolver.mailbox(id: to)
             for id in ids {
                 outcomes.append(
-                    await organizeOne(.moveMessages, id: id, mailboxID: hints[id], destination: destination) {
+                    await organizeOne(
+                        .moveMessages, id: id, mailboxID: hints[id], destination: destination, deadline: deadline,
+                        action: action
+                    ) {
                         (m) async throws(MailServiceError) -> WriteOutcome in
                         if m.mailbox.id == destination.id { return WriteOutcome(id: m.id, status: .unchanged) }
                         let back = try await self.bridge.moveMessage(
@@ -601,7 +638,10 @@ public actor AppleMailWriteService: MailWriteService {
             let destination = try await resolver.mailbox(id: to)
             for id in ids {
                 outcomes.append(
-                    await organizeOne(.copyMessages, id: id, mailboxID: hints[id], destination: destination) {
+                    await organizeOne(
+                        .copyMessages, id: id, mailboxID: hints[id], destination: destination, deadline: deadline,
+                        action: action
+                    ) {
                         (m) async throws(MailServiceError) -> WriteOutcome in
                         if m.mailbox.id == destination.id {
                             throw .invalidArgument(
@@ -618,7 +658,10 @@ public actor AppleMailWriteService: MailWriteService {
             for id in ids {
                 var combinedOutcome: WriteOutcome?
                 for mailboxID in await stateTargets(id: id, hint: hints[id]) {
-                    let outcome = await organizeOne(.setMessageState, id: id, mailboxID: mailboxID, destination: nil) {
+                    let outcome = await organizeOne(
+                        .setMessageState, id: id, mailboxID: mailboxID, destination: nil, deadline: deadline,
+                        action: action
+                    ) {
                         (m) async throws(MailServiceError) -> WriteOutcome in
                         let back = try await self.bridge.setState(self.messageRef(m), change: change)
                         return WriteVerifier.stateOutcome(id: m.id, change: change, readBack: back)
@@ -630,7 +673,10 @@ public actor AppleMailWriteService: MailWriteService {
         case .archive:
             for id in ids {
                 outcomes.append(
-                    await organizeOne(.archiveMessages, id: id, mailboxID: hints[id], destination: nil) {
+                    await organizeOne(
+                        .archiveMessages, id: id, mailboxID: hints[id], destination: nil, deadline: deadline,
+                        action: action
+                    ) {
                         (m) async throws(MailServiceError) -> WriteOutcome in
                         guard
                             let archive = try await self.resolver.specialMailbox(accountID: m.accountID, role: .archive)
@@ -644,7 +690,10 @@ public actor AppleMailWriteService: MailWriteService {
         case .trash:
             for id in ids {
                 outcomes.append(
-                    await organizeOne(.trashMessages, id: id, mailboxID: hints[id], destination: nil) {
+                    await organizeOne(
+                        .trashMessages, id: id, mailboxID: hints[id], destination: nil, deadline: deadline,
+                        action: action
+                    ) {
                         (m) async throws(MailServiceError) -> WriteOutcome in
                         let trash = try await self.resolver.specialMailbox(accountID: m.accountID, role: .trash)
                         if m.mailbox.role == .trash { return WriteOutcome(id: m.id, status: .unchanged) }
@@ -660,6 +709,7 @@ public actor AppleMailWriteService: MailWriteService {
     /// Resolve, gate, audit, run, audit. Never throws: every failure is this ID's outcome.
     private func organizeOne(
         _ operation: WriteOperation, id: String, mailboxID: String?, destination: ResolvedMailbox?,
+        deadline: ContinuousClock.Instant, action: BatchAction,
         _ work: (ResolvedMessage) async throws(MailServiceError) -> WriteOutcome
     ) async -> WriteOutcome {
         let message: ResolvedMessage
@@ -675,12 +725,31 @@ public actor AppleMailWriteService: MailWriteService {
         } catch {
             return WriteVerifier.failedOutcome(id: id, error: error)
         }
+        // Re-check after each suspension, including authorization: actors are reentrant.
+        // Receipts are consulted only after resolving identity and applying the policy gate.
+        if let receipt = uncertainOrganize[id], receipt.action == action {
+            try? await record(operation, .unverified, ids: ids, reason: Self.auditReason(for: receipt.outcome))
+            return receipt.outcome
+        }
+        guard organizing.isEmpty, uncertainOrganize.isEmpty else {
+            try? await record(operation, .failed, ids: ids)
+            return WriteVerifier.failedOutcome(id: id, error: .sourceBusy)
+        }
+        guard !Task.isCancelled, organizeNow() < deadline else {
+            try? await record(operation, .failed, ids: ids)
+            return WriteVerifier.failedOutcome(id: id, error: .cancelled)
+        }
+        organizing.insert(id)
+        defer { organizing.remove(id) }
         var outcome: WriteOutcome
         do throws(MailServiceError) {
             outcome = try await work(message)
         } catch {
-            outcome = WriteVerifier.failedOutcome(id: id, error: error)
+            // A running Apple event cannot be recalled. Timeout/cancellation does not prove failure.
+            outcome = WriteOutcome(
+                id: id, status: error == .timeout || error == .cancelled ? .unverified : .failed, error: error)
         }
+        if outcome.status == .unverified { uncertainOrganize[id] = (action, outcome) }
         do throws(MailServiceError) {
             try await record(
                 operation, Self.auditOutcome(outcome), ids: ids, digests: [:],
@@ -688,8 +757,10 @@ public actor AppleMailWriteService: MailWriteService {
         } catch {
             // The write was applied; say so rather than report a clean result with no audit record.
             if outcome.status == .verified || outcome.status == .unverified {
-                outcome = WriteVerifier.failedOutcome(
-                    id: id, error: .internalError(reason: "write applied; audit log unavailable"))
+                outcome = WriteOutcome(
+                    id: id, status: .unverified,
+                    error: .internalError(reason: "write applied; audit log unavailable"))
+                uncertainOrganize[id] = (action, outcome)
             }
         }
         return outcome
@@ -889,6 +960,11 @@ public actor AppleMailWriteService: MailWriteService {
     func authorize(
         _ operation: WriteOperation, accounts: [String], ids: [String], _ digests: [AuditDigestField: String] = [:]
     ) async throws(MailServiceError) {
+        if operation.kind != .query, !allowsUnjournaledOrganize {
+            try validateJournalOwnership()
+            guard let timedActions else { throw .policyDenied(reason: "durable write journal unavailable") }
+            if try await timedActions.organizeHasHolds(excluding: MailMutationContext.operationID) { throw .sourceBusy }
+        }
         if let reason = decide(operation, accounts) {
             try await record(operation, .denied, ids: ids, digests: digests, reason: Self.auditReason(reason))
             throw .policyDenied(reason: reason.rawValue)
@@ -1037,7 +1113,7 @@ public actor AppleMailWriteService: MailWriteService {
             id: mailbox.id)
     }
 
-    private func messageRef(_ message: ResolvedMessage) -> MessageRef {
+    func messageRef(_ message: ResolvedMessage) -> MessageRef {
         MessageRef(
             messageIDHeader: message.messageIDHeader, mailbox: mailboxRef(message.mailbox), id: message.id)
     }

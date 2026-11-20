@@ -55,14 +55,14 @@ import Testing
     }
 
     @Test func everyOperationHasAKind() {
-        #expect(WriteOperation.allCases.count == 51)
+        #expect(WriteOperation.allCases.count == 52)
         #expect(
             WriteOperation.allCases.filter { $0.kind == .query }.map(\.rawValue).sorted()
                 == [
                     "cancel_scheduled_send", "list_follow_ups", "list_rules", "list_signatures", "list_snoozed",
                     "list_templates", "plan_batch", "rule_change_status", "scheduled_send_status", "send_status",
                     "snooze_status", "triage_inbox", "list_cleanups", "preview_cleanup", "cleanup_change_status",
-                    "review_cleanups",
+                    "review_cleanups", "organize_journal_checkpoint",
                 ].sorted())
     }
 }

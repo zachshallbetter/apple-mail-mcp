@@ -24,18 +24,25 @@ public actor MailScriptRunner {
     }
 
     private let executor: any ScriptExecutor
+    private let beforeDispatch: @Sendable (ScriptHandler) async throws(MailServiceError) -> Void
     private let maxQueueDepth: Int
     private let defaultLimit: Duration
     private let grace: Duration
     private var busy = false
+    private var executing = 0
+    /// Actual executor calls, including work whose caller has already timed out.
+    public var hasUnsettledExecution: Bool { executing > 0 }
+    private func executionFinished() { executing -= 1 }
     private var waiters: [Waiter] = []
     private var nextWaiterID: UInt64 = 0
 
     public init(
         executor: any ScriptExecutor, maxQueueDepth: Int = MailScriptRunner.defaultMaxQueueDepth,
-        defaultTimeout: Duration = MailScriptRunner.defaultTimeout, grace: Duration = .seconds(5)
+        defaultTimeout: Duration = MailScriptRunner.defaultTimeout, grace: Duration = .seconds(5),
+        beforeDispatch: @escaping @Sendable (ScriptHandler) async throws(MailServiceError) -> Void = { _ in }
     ) {
         self.executor = executor
+        self.beforeDispatch = beforeDispatch
         self.maxQueueDepth = max(1, maxQueueDepth)
         self.defaultLimit = defaultTimeout
         self.grace = grace
@@ -50,10 +57,15 @@ public actor MailScriptRunner {
         let limit = timeout ?? defaultLimit
         try await acquire()
         defer { release() }
+        try await beforeDispatch(handler)
+        if Task.isCancelled { throw .cancelled }
         let components = limit.components
         let seconds = max(1, Int(components.seconds) + (components.attoseconds > 0 ? 1 : 0))
         let scriptCall = ScriptCall(handler: handler, parameters: parameters, timeoutSeconds: seconds)
-        let outcome = await Self.race(executor, scriptCall, limit: limit + grace)
+        executing += 1
+        let outcome = await Self.race(executor, scriptCall, limit: limit + grace) {
+            await self.executionFinished()
+        }
         switch outcome {
         case .success(let value): return value
         case .failure(let error): throw ScriptErrorMapping.map(error)
@@ -108,7 +120,8 @@ public actor MailScriptRunner {
     // MARK: Deadline and cancellation
 
     private static func race(
-        _ executor: any ScriptExecutor, _ call: ScriptCall, limit: Duration
+        _ executor: any ScriptExecutor, _ call: ScriptCall, limit: Duration,
+        finished: @escaping @Sendable () async -> Void
     ) async -> Result<ScriptValue, ScriptExecutionError> {
         let slot = ResultSlot()
         return await withTaskCancellationHandler {
@@ -121,6 +134,7 @@ public actor MailScriptRunner {
                     } catch {
                         slot.finish(.failure(error))
                     }
+                    await finished()
                 }
                 let timer = Task {
                     try? await Task.sleep(for: limit)

@@ -222,6 +222,25 @@ public final class XPCMailClient: MailReadService, MailWriteService, @unchecked 
         try await perform(.setMessageState, SetMessageStateArguments(ids: ids, change: change))
     }
 
+    public func organizeMessages(_ request: OrganizeRequest) async throws(MailServiceError) -> OrganizeReceipt {
+        try await perform(.organizeMessages, request)
+    }
+    public func pendingOrganize() async throws(MailServiceError) -> [OrganizeReceipt] {
+        try await perform(.pendingOrganize, EmptyArguments())
+    }
+    public func organizeStatus(key: String) async throws(MailServiceError) -> OrganizeReceipt {
+        try await perform(.organizeStatus, IDArguments(id: key))
+    }
+    public func resumeOrganize(key: String) async throws(MailServiceError) -> OrganizeReceipt {
+        try await perform(.resumeOrganize, IDArguments(id: key))
+    }
+    public func cancelOrganize(key: String) async throws(MailServiceError) -> OrganizeReceipt {
+        try await perform(.cancelOrganize, IDArguments(id: key))
+    }
+    public func reconcileOrganize(key: String) async throws(MailServiceError) -> OrganizeReceipt {
+        try await perform(.reconcileOrganize, IDArguments(id: key))
+    }
+
     public func archiveMessages(ids: [String]) async throws(MailServiceError) -> WriteResult {
         try await perform(.archiveMessages, IDsArguments(ids: ids))
     }
@@ -378,7 +397,10 @@ public final class XPCMailClient: MailReadService, MailWriteService, @unchecked 
     /// (0025), so they get longer than the default.
     static func timeout(for method: XPCMethod, default fallback: Duration) -> Duration {
         switch method {
-        case .setFollowUp, .cancelFollowUp, .checkInvite: max(fallback, .seconds(120))
+        case .setFollowUp, .cancelFollowUp, .checkInvite, .organizeMessages, .resumeOrganize, .reconcileOrganize,
+            .moveMessages, .copyMessages, .setMessageState, .archiveMessages, .trashMessages, .applyPlan, .runCleanup,
+            .restoreCleanupMessages:
+            max(fallback, .seconds(120))
         default: fallback
         }
     }

@@ -52,7 +52,7 @@ public enum MailScriptLibrary {
         				set kids to (every mailbox of walker whose name is leaf)
         			end if
         		end tell
-        		if (count of kids) is 0 then return missing value
+                if (count of kids) is not 1 then return missing value
         		set walker to item 1 of kids
         	end repeat
         	return walker
@@ -452,6 +452,17 @@ public enum MailScriptLibrary {
         		return {"ok", my snapshotOf(item 3 of located)}
         	end timeout
         end read_message
+
+        -- Read-only exact-header counts in the pinned source and destination; no message content leaves Mail.
+        on inspect_relocation(timeoutSeconds, msgRef, destRef)
+            with timeout of (timeoutSeconds as integer) seconds
+                set sourceMbx to my findMailbox({item 1 of msgRef, item 2 of msgRef})
+                set destMbx to my findMailbox(destRef)
+                if sourceMbx is missing value or destMbx is missing value then return {"target_not_found"}
+                set headerID to item 3 of msgRef
+                return {"ok", count of (my findMessages(sourceMbx, headerID)), count of (my findMessages(destMbx, headerID))}
+            end timeout
+        end inspect_relocation
 
         -- Moves or copies msg into destMbx and reads back. Returns {ok, countBefore, countAfter, remainingInSource, libraryID}.
         on relocate(msgRef, destMbx, verb, sourceMbx, msg)

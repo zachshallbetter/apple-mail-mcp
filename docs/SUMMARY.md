@@ -69,3 +69,7 @@
   - [S11 Shortcuts bridge](spikes/s11-shortcuts-bridge.md)
 
 - [Public source snapshot](contributing/public-snapshot.md)
+
+- [Organize receipts and recovery](contributing/organize-timeout-recovery.md)
+- [0028 Durable organize receipts](decisions/0028-organize-operation-journal.md)
+- [0029 Coordinated journal rollout](decisions/0029-coordinated-journal-rollout.md)

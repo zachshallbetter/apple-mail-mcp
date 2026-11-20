@@ -182,7 +182,8 @@ final class Harness: Sendable {
     func calls(_ handler: ScriptHandler) -> [ScriptCall] { executor.calls.filter { $0.handler == handler } }
 
     init(
-        settings: @Sendable (String) throws -> PolicySettings, overrides: [ScriptHandler: Override] = [:]
+        settings: @Sendable (String) throws -> PolicySettings, overrides: [ScriptHandler: Override] = [:],
+        responder: RecordingScriptExecutor.Responder? = nil, scriptTimeout: Duration = .seconds(30)
     ) async throws {
         let base = FileManager.default.temporaryDirectory.appendingPathComponent("mailservice-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
@@ -205,7 +206,8 @@ final class Harness: Sendable {
         let audit = audit
         registry = SendConfirmationRegistry(settings: policy, audit: audit, clock: clock, ids: SequenceIDs())
         let state = state
-        let executor = RecordingScriptExecutor { call in
+        let executor = RecordingScriptExecutor { (call) async throws(ScriptExecutionError) in
+            if let responder { return try await responder(call) }
             if let override = overrides[call.handler] { return override(call) }
             return Harness.standard(call, state: state)
         }
@@ -214,12 +216,15 @@ final class Harness: Sendable {
         timedActions = try TimedActionStore(path: base.appendingPathComponent("actions.sqlite").path)
         service = AppleMailWriteService(
             resolver: MailResolver(store: store), reader: reader,
-            bridge: MailScriptBridge(runner: MailScriptRunner(executor: executor)), settings: policy, audit: audit,
+            bridge: MailScriptBridge(
+                runner: MailScriptRunner(executor: executor, defaultTimeout: scriptTimeout, grace: .zero)),
+            settings: policy, audit: audit,
             registry: registry, clock: clock, planIDs: { "plan_fixed" },
             refresh: { touched in
                 state.refreshes.withLock { $0 += 1 }
                 state.touched.withLock { $0 += touched }
             }, timedActions: timedActions)
+        await service.allowLegacyFixtureWrites()
     }
 
     func cleanup() { try? FileManager.default.removeItem(at: directory) }
@@ -271,6 +276,8 @@ final class Harness: Sendable {
                 header: newHeader(), subject: "x", to: p[1].listValue ?? [], body: "original",
                 attachments: ["report.pdf"])
             return result(disposition: p[2].stringValue ?? "", snapshot: snap, replacing: p[3])
+        case .inspectRelocation:
+            return .list([.string("ok"), .int(0), .int(1)])
         case .readMessage:
             let header = p[0].listValue?.last?.stringValue ?? ""
             let fixture = state.fixtures.withLock { $0[header] } ?? DraftFixture()
@@ -366,4 +373,9 @@ func policy(
             readOnly: readOnly, sendEnabled: send, accountAllowlist: allowlist, trustedRecipients: trusted,
             attachmentFolder: folder)
     }
+}
+
+extension AppleMailWriteService {
+    func allowLegacyFixtureWrites() { allowsUnjournaledOrganize = true }
+    func requireJournalFixtureWrites() { allowsUnjournaledOrganize = false }
 }

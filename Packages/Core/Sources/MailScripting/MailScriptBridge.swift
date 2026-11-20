@@ -347,6 +347,22 @@ public struct MailScriptBridge: Sendable {
         }
     }
 
+    public var hasUnsettledExecution: Bool { get async { await runner.hasUnsettledExecution } }
+
+    public func inspectRelocation(_ ref: MessageRef, destination: MailboxRef)
+        async throws(MailServiceError) -> (source: Int, destination: Int)
+    {
+        let value = try await runner.call(.inspectRelocation, [ref.scriptValue, destination.scriptValue])
+        let result = try ScriptResult(value)
+        guard result.status == "ok" else { throw Self.messageError(result.status, ref: ref, destination: destination) }
+        guard result.payload.count == 2, let source = result.payload[0].intValue,
+            let target = result.payload[1].intValue, source >= 0, target >= 0
+        else {
+            throw .internalError(reason: "invalid relocation observation")
+        }
+        return (source, target)
+    }
+
     // MARK: Decoding helpers
 
     private func relocate(_ handler: ScriptHandler, _ ref: MessageRef, _ destination: MailboxRef?)

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add durable organize receipts, caller retry keys, per-item outcomes, pending-operation discovery and read-only recovery. Plans and cleanup/restore use the journal. Unknown outcomes are held rather than replayed. Coordinated rollout and legacy-writer exclusion remain required before deployment.
+
 Nothing has been released. Work on `main` toward 0.1:
 
 - **Project base:** initialized from Formal Project Bootstrap 0.8.3 and upgraded to 0.8.4. Intent, PRD, plan, and decisions 0001–0012.

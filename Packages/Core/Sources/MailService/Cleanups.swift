@@ -254,12 +254,20 @@ extension AppleMailWriteService {
         }
         let ids = targets.map(\.messageID)
         let hints = Dictionary(uniqueKeysWithValues: ids.map { ($0, cleanup.definition.mailboxID) })
-        let outcomes = try await perform(
-            cleanup.definition.action == .archive ? .archive : .trash, ids: ids, hints: hints)
-        let moved = outcomes.filter { $0.status == .verified || $0.status == .unverified }.map(\.id)
-        try await store.recordCleanupRun(
-            runID: runID, cleanup: cleanup, at: now,
-            moves: moved.map { ($0, cleanup.definition.mailboxID, destination.id) })
+        if !allowsUnjournaledOrganize {
+            try await store.recordCleanupRun(runID: runID, cleanup: cleanup, at: now, moves: [])
+        }
+        let outcomes = try await performWorkflow(
+            cleanup.definition.action == .archive ? .archive : .trash, ids: ids, hints: hints,
+            context: "cleanup:\(runID)", cleanupRunID: runID)
+        let moved = outcomes.filter {
+            $0.status == .verified || (allowsUnjournaledOrganize && $0.status == .unverified)
+        }.map(\.id)
+        if allowsUnjournaledOrganize {
+            try await store.recordCleanupRun(
+                runID: runID, cleanup: cleanup, at: now,
+                moves: moved.map { ($0, cleanup.definition.mailboxID, destination.id) })
+        }
         if !moved.isEmpty { await refresh(moved) }
         try await record(operation, moved.count == ids.count ? .verified : .unverified, ids: [cleanup.id, runID])
         return CleanupRun(
@@ -333,12 +341,20 @@ extension AppleMailWriteService {
         let moves = try await store.unrestoredMoves(runID: runID, messageIDs: messageIDs)
         guard !moves.isEmpty else { throw .notFound(id: runID ?? "cleanup moves") }
         var outcomes: [WriteOutcome] = []
+        let admissionDeadline = organizeNow().advanced(by: organizeWindow)
         for (source, group) in Dictionary(grouping: moves, by: \.fromMailboxID).sorted(by: { $0.key < $1.key }) {
-            let ids = group.map(\.messageID)
             let hints = Dictionary(uniqueKeysWithValues: group.map { ($0.messageID, $0.toMailboxID) })
-            let result = try await perform(.move(toMailboxID: source), ids: ids, hints: hints)
+            var result: [WriteOutcome] = []
+            for move in group {
+                result += try await performWorkflow(
+                    .move(toMailboxID: source), ids: [move.messageID], hints: hints,
+                    context: "restore:\(move.runID)", cleanupRunID: move.runID, restoringCleanup: true,
+                    admissionDeadline: admissionDeadline)
+            }
             outcomes += result
-            let restored = Set(result.filter { $0.status == .verified || $0.status == .unverified }.map(\.id))
+            let restored = Set(
+                result.filter { $0.status == .verified || (allowsUnjournaledOrganize && $0.status == .unverified) }.map(
+                    \.id))
             for (run, inRun) in Dictionary(grouping: group.filter { restored.contains($0.messageID) }, by: \.runID) {
                 try await store.markRestored(runID: run, messageIDs: inRun.map(\.messageID))
             }
