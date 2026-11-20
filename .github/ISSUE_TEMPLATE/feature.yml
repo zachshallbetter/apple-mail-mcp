@@ -1,0 +1,14 @@
+name: Feature request
+description: Propose a new capability.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes: {label: Problem, description: "What can't you do today?"}
+    validations: {required: true}
+  - type: textarea
+    id: proposal
+    attributes: {label: Proposal, description: "Tool, resource or behavior you want. See docs/PRD.md §5 for the current surface."}
+  - type: textarea
+    id: safety
+    attributes: {label: Safety, description: "Does it write, send or delete? How is it confirmed?"}

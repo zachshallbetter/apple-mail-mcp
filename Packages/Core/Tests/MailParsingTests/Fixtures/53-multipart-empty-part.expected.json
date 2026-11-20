@@ -1,0 +1,18 @@
+{
+ "category": "multipart",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "",
+   "type": "text/plain"
+  },
+  {
+   "text": "after",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "empty"
+}

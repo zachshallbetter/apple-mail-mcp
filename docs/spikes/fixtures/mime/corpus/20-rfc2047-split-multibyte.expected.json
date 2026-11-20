@@ -1,0 +1,18 @@
+{
+ "category": "rfc2047-malformed",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "body",
+   "type": "text/plain"
+  }
+ ],
+ "subject": {
+  "any": [
+   "日本語"
+  ]
+ }
+}

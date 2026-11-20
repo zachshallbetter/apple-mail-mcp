@@ -1,0 +1,19 @@
+{
+ "category": "tnef",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "x",
+   "type": "text/plain"
+  },
+  {
+   "filename": "winmail.dat",
+   "sha256": "db623e330be434a2504995850fd2fabd17d4850a4c32c681a5551a080ee2cd4e",
+   "type": "application/octet-stream"
+  }
+ ],
+ "subject": "tnef2"
+}

@@ -1,0 +1,24 @@
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: fwd
+Content-Type: multipart/mixed; boundary=B
+
+--B
+Content-Type: text/plain
+
+forwarded below
+
+--B
+Content-Type: message/rfc822
+Content-Disposition: attachment; filename=fwd.eml
+
+From: Carol <carol@example.org>
+Subject: =?utf-8?Q?Inner_=C3=A9?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+inner body ✓
+
+--B--

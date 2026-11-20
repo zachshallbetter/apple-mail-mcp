@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Apple Mail MCP adds a reminder when you ask it to follow up on an email, with a link back to the message.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Apple Mail MCP adds a reminder when you ask it to follow up on an email, with a link back to the message.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Apple Mail MCP checks calendar invitations in your mail against your calendar, to show whether an event is already there and what it overlaps. It only reads your calendar.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Apple Mail MCP reads names, email addresses, organizations and job titles from Contacts to find the people you write to. It never changes your contacts.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Apple Mail MCP drives Mail to create drafts, send messages you confirm, and file mail, and adds follow-up reminders to Reminders when asked.</string>
+	<key>AMMMachService</key>
+	<string>$(AGENT_MACH_SERVICE)</string>
+	<key>AMMSupportFolderName</key>
+	<string>$(APP_PREFIX)</string>
+	<key>AMMConfirmService</key>
+	<string>$(AGENT_CONFIRM_SERVICE)</string>
+	<key>AMMEventsService</key>
+	<string>$(AGENT_EVENTS_SERVICE)</string>
+	<key>AMMExtensionRequirement</key>
+	<string>$(EXTENSION_REQUIREMENT)</string>
+	<key>AMMAppRequirement</key>
+	<string>$(APP_REQUIREMENT)</string>
+	<key>AMMShimRequirement</key>
+	<string>$(SHIM_REQUIREMENT)</string>
+</dict>
+</plist>

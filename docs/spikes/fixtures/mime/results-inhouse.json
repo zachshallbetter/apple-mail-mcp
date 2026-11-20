@@ -1,0 +1,376 @@
+{
+ "01-utf8-qp": {
+  "category": "charset",
+  "failures": [],
+  "status": "PASS"
+ },
+ "02-utf8-base64": {
+  "category": "charset",
+  "failures": [],
+  "status": "PASS"
+ },
+ "03-latin1-qp": {
+  "category": "charset",
+  "failures": [],
+  "status": "PASS"
+ },
+ "04-latin1-8bit": {
+  "category": "charset",
+  "failures": [],
+  "status": "PASS"
+ },
+ "05-cp1252-qp": {
+  "category": "charset",
+  "failures": [],
+  "status": "PASS"
+ },
+ "06-sjis-base64": {
+  "category": "charset",
+  "failures": [],
+  "status": "PASS"
+ },
+ "07-gb18030-base64": {
+  "category": "charset",
+  "failures": [],
+  "status": "PASS"
+ },
+ "08-iso2022jp-7bit": {
+  "category": "charset",
+  "failures": [],
+  "status": "PASS"
+ },
+ "09-koi8r-qp": {
+  "category": "charset",
+  "failures": [],
+  "status": "PASS"
+ },
+ "10-big5-base64": {
+  "category": "charset",
+  "failures": [],
+  "status": "PASS"
+ },
+ "11-utf8-8bit": {
+  "category": "charset",
+  "failures": [],
+  "status": "PASS"
+ },
+ "12-cp1252-labelled-latin1": {
+  "category": "charset-lenient",
+  "failures": [
+   "part[0].text: expected {\"any\": [\"Price: €5 “quoted” ‘single’ – dash …\\nsecond line\"]}, got \"Price: 5 quoted single  dash \\r\\nsecond line\""
+  ],
+  "status": "FAIL"
+ },
+ "13-charset-unknown-label": {
+  "category": "charset-lenient",
+  "failures": [],
+  "status": "PASS"
+ },
+ "14-charset-missing-utf8-bytes": {
+  "category": "charset-lenient",
+  "failures": [],
+  "status": "PASS"
+ },
+ "15-cte-7bit-with-8bit-bytes": {
+  "category": "transfer",
+  "failures": [],
+  "status": "PASS"
+ },
+ "16-html-utf8-qp": {
+  "category": "charset",
+  "failures": [],
+  "status": "PASS"
+ },
+ "17-rfc2047-q-latin1": {
+  "category": "rfc2047",
+  "failures": [],
+  "status": "PASS"
+ },
+ "18-rfc2047-b-utf8": {
+  "category": "rfc2047",
+  "failures": [],
+  "status": "PASS"
+ },
+ "19-rfc2047-adjacent-words": {
+  "category": "rfc2047",
+  "failures": [],
+  "status": "PASS"
+ },
+ "20-rfc2047-split-multibyte": {
+  "category": "rfc2047-malformed",
+  "failures": [],
+  "status": "PASS"
+ },
+ "21-rfc2047-malformed-no-terminator": {
+  "category": "rfc2047-malformed",
+  "failures": [],
+  "status": "PASS"
+ },
+ "22-rfc2047-malformed-bad-base64": {
+  "category": "rfc2047-malformed",
+  "failures": [
+   "subject: expected {'any': ['=?utf-8?B?!!!notbase64!!!?= tail', ' tail', 'tail']}, got 'ž‹[jÇº tail'"
+  ],
+  "status": "FAIL"
+ },
+ "23-rfc2047-malformed-unknown-charset": {
+  "category": "rfc2047-malformed",
+  "failures": [],
+  "status": "PASS"
+ },
+ "24-rfc2047-malformed-bad-qp-escape": {
+  "category": "rfc2047-malformed",
+  "failures": [],
+  "status": "PASS"
+ },
+ "25-rfc2047-language-ext": {
+  "category": "rfc2047",
+  "failures": [],
+  "status": "PASS"
+ },
+ "26-rfc2047-underscore-and-ascii": {
+  "category": "rfc2047",
+  "failures": [],
+  "status": "PASS"
+ },
+ "27-rfc2047-folded-multiline": {
+  "category": "rfc2047",
+  "failures": [],
+  "status": "PASS"
+ },
+ "28-header-plain-folded": {
+  "category": "header",
+  "failures": [],
+  "status": "PASS"
+ },
+ "29-rfc2047-in-from-display-name": {
+  "category": "rfc2047",
+  "failures": [],
+  "status": "PASS"
+ },
+ "30-rfc2047-inside-quoted-string": {
+  "category": "rfc2047-malformed",
+  "failures": [],
+  "status": "PASS"
+ },
+ "31-from-quoted-comma-name": {
+  "category": "header",
+  "failures": [],
+  "status": "PASS"
+ },
+ "32-from-comment-form": {
+  "category": "header",
+  "failures": [],
+  "status": "PASS"
+ },
+ "33-subject-missing": {
+  "category": "header",
+  "failures": [],
+  "status": "PASS"
+ },
+ "34-header-lf-only-eol": {
+  "category": "header",
+  "failures": [],
+  "status": "PASS"
+ },
+ "35-rfc2231-extended-utf8": {
+  "category": "rfc2231",
+  "failures": [],
+  "status": "PASS"
+ },
+ "36-rfc2231-continuation-mixed": {
+  "category": "rfc2231",
+  "failures": [],
+  "status": "PASS"
+ },
+ "37-rfc2231-continuation-plain": {
+  "category": "rfc2231",
+  "failures": [],
+  "status": "PASS"
+ },
+ "38-rfc2231-both-forms-extended-wins": {
+  "category": "rfc2231",
+  "failures": [],
+  "status": "PASS"
+ },
+ "39-rfc2047-encoded-filename-param": {
+  "category": "rfc2231",
+  "failures": [],
+  "status": "PASS"
+ },
+ "40-name-param-only-no-disposition": {
+  "category": "rfc2231",
+  "failures": [],
+  "status": "PASS"
+ },
+ "41-rfc2231-charset-language": {
+  "category": "rfc2231",
+  "failures": [],
+  "status": "PASS"
+ },
+ "42-filename-quoted-specials": {
+  "category": "rfc2231",
+  "failures": [],
+  "status": "PASS"
+ },
+ "43-multipart-alternative": {
+  "category": "multipart",
+  "failures": [],
+  "status": "PASS"
+ },
+ "44-multipart-nested-mixed-alternative": {
+  "category": "multipart",
+  "failures": [],
+  "status": "PASS"
+ },
+ "45-multipart-binary-attachment-sha": {
+  "category": "multipart",
+  "failures": [],
+  "status": "PASS"
+ },
+ "46-multipart-missing-close-boundary": {
+  "category": "multipart-broken",
+  "failures": [],
+  "status": "PASS"
+ },
+ "47-multipart-missing-boundary-param": {
+  "category": "multipart-broken",
+  "failures": [],
+  "status": "PASS"
+ },
+ "48-multipart-boundary-special-chars": {
+  "category": "multipart",
+  "failures": [],
+  "status": "PASS"
+ },
+ "49-multipart-preamble-epilogue-lwsp-delims": {
+  "category": "multipart",
+  "failures": [],
+  "status": "PASS"
+ },
+ "50-multipart-boundary-prefix-collision": {
+  "category": "multipart",
+  "failures": [],
+  "status": "PASS"
+ },
+ "51-multipart-lf-only": {
+  "category": "multipart",
+  "failures": [],
+  "status": "PASS"
+ },
+ "52-multipart-part-without-headers": {
+  "category": "multipart",
+  "failures": [],
+  "status": "PASS"
+ },
+ "53-multipart-empty-part": {
+  "category": "multipart",
+  "failures": [],
+  "status": "PASS"
+ },
+ "54-multipart-unterminated-nested": {
+  "category": "multipart-broken",
+  "failures": [],
+  "status": "PASS"
+ },
+ "55-multipart-related-inline-image": {
+  "category": "multipart",
+  "failures": [],
+  "status": "PASS"
+ },
+ "56-base64-missing-padding": {
+  "category": "transfer",
+  "failures": [],
+  "status": "PASS"
+ },
+ "57-base64-whitespace-uneven-lines": {
+  "category": "transfer",
+  "failures": [],
+  "status": "PASS"
+ },
+ "58-cte-uppercase-base64": {
+  "category": "transfer",
+  "failures": [],
+  "status": "PASS"
+ },
+ "59-qp-softbreaks-lowercase-hex-trailing-ws": {
+  "category": "transfer",
+  "failures": [],
+  "status": "PASS"
+ },
+ "60-qp-invalid-escape-literal": {
+  "category": "transfer-malformed",
+  "failures": [],
+  "status": "PASS"
+ },
+ "61-qp-with-raw-8bit-bytes": {
+  "category": "transfer-malformed",
+  "failures": [],
+  "status": "PASS"
+ },
+ "62-rfc822-attached-simple": {
+  "category": "rfc822",
+  "failures": [],
+  "status": "PASS"
+ },
+ "63-rfc822-doubly-nested": {
+  "category": "rfc822",
+  "failures": [],
+  "status": "PASS"
+ },
+ "64-rfc822-top-level-body-is-message": {
+  "category": "rfc822",
+  "failures": [],
+  "status": "PASS"
+ },
+ "65-tnef-winmail-dat-two-files": {
+  "category": "tnef",
+  "failures": [],
+  "status": "PASS"
+ },
+ "66-tnef-octet-stream-label": {
+  "category": "tnef",
+  "failures": [],
+  "status": "PASS"
+ },
+ "67-tnef-truncated": {
+  "category": "tnef",
+  "failures": [],
+  "status": "PASS"
+ },
+ "68-emlx-simple": {
+  "category": "emlx",
+  "failures": [],
+  "status": "PASS"
+ },
+ "69-emlx-multipart-attachment": {
+  "category": "emlx",
+  "failures": [],
+  "status": "PASS"
+ },
+ "70-emlx-bytecount-vs-chars-8bit": {
+  "category": "emlx",
+  "failures": [],
+  "status": "PASS"
+ },
+ "71-emlx-no-plist-trailer": {
+  "category": "emlx",
+  "failures": [],
+  "status": "PASS"
+ },
+ "72-emlx-bytecount-larger-than-file-truncated": {
+  "category": "emlx-broken",
+  "failures": [],
+  "status": "PASS"
+ },
+ "73-emlx-partial-attachment-not-downloaded": {
+  "category": "emlx-broken",
+  "failures": [],
+  "status": "PASS"
+ },
+ "74-emlx-nonnumeric-count-line": {
+  "category": "emlx-broken",
+  "failures": [],
+  "status": "PASS"
+ }
+}

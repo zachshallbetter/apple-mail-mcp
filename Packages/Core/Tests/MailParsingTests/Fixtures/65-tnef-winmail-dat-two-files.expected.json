@@ -1,0 +1,29 @@
+{
+ "category": "tnef",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "outlook sent this",
+   "type": "text/plain"
+  },
+  {
+   "filename": "winmail.dat",
+   "sha256": "db623e330be434a2504995850fd2fabd17d4850a4c32c681a5551a080ee2cd4e",
+   "tnef": [
+    {
+     "name": "hello.txt",
+     "sha256": "18fe89587ba811f5e9b35c54e824ad2cb3f8ff1239e556b2656ba87332f3b737"
+    },
+    {
+     "name": "data.bin",
+     "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108"
+    }
+   ],
+   "type": "application/ms-tnef"
+  }
+ ],
+ "subject": "tnef"
+}

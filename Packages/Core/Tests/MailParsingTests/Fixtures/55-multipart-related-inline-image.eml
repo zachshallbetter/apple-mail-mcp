@@ -1,0 +1,19 @@
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: related
+Content-Type: multipart/related; boundary=R
+
+--R
+Content-Type: text/html; charset=utf-8
+
+<img src=cid:x>
+
+--R
+Content-Type: image/png
+Content-ID: <x>
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgpmYWtl
+
+--R--

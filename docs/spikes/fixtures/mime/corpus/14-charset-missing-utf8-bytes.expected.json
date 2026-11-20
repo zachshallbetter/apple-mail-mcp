@@ -1,0 +1,14 @@
+{
+ "category": "charset-lenient",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "Hello ✓ 日本語 😀 Ünïcödé\nsecond line",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "no cs"
+}

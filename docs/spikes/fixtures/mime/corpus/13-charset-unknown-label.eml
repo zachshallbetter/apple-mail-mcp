@@ -1,0 +1,9 @@
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: unknown cs
+Content-Type: text/plain; charset=x-no-such-charset
+Content-Transfer-Encoding: 7bit
+
+plain ascii body
+line 2

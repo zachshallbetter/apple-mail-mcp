@@ -1,0 +1,14 @@
+{
+ "category": "charset",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "Café résumé naïve façade Zürich ñ £\nsecond line",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "charset latin1-qp"
+}

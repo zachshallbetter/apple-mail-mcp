@@ -1,0 +1,9 @@
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: charset cp1252-qp
+Content-Type: text/plain; charset="windows-1252"
+Content-Transfer-Encoding: quoted-printable
+
+Price: =805 =93quoted=94 =91single=92 =96 dash =85
+second line

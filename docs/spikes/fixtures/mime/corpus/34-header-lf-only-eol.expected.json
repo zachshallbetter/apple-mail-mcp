@@ -1,0 +1,14 @@
+{
+ "category": "header",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "line one\nline two",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "lf only"
+}

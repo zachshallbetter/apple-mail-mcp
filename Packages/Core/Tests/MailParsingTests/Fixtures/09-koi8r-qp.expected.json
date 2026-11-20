@@ -1,0 +1,14 @@
+{
+ "category": "charset",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "Привет, мир\nвторая",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "charset koi8r-qp"
+}

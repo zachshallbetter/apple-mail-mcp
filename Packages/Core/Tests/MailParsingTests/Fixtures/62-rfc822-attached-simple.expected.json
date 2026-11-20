@@ -1,0 +1,23 @@
+{
+ "category": "rfc822",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "forwarded below",
+   "type": "text/plain"
+  },
+  {
+   "embeddedSubject": "Inner é",
+   "filename": "fwd.eml",
+   "type": "message/rfc822"
+  },
+  {
+   "text": "inner body ✓",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "fwd"
+}

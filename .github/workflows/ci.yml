@@ -1,0 +1,44 @@
+name: CI
+
+# Decision 0009: the local `make check` is the check of record. Hosted CI runs on pull requests and on pushes to
+# main only, for changes that can affect the build; documentation-only changes never build.
+on:
+  pull_request:
+    paths:
+      - "Packages/**"
+      - "Makefile"
+      - ".swift-format"
+      - ".github/workflows/ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "Packages/**"
+      - "Makefile"
+      - ".swift-format"
+      - ".github/workflows/ci.yml"
+
+permissions:
+  contents: read
+
+# One run per branch or pull request: a newer push cancels the run in progress.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # One macOS job, no matrix (macOS minutes cost about ten times Linux minutes).
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Toolchain
+        run: swift --version
+      - name: Format
+        run: swift format lint --strict --recursive Packages/Core/Sources Packages/Core/Tests Packages/Core/Package.swift
+      - name: Test
+        run: swift test --package-path Packages/Core
+      - name: Repository structure
+        run: |
+          python3 .agents/bootstrap/scripts/validate-local-work-items.py
+          python3 .agents/bootstrap/scripts/gen-context.py --check

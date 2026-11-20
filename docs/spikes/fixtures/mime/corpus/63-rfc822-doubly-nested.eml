@@ -1,0 +1,38 @@
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: outer
+Content-Type: message/rfc822
+
+From: Carol <carol@example.org>
+Subject: middle
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary=M
+
+--M
+Content-Type: text/plain
+
+mid text
+
+--M
+Content-Type: message/rfc822
+
+From: Dan <dan@example.org>
+Subject: deepest
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary=D
+
+--D
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Plain =C3=A9 text
+--D
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: base64
+
+PHA+SFRNTCDDqSB0ZXh0PC9wPg==
+
+--D--
+
+--M--

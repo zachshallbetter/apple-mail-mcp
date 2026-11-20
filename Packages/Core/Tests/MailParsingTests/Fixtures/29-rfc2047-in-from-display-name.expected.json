@@ -1,0 +1,14 @@
+{
+ "category": "rfc2047",
+ "from": {
+  "address": "jm@example.de",
+  "name": "Jürgen Müller"
+ },
+ "parts": [
+  {
+   "text": "body",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "plain"
+}

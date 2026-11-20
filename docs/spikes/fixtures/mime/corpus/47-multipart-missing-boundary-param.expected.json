@@ -1,0 +1,9 @@
+{
+ "category": "multipart-broken",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "robust": true,
+ "subject": "noboundary"
+}

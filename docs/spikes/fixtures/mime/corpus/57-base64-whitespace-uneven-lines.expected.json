@@ -1,0 +1,15 @@
+{
+ "category": "transfer",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "filename": "a.bin",
+   "sha256": "45e97df91f7b244c8eefa284bfef2830c06a9a5782d8baa0e4572a8af0cfa3c5",
+   "type": "application/octet-stream"
+  }
+ ],
+ "subject": "b64 ws"
+}

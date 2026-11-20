@@ -1,0 +1,14 @@
+{
+ "category": "charset",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "こんにちは世界 日本語のメール\n2行目",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "charset sjis-base64"
+}

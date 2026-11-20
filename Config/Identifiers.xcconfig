@@ -1,0 +1,29 @@
+// Identifiers and signing shared by every target (decision 0010). Changing a value here changes code-signing
+// requirements and the index location, which invalidates users' permission grants (0010, Constraints).
+
+APP_PREFIX = com.zachshallbetter.applemailmcp
+DEVELOPMENT_TEAM = PKH7G93GGD
+// To build under your own Apple Developer account, set APP_PREFIX and DEVELOPMENT_TEAM in Config/Local.xcconfig
+// (ignored by Git) instead of editing this file. The values below read them late, so the override reaches all of them.
+#include? "Local.xcconfig"
+APP_GROUP = $(DEVELOPMENT_TEAM).$(APP_PREFIX)
+AGENT_MACH_SERVICE = $(APP_PREFIX).agent.xpc
+// The agent's second service, for send confirmations from the app only (decision 0017).
+AGENT_CONFIRM_SERVICE = $(APP_PREFIX).agent.confirm
+// The agent's third service, for mail events from the MailKit extension (spike S6). A sandboxed extension may only
+// look up Mach services named under its app group, so this one is.
+AGENT_EVENTS_SERVICE = $(APP_GROUP).mailevents
+AGENT_PLIST_NAME = $(APP_PREFIX).agent.plist
+
+MACOSX_DEPLOYMENT_TARGET = 26.0
+SWIFT_VERSION = 6.0
+CODE_SIGN_STYLE = Manual
+ENABLE_HARDENED_RUNTIME = YES
+
+// Peer requirements for the XPC link (decision 0006, spike S2). Team and identifier alone admit a build signed with
+// the team's Apple Development certificate, so release builds add the Developer ID markers.
+TEAM_REQUIREMENT = anchor apple generic and certificate leaf[subject.OU] = "$(DEVELOPMENT_TEAM)"
+SHIM_REQUIREMENT = $(TEAM_REQUIREMENT) and identifier "$(APP_PREFIX).mcp" $(PEER_CERTIFICATE_REQUIREMENT)
+AGENT_REQUIREMENT = $(TEAM_REQUIREMENT) and identifier "$(APP_PREFIX).agent" $(PEER_CERTIFICATE_REQUIREMENT)
+APP_REQUIREMENT = $(TEAM_REQUIREMENT) and identifier "$(APP_PREFIX)" $(PEER_CERTIFICATE_REQUIREMENT)
+EXTENSION_REQUIREMENT = $(TEAM_REQUIREMENT) and identifier "$(APP_PREFIX).mailextension" $(PEER_CERTIFICATE_REQUIREMENT)

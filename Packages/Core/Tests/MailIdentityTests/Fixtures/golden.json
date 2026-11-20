@@ -1,0 +1,114 @@
+{
+  "derivation": "python3 gen.py: fields serialized as 4-byte big-endian UTF-8 byte count + bytes; id = prefix + base64.b32encode(sha256(bytes)).lower().rstrip('=')[:26]; nomid = 'nomid:' + sha256 hex of 'Date: v\\nFrom: v\\nTo: v\\nSubject: v\\n' (CR/LF removed, trimmed). Computed with python3 hashlib/base64/struct, independent of the Swift code.",
+  "messages": [
+    {
+      "name": "plain",
+      "accountID": "3F2504E0-4F89-41D3-9A0C-0305E82C3301",
+      "messageIDHeader": "<abc123@example.com>",
+      "expected": "msg_6cy7ilh5tpcvxp6dgct5nkavu2"
+    },
+    {
+      "name": "bare-no-brackets",
+      "accountID": "3F2504E0-4F89-41D3-9A0C-0305E82C3301",
+      "messageIDHeader": "abc123@example.com",
+      "expected": "msg_6cy7ilh5tpcvxp6dgct5nkavu2"
+    },
+    {
+      "name": "whitespace-and-brackets",
+      "accountID": "3F2504E0-4F89-41D3-9A0C-0305E82C3301",
+      "messageIDHeader": "  <abc123@example.com>\r\n",
+      "expected": "msg_6cy7ilh5tpcvxp6dgct5nkavu2"
+    },
+    {
+      "name": "case-kept",
+      "accountID": "3F2504E0-4F89-41D3-9A0C-0305E82C3301",
+      "messageIDHeader": "<ABC123@Example.com>",
+      "expected": "msg_xwwtekyvgufnh4fc7wfl32ijky"
+    },
+    {
+      "name": "other-account",
+      "accountID": "7C9E6679-7425-40DE-944B-E07FC1F90AE7",
+      "messageIDHeader": "<abc123@example.com>",
+      "expected": "msg_lxszos56254ch3mbuxt544q5vx"
+    },
+    {
+      "name": "unicode",
+      "accountID": "3F2504E0-4F89-41D3-9A0C-0305E82C3301",
+      "messageIDHeader": "<réunion-é@exämple.org>",
+      "expected": "msg_icw4cpa3gl5wiu64behq4ykjs3"
+    },
+    {
+      "name": "empty-brackets-nomid",
+      "accountID": "3F2504E0-4F89-41D3-9A0C-0305E82C3301",
+      "messageIDHeader": "<>",
+      "expected": "msg_shimmkfdzbvijdadjb4bewmlmx",
+      "headers": {
+        "date": "Mon, 16 Nov 2026 09:00:00 +0000",
+        "from": "alice@example.com",
+        "to": "bob@example.com",
+        "subject": "Hello"
+      }
+    },
+    {
+      "name": "folded-nomid",
+      "accountID": "3F2504E0-4F89-41D3-9A0C-0305E82C3301",
+      "messageIDHeader": "",
+      "expected": "msg_ipp4cm2qbveq7javsjj4vceraa",
+      "headers": {
+        "date": "Mon, 16 Nov 2026\r\n 09:00:00 +0000",
+        "from": "Alice <alice@example.com>",
+        "to": "bob@example.com,\r\n carol@example.com",
+        "subject": "A very long\r\n subject"
+      }
+    },
+    {
+      "name": "missing-headers-nomid",
+      "accountID": "3F2504E0-4F89-41D3-9A0C-0305E82C3301",
+      "messageIDHeader": "   ",
+      "expected": "msg_dwtfyaytqmxa4s4xgeaxxmueri",
+      "headers": {
+        "date": "",
+        "from": "",
+        "to": "",
+        "subject": ""
+      }
+    }
+  ],
+  "threads": [
+    {
+      "name": "root",
+      "accountID": "3F2504E0-4F89-41D3-9A0C-0305E82C3301",
+      "rootMessageID": "<root1@example.com>",
+      "expected": "thr_ogmgig3qzawv7p2i2omdhlb3zm"
+    },
+    {
+      "name": "root-bare",
+      "accountID": "3F2504E0-4F89-41D3-9A0C-0305E82C3301",
+      "rootMessageID": " root1@example.com ",
+      "expected": "thr_ogmgig3qzawv7p2i2omdhlb3zm"
+    }
+  ],
+  "mailboxes": [
+    {
+      "name": "inbox",
+      "accountID": "3F2504E0-4F89-41D3-9A0C-0305E82C3301",
+      "mailboxURL": "imap://3F2504E0-4F89-41D3-9A0C-0305E82C3301/INBOX",
+      "normalizedURL": "imap://3f2504e0-4f89-41d3-9a0c-0305e82c3301/INBOX",
+      "expected": "mbx_o4wdjzqumy7chxi4cdrfdwyvcr"
+    },
+    {
+      "name": "case-scheme-host",
+      "accountID": "3F2504E0-4F89-41D3-9A0C-0305E82C3301",
+      "mailboxURL": "IMAP://User@Mail.Example.COM:993/INBOX",
+      "normalizedURL": "imap://User@mail.example.com:993/INBOX",
+      "expected": "mbx_rxd5u7gup44dsosqdytcn2h4n5"
+    },
+    {
+      "name": "percent",
+      "accountID": "3F2504E0-4F89-41D3-9A0C-0305E82C3301",
+      "mailboxURL": "imap://3F2504E0-4F89-41D3-9A0C-0305E82C3301/%5bGmail%5D/All%20Mail/%7Etest%2d1",
+      "normalizedURL": "imap://3f2504e0-4f89-41d3-9a0c-0305e82c3301/%5BGmail%5D/All%20Mail/~test-1",
+      "expected": "mbx_uvd7iloxuvdik3yb3hkkatj5s7"
+    }
+  ]
+}

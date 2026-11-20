@@ -1,0 +1,18 @@
+{
+ "category": "multipart",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "<img src=cid:x>",
+   "type": "text/html"
+  },
+  {
+   "sha256": "68ee4598e64cd28eed508c333dfb14c745677f41e2b012e6256c9b138b304270",
+   "type": "image/png"
+  }
+ ],
+ "subject": "related"
+}

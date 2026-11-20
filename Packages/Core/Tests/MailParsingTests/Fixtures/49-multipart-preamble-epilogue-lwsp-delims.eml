@@ -1,0 +1,13 @@
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: pe
+Content-Type: multipart/mixed; boundary=B
+
+This is the preamble.
+--B  
+Content-Type: text/plain
+
+body
+--B--  
+This is the epilogue.

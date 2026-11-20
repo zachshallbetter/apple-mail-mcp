@@ -1,0 +1,12 @@
+{
+  "upstreamVersion": "0.8.5",
+  "purpose": "Public distribution privacy edit; upstream RELEASE.json retained unchanged as source provenance, not a checksum of this derivative",
+  "patches": [
+    {
+      "path": ".agents/bootstrap/templates/rules/workflow.md",
+      "upstreamSHA256": "8dfb382a2ee7f71a6401bde3b929cf4823f2693b2b9ba3b0f86259f1a4bdcee9",
+      "localSHA256": "564dd3dfc8f21c91039a9cf1377918ea3e7d94277bc19262ef65fe53166bdc96",
+      "change": "Replace personal attribution template with generic public identity guidance"
+    }
+  ]
+}

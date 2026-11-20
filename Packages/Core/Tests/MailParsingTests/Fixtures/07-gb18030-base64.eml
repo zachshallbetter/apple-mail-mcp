@@ -1,0 +1,8 @@
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: charset gb18030-base64
+Content-Type: text/plain; charset="gb18030"
+Content-Transfer-Encoding: base64
+
+xOO6w6OsysC956Gj1tDOxNPKvP6y4srUIJUygjYNCrXatv7Q0A==

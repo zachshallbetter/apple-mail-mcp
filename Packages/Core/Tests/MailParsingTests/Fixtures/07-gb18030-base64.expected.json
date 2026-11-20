@@ -1,0 +1,14 @@
+{
+ "category": "charset",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "你好，世界。中文邮件测试 𠀀\n第二行",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "charset gb18030-base64"
+}

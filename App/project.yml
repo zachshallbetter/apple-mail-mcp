@@ -1,0 +1,133 @@
+# XcodeGen spec for the signed app (epic E3). Generate with: xcodegen --spec App/project.yml --project .
+name: AppleMailMCP
+options:
+  createIntermediateGroups: true
+  deploymentTarget:
+    macOS: "26.0"
+configFiles:
+  Debug: ../Config/Debug.xcconfig
+  Release: ../Config/Release.xcconfig
+packages:
+  Core:
+    path: ../Packages/Core
+targets:
+  AppleMailMCP:
+    type: application
+    platform: macOS
+    sources:
+      - path: AppleMailMCP
+        excludes: [Info.plist, "*.entitlements"]
+    scheme: {}
+    settings:
+      base:
+        PRODUCT_NAME: Apple Mail MCP
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_PREFIX)
+        CODE_SIGN_ENTITLEMENTS: App/AppleMailMCP/AppleMailMCP.entitlements
+        INFOPLIST_FILE: App/AppleMailMCP/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - package: Core
+        product: MailPolicy
+      - package: Core
+        product: XPCProtocol
+      - package: Core
+        product: MailModel
+      - target: AppleMailMCPAgent
+        embed: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
+      - target: apple-mail-mcp
+        embed: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
+      - target: MailExtension
+        embed: true
+        codeSign: true
+    postBuildScripts:
+      # Helpers live in Contents/Helpers: a process running from Contents/MacOS makes LaunchServices treat the app as
+      # already open, and opening it then fails with -600 (found 2026-11-17).
+      # SMAppService.agent(plistName:) looks for the plist in Contents/Library/LaunchAgents. It is written from the
+      # xcconfig identifiers so they live in one place.
+      - name: Embed launch agent plist
+        basedOnDependencyAnalysis: false
+        script: |
+          set -eu
+          dest="${TARGET_BUILD_DIR}/${CONTENTS_FOLDER_PATH}/Library/LaunchAgents"
+          mkdir -p "$dest"
+          /usr/libexec/PlistBuddy -c "Clear dict" \
+            -c "Add :Label string ${APP_PREFIX}.agent" \
+            -c "Add :BundleProgram string Contents/Helpers/AppleMailMCPAgent" \
+            -c "Add :MachServices dict" \
+            -c "Add :MachServices:${AGENT_MACH_SERVICE} bool true" \
+            -c "Add :MachServices:${AGENT_CONFIRM_SERVICE} bool true" \
+            -c "Add :MachServices:${AGENT_EVENTS_SERVICE} bool true" \
+            -c "Add :AssociatedBundleIdentifiers array" \
+            -c "Add :AssociatedBundleIdentifiers:0 string ${APP_PREFIX}" \
+            "$dest/${AGENT_PLIST_NAME}"
+          plutil -lint "$dest/${AGENT_PLIST_NAME}"
+  AppleMailMCPAgent:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Agent
+        excludes: [Info.plist, "*.entitlements"]
+    dependencies:
+      - package: Core
+        product: MailRuntime
+      - package: Core
+        product: XPCProtocol
+      - package: Core
+        product: MailService
+      - package: Core
+        product: MailPolicy
+      - package: Core
+        product: MailModel
+    settings:
+      base:
+        PRODUCT_NAME: AppleMailMCPAgent
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_PREFIX).agent
+        CODE_SIGN_ENTITLEMENTS: App/Agent/Agent.entitlements
+        INFOPLIST_FILE: App/Agent/Info.plist
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+        SKIP_INSTALL: YES
+  # The MCP shim: the same sources as the package's apple-mail-mcp executable. Inside the app it relays MCP to the
+  # agent and touches no mail data (decision 0006).
+  apple-mail-mcp:
+    type: tool
+    platform: macOS
+    sources:
+      - path: ../Packages/Core/Sources/AppleMailMCP
+    dependencies:
+      - package: Core
+        product: MCPSurface
+      - package: Core
+        product: MailRuntime
+      - package: Core
+        product: XPCProtocol
+    settings:
+      base:
+        PRODUCT_NAME: apple-mail-mcp
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_PREFIX).mcp
+        PRODUCT_MODULE_NAME: AppleMailMCP
+        INFOPLIST_FILE: App/Shim/Info.plist
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+        SKIP_INSTALL: YES
+  MailExtension:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: MailExtension
+        excludes: [Info.plist, "*.entitlements"]
+    dependencies:
+      - sdk: MailKit.framework
+      - package: Core
+        product: XPCProtocol
+    settings:
+      base:
+        PRODUCT_NAME: MailExtension
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_PREFIX).mailextension
+        CODE_SIGN_ENTITLEMENTS: App/MailExtension/MailExtension.entitlements
+        INFOPLIST_FILE: App/MailExtension/Info.plist
+        SKIP_INSTALL: YES

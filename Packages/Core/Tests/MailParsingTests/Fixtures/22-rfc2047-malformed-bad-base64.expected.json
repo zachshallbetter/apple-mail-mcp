@@ -1,0 +1,20 @@
+{
+ "category": "rfc2047-malformed",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "body",
+   "type": "text/plain"
+  }
+ ],
+ "subject": {
+  "any": [
+   "=?utf-8?B?!!!notbase64!!!?= tail",
+   " tail",
+   "tail"
+  ]
+ }
+}

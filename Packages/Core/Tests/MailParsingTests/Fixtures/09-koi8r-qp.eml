@@ -1,0 +1,9 @@
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: charset koi8r-qp
+Content-Type: text/plain; charset="koi8-r"
+Content-Transfer-Encoding: quoted-printable
+
+=F0=D2=C9=D7=C5=D4, =CD=C9=D2
+=D7=D4=CF=D2=C1=D1

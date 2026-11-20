@@ -1,0 +1,26 @@
+# Documentation site (mdBook). Builds locally only: `mdbook build` writes build/site/, `mdbook serve` previews it.
+# No CI job, hosted build or deploy uses this file. See docs/contributing/development.md#documentation-site.
+[book]
+title = "Apple Mail MCP"
+description = "An MCP server for Apple Mail on macOS, in native Swift."
+language = "en"
+src = "docs"
+
+[build]
+build-dir = "build/site"
+create-missing = false
+
+[output.html]
+no-section-label = true
+default-theme = "light"
+preferred-dark-theme = "navy"
+
+[output.html.search]
+enable = true
+
+[output.html.print]
+enable = false
+
+# mdBook serves a folder's README.md as index.html; keep links written for GitHub (decisions/README.md) working.
+[output.html.redirect]
+"/decisions/README.html" = "index.html"

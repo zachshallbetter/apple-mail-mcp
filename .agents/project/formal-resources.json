@@ -1,0 +1,96 @@
+{
+  "format": "1",
+  "projectId": "apple-mail-mcp",
+  "resources": [
+    {
+      "id": "mcp-spec-2025-11-25",
+      "kind": "protocol-specification",
+      "required": true,
+      "version": "2025-11-25",
+      "revisionOrDigest": "git:38c84e9f93ad191d9eb26d92b945d17bd0efcaf3",
+      "canonicalSource": "https://github.com/modelcontextprotocol/modelcontextprotocol/tree/2025-11-25",
+      "mountOrAddress": "https://modelcontextprotocol.io/specification/2025-11-25",
+      "authorityRole": "normative: target protocol for v1 (docs/decisions/0007)",
+      "license": "Apache-2.0 (MIT for unrelicensed prior contributions)",
+      "notes": "Revision implemented by swift-sdk 0.12.1."
+    },
+    {
+      "id": "mcp-spec-2026-07-28",
+      "kind": "protocol-specification",
+      "required": false,
+      "version": "2026-07-28",
+      "revisionOrDigest": "git:5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "canonicalSource": "https://github.com/modelcontextprotocol/modelcontextprotocol/tree/2026-07-28",
+      "mountOrAddress": "https://modelcontextprotocol.io/specification/2026-07-28",
+      "authorityRole": "tracked: migration target for epic E11; not yet normative",
+      "license": "Apache-2.0 (MIT for unrelicensed prior contributions)",
+      "notes": "Removes initialize handshake and server-initiated requests."
+    },
+    {
+      "id": "swift-sdk",
+      "kind": "library",
+      "required": true,
+      "version": "0.12.1",
+      "revisionOrDigest": "git:a0ae212ebf6eab5f754c3129608bc5557637e605",
+      "canonicalSource": "https://github.com/modelcontextprotocol/swift-sdk/releases/tag/0.12.1",
+      "mountOrAddress": "https://github.com/modelcontextprotocol/swift-sdk.git",
+      "authorityRole": "implementation dependency: MCP protocol layer (MCPSurface module only)",
+      "license": "Apache-2.0 / MIT transition (LICENSE at pinned commit)",
+      "notes": "Supports spec 2025-11-25 and earlier."
+    },
+    {
+      "id": "grdb-swift",
+      "kind": "library",
+      "required": true,
+      "version": "7.12.0",
+      "revisionOrDigest": "git:92a554cd0d5e8d67cb18993c6054e73fe42c066c",
+      "canonicalSource": "https://github.com/groue/GRDB.swift/releases/tag/v7.12.0",
+      "mountOrAddress": "https://github.com/groue/GRDB.swift.git",
+      "authorityRole": "implementation dependency: project index (docs/decisions/0005)",
+      "license": "MIT",
+      "notes": "FTS5 path decided by spike S7."
+    },
+    {
+      "id": "mcpb",
+      "kind": "packaging-specification",
+      "required": false,
+      "version": "v2.1.2 (manifest 0.3)",
+      "revisionOrDigest": "git:2a788100a60db19a6b1c018fb1cf84ae85de9537",
+      "canonicalSource": "https://github.com/modelcontextprotocol/mcpb/blob/v2.1.2/MANIFEST.md",
+      "mountOrAddress": "https://github.com/modelcontextprotocol/mcpb",
+      "authorityRole": "normative for the .mcpb release artifact (epic E10)",
+      "license": "MIT",
+      "notes": "server.type binary."
+    },
+    {
+      "id": "mcp-inspector",
+      "kind": "test-tool",
+      "required": false,
+      "version": "2.15.0",
+      "revisionOrDigest": "git:488c30d9d16e4993bc548ad298eb7450f5125c93",
+      "canonicalSource": "https://github.com/modelcontextprotocol/inspector/tree/2.15.0",
+      "mountOrAddress": "npm:@modelcontextprotocol/inspector@2.15.0",
+      "authorityRole": "verification tool: stdio checks (E9)",
+      "license": "see repository LICENSE",
+      "notes": "Tag 2.15.0 resolves to this commit."
+    },
+    {
+      "id": "mcp-conformance",
+      "kind": "test-tool",
+      "required": false,
+      "version": "v0.1.16",
+      "revisionOrDigest": "git:21a9a2febd7100d7c17ac1021ee7f2ed9f66a1e0",
+      "canonicalSource": "https://github.com/modelcontextprotocol/conformance/tree/v0.1.16",
+      "mountOrAddress": "npm:@modelcontextprotocol/conformance@0.1.16",
+      "authorityRole": "verification tool: HTTP-only conformance scenarios (E9/E11)",
+      "license": "see repository LICENSE",
+      "notes": "Needs an HTTP endpoint; stdio-only server requires a test front."
+    }
+  ],
+  "integrityPolicy": {
+    "requireCanonicalSource": true,
+    "preferImmutableRevisionOrDigest": true,
+    "rejectRemoteLatestForRequiredResources": true,
+    "rejectGeneratedContextAsAuthority": true
+  }
+}

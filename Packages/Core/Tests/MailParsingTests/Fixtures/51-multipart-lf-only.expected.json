@@ -1,0 +1,18 @@
+{
+ "category": "multipart",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "a",
+   "type": "text/plain"
+  },
+  {
+   "text": "b",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "lf mp"
+}

@@ -1,0 +1,14 @@
+{
+ "category": "charset",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "日本語テキスト\n二行目",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "charset iso2022jp-7bit"
+}

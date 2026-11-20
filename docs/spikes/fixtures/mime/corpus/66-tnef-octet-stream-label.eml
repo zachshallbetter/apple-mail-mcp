@@ -1,0 +1,22 @@
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: tnef2
+Content-Type: multipart/mixed; boundary=B
+
+--B
+Content-Type: text/plain
+
+x
+
+--B
+Content-Type: application/octet-stream; name=winmail.dat
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename=winmail.dat
+
+eJ8+IjQSAgKQBgAOAAAAAAAAAAAAAAAAAAAAAAAAAAIQgAEACgAAAGhlbGxvLnR4dACiAwIPgAYA
+EQAAAEhlbGxvIGZyb20gVE5FRg0KLAUCApAGAA4AAAAAAAAAAAAAAAAAAAAAAAAAAhCAAQAJAAAA
+ZGF0YS5iaW4AAQMCD4AGAEAAAAAAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMk
+JSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/4Ac=
+
+--B--

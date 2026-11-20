@@ -1,0 +1,21 @@
+195
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: emlx 8bit
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+日本語 ééé
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>date-sent</key>
+	<real>1700000000</real>
+	<key>flags</key>
+	<integer>8590195713</integer>
+	<key>remote-id</key>
+	<string>1234</string>
+</dict>
+</plist>

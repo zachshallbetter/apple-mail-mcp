@@ -1,0 +1,20 @@
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: tnef trunc
+Content-Type: multipart/mixed; boundary=B
+
+--B
+Content-Type: text/plain
+
+x
+
+--B
+Content-Type: application/ms-tnef; name=winmail.dat
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename=winmail.dat
+
+eJ8+IjQSAgKQBgAOAAAAAAAAAAAAAAAAAAAAAAAAAAIQgAEACgAAAGhlbGxvLnR4dACiAwIPgAYA
+EQAAAEhlbGxvIGZyb20gVE5FRg0KLAUCApAGAA4AAAAAAAAAAAAAAAAAAA==
+
+--B--

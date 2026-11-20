@@ -1,0 +1,14 @@
+{
+ "category": "charset",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "<html><body><p>Café ✓ <b>bold</b></p></body></html>",
+   "type": "text/html"
+  }
+ ],
+ "subject": "html"
+}

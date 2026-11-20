@@ -1,0 +1,18 @@
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: alt
+Content-Type: multipart/alternative; boundary=ALT
+
+--ALT
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Plain =C3=A9 text
+--ALT
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: base64
+
+PHA+SFRNTCDDqSB0ZXh0PC9wPg==
+
+--ALT--

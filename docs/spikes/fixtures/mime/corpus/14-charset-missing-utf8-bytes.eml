@@ -1,0 +1,9 @@
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: no cs
+Content-Type: text/plain
+Content-Transfer-Encoding: 8bit
+
+Hello ✓ 日本語 😀 Ünïcödé
+second line

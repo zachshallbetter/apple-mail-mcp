@@ -1,0 +1,23 @@
+{
+ "category": "multipart",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "Plain é text",
+   "type": "text/plain"
+  },
+  {
+   "text": "<p>HTML é text</p>",
+   "type": "text/html"
+  },
+  {
+   "filename": "report.pdf",
+   "sha256": "d8bfd3f0ce8314dc6b86d3476612ef33e6d341d6f29e107bd7de8148d1d6ffb2",
+   "type": "application/pdf"
+  }
+ ],
+ "subject": "nested"
+}

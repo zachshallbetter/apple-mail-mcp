@@ -1,0 +1,19 @@
+{
+ "category": "rfc2231",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "see attached",
+   "type": "text/plain"
+  },
+  {
+   "filename": "semi;colon \"q\".txt",
+   "sha256": "ee7ea3037d162a1d8c11905593a11afbdbc1b57e77c870494625ccded05ff751",
+   "type": "application/octet-stream"
+  }
+ ],
+ "subject": "filename-quoted-specials"
+}

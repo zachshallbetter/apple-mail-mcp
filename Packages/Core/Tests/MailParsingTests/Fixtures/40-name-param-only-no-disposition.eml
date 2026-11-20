@@ -1,0 +1,18 @@
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: name-param-only-no-disposition
+Content-Type: multipart/mixed; boundary="BND"
+
+--BND
+Content-Type: text/plain; charset=us-ascii
+
+see attached
+
+--BND
+Content-Type: application/octet-stream; name="only-in-type.dat"
+Content-Transfer-Encoding: base64
+
+aGVsbG8gYXR0YWNobWVudA0K
+
+--BND--

@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: swift
+    directory: "/Packages/Core"
+    schedule:
+      interval: weekly
+    groups:
+      swift-dependencies:
+        patterns: ["*"]
+    open-pull-requests-limit: 1
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly

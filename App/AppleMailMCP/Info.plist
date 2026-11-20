@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleDisplayName</key>
+	<string>Apple Mail MCP</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Apple Mail MCP adds a reminder when you ask it to follow up on an email, with a link back to the message.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Apple Mail MCP adds a reminder when you ask it to follow up on an email, with a link back to the message.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Apple Mail MCP checks calendar invitations in your mail against your calendar, to show whether an event is already there and what it overlaps. It only reads your calendar.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Apple Mail MCP reads names, email addresses, organizations and job titles from Contacts to find the people you write to. It never changes your contacts.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Apple Mail MCP drives Mail to create drafts, file messages, and send what you confirm, and adds follow-up reminders to Reminders when asked.</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Licensed under Apache-2.0. Not affiliated with Apple Inc.</string>
+	<key>AMMMachService</key>
+	<string>$(AGENT_MACH_SERVICE)</string>
+	<key>AMMConfirmService</key>
+	<string>$(AGENT_CONFIRM_SERVICE)</string>
+	<key>AMMAgentRequirement</key>
+	<string>$(AGENT_REQUIREMENT)</string>
+	<key>AMMAgentPlistName</key>
+	<string>$(AGENT_PLIST_NAME)</string>
+</dict>
+</plist>

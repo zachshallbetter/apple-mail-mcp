@@ -1,0 +1,14 @@
+{
+ "category": "header",
+ "from": {
+  "address": "john@example.com",
+  "name": "Doe, John"
+ },
+ "parts": [
+  {
+   "text": "body",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "plain"
+}

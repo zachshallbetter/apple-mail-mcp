@@ -1,0 +1,14 @@
+{
+ "category": "charset",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "你好世界繁體中文\n第二行",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "charset big5-base64"
+}

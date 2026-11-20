@@ -1,0 +1,14 @@
+{
+ "category": "charset-lenient",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "plain ascii body\nline 2",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "unknown cs"
+}

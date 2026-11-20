@@ -1,0 +1,14 @@
+{
+ "category": "emlx",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "日本語 ééé",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "emlx 8bit"
+}

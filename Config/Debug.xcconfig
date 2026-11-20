@@ -1,0 +1,5 @@
+#include "Identifiers.xcconfig"
+
+// Local builds: the team's Apple Development certificate, peers must carry it too.
+CODE_SIGN_IDENTITY = Apple Development
+PEER_CERTIFICATE_REQUIREMENT = and certificate leaf[field.1.2.840.113635.100.6.1.12] exists

@@ -1,0 +1,22 @@
+{
+ "category": "multipart-broken",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "first",
+   "type": "text/plain"
+  },
+  {
+   "text": {
+    "any": [
+     "second"
+    ]
+   },
+   "type": "text/plain"
+  }
+ ],
+ "subject": "unterminated"
+}

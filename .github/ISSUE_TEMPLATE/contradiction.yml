@@ -1,0 +1,25 @@
+name: Contradiction
+description: Two project documents or the code and a document disagree. Record it without reconciling it.
+title: "[contradiction] "
+labels: [contradiction]
+body:
+  - type: textarea
+    id: sources
+    attributes:
+      label: Conflicting sources
+      description: Exact files and sections (for example docs/PRD.md §5 and docs/decisions/0012).
+    validations: {required: true}
+  - type: textarea
+    id: conflict
+    attributes:
+      label: Contradiction
+      description: State the incompatible claims without resolving them.
+    validations: {required: true}
+  - type: textarea
+    id: precedence
+    attributes:
+      label: Current precedence
+      description: Which source controls under AGENTS.md §1, if you can tell.
+  - type: textarea
+    id: impact
+    attributes: {label: Impact or blocked work}

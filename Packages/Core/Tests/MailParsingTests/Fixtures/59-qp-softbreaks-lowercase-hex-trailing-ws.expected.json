@@ -1,0 +1,14 @@
+{
+ "category": "transfer",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "café été = sign and a soft break join\nlast  ",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "qp"
+}

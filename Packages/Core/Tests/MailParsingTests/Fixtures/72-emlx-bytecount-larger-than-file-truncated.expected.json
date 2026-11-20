@@ -1,0 +1,9 @@
+{
+ "category": "emlx-broken",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "robust": true,
+ "subject": "emlx simple"
+}

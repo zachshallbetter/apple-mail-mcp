@@ -1,0 +1,8 @@
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: charset sjis-base64
+Content-Type: text/plain; charset="Shift_JIS"
+Content-Transfer-Encoding: base64
+
+grGC8YLJgr+CzZCiikUgk/qWe4zqgsyDgYFbg4sNCjKNc5ba

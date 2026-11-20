@@ -1,0 +1,18 @@
+{
+ "category": "charset-lenient",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": {
+    "any": [
+     "Price: €5 “quoted” ‘single’ – dash …\nsecond line"
+    ]
+   },
+   "type": "text/plain"
+  }
+ ],
+ "subject": "mislabel"
+}

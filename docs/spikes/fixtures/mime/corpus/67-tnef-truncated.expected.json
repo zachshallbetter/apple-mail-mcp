@@ -1,0 +1,19 @@
+{
+ "category": "tnef",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "x",
+   "type": "text/plain"
+  },
+  {
+   "filename": "winmail.dat",
+   "sha256": "9e34c5ffc01e1a77c85620cc5c94b775a56f61401d8d6dbdd479dcc1a0e61888",
+   "type": "application/ms-tnef"
+  }
+ ],
+ "subject": "tnef trunc"
+}

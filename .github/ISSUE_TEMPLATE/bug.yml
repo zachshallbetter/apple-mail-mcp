@@ -1,0 +1,31 @@
+name: Bug report
+description: Something does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Never paste real message content, addresses or subjects. Use synthetic examples."
+  - type: input
+    id: version
+    attributes: {label: Apple Mail MCP version, placeholder: "0.1.0"}
+    validations: {required: true}
+  - type: input
+    id: macos
+    attributes: {label: macOS version, placeholder: "26.1"}
+    validations: {required: true}
+  - type: input
+    id: maildir
+    attributes: {label: Mail data directory version, description: "From server_status, for example V10."}
+  - type: input
+    id: client
+    attributes: {label: MCP client and version, placeholder: "Claude Desktop 1.2.3"}
+  - type: textarea
+    id: status
+    attributes: {label: server_status output, render: json}
+  - type: textarea
+    id: what
+    attributes: {label: What happened and what you expected}
+    validations: {required: true}
+  - type: textarea
+    id: steps
+    attributes: {label: Steps to reproduce (synthetic data only)}

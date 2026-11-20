@@ -1,0 +1,19 @@
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: rfc2231-both-forms-extended-wins
+Content-Type: multipart/mixed; boundary="BND"
+
+--BND
+Content-Type: text/plain; charset=us-ascii
+
+see attached
+
+--BND
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename=fallback.txt; filename*=utf-8''r%C3%A9el.txt
+
+aGVsbG8gYXR0YWNobWVudA0K
+
+--BND--

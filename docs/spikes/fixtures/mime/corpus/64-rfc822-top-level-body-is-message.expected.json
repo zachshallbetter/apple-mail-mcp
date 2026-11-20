@@ -1,0 +1,18 @@
+{
+ "category": "rfc822",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "embeddedSubject": "Inner é",
+   "type": "message/rfc822"
+  },
+  {
+   "text": "inner body ✓",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "wrapper"
+}

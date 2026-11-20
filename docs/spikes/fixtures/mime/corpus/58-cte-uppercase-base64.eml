@@ -1,0 +1,9 @@
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: cte case
+Content-Type: application/octet-stream; name=a.bin
+Content-Transfer-Encoding: BASE64
+Content-Disposition: attachment; filename=a.bin
+
+AAECYmluYXJ5//4gcGF5bG9hZCAxMjM0NQ==

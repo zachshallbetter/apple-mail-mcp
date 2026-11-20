@@ -1,0 +1,11 @@
+293
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: emlx simple
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hello =E2=9C=93 =E6=97=A5=E6=9C=AC=E8=AA=9E =F0=9F=98=80 =C3=9Cn=C3=AFc=C3=
+=B6d=C3=A9
+second line

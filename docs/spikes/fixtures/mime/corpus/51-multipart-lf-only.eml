@@ -1,0 +1,17 @@
+From: Alice Example <alice@example.com>
+To: bob@example.net
+MIME-Version: 1.0
+Subject: lf mp
+Content-Type: multipart/mixed; boundary=B
+
+--B
+Content-Type: text/plain
+
+a
+
+--B
+Content-Type: text/plain
+
+b
+
+--B--

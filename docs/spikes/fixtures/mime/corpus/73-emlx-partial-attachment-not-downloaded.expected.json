@@ -1,0 +1,19 @@
+{
+ "category": "emlx-broken",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "body text present",
+   "type": "text/plain"
+  },
+  {
+   "filename": "missing.pdf",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "type": "application/pdf"
+  }
+ ],
+ "subject": "partial emlx"
+}

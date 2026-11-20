@@ -1,0 +1,14 @@
+{
+ "category": "charset",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "Price: €5 “quoted” ‘single’ – dash …\nsecond line",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "charset cp1252-qp"
+}

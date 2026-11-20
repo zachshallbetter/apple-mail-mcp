@@ -1,0 +1,14 @@
+{
+ "category": "transfer",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "Café résumé naïve façade Zürich ñ £\nsecond line",
+   "type": "text/plain"
+  }
+ ],
+ "subject": "7bit lie"
+}

@@ -1,0 +1,904 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		008BC8EA0A4F723443817424 /* MCPSurface in Frameworks */ = {isa = PBXBuildFile; productRef = 670C95339537C60D483854C1 /* MCPSurface */; };
+		25E429D10868710996D95FEE /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCFD0D0DEAC9219AC610042F /* main.swift */; };
+		41BDB5105C644E352E6EE581 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 231480AB26643C537554B9E3 /* Snapshot.swift */; };
+		440206866130E3BA3A0411DC /* XPCProtocol in Frameworks */ = {isa = PBXBuildFile; productRef = C2F8F6BB31E0F273A277D222 /* XPCProtocol */; };
+		4465DEDC64614638747379A6 /* MenuBarPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDCDAC506952D1426E257F58 /* MenuBarPanel.swift */; };
+		48969AD4120E0AB04350AC6F /* MailKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A4FB88A8034C3A6EE653FEC4 /* MailKit.framework */; };
+		4B5CEC6DA5127C0A9E51FE89 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = F659FC9BD6BD2986BF607697 /* main.swift */; };
+		4C799DC3058F186EE538D49A /* MailRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = 0FB77ED7D2F1A4A5E00A3E13 /* MailRuntime */; };
+		4F13531023E928DF17A85DD9 /* MailExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60FFD783D204277DC207A072 /* MailExtension.swift */; };
+		59EB4C343796C2801E3C4E4F /* SetupCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94F2A60CE9031BAA24305197 /* SetupCard.swift */; };
+		5FFE741C9ADADAD66A2A0241 /* apple-mail-mcp in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 1EE16135917F6F12CF1C0C94 /* apple-mail-mcp */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6563EA2D0E183B3286BCCD19 /* MailModel in Frameworks */ = {isa = PBXBuildFile; productRef = 412700808A9DAF4BE95DEC91 /* MailModel */; };
+		6BC9FA0FB0ED0BAD22B92E7B /* Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F8085A8281D653973DA7DD7 /* Style.swift */; };
+		743B3CD784D75DA693BE7F1F /* XPCProtocol in Frameworks */ = {isa = PBXBuildFile; productRef = 17FBF013EA2C2C0680B98862 /* XPCProtocol */; };
+		7BB96C784D173B4B9C6FAC66 /* SettingsWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F96A7DE4B40EAC633371109 /* SettingsWindow.swift */; };
+		8D8E48278F63CA22A8EED78D /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 55372313396D4F4159F03ABD /* AppIcon.icon */; };
+		96FBE5DC799DAB7F1F7FAD83 /* MailModel in Frameworks */ = {isa = PBXBuildFile; productRef = E3D4E02E55006B7BC93993A7 /* MailModel */; };
+		973CCFF65150AD853CF17ED3 /* AppleMailMCPApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A612609BFB45331BA1AD2C9B /* AppleMailMCPApp.swift */; };
+		9B8B90970C2A222C911AE29B /* MailService in Frameworks */ = {isa = PBXBuildFile; productRef = EA91DD2A1861B45D2822934B /* MailService */; };
+		9F21DD4473C3E8D31D0CFD61 /* MailRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = E3905F4D89D28DD9F34575B8 /* MailRuntime */; };
+		A1CE111A1C57D09682EBC6A3 /* MainWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 896909585F28733BBB4B58F9 /* MainWindow.swift */; };
+		BC2636BD2E1ECBE416F7FE47 /* ConfirmationWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53F99FBE2445011B0803C3AE /* ConfirmationWindow.swift */; };
+		C4A943636C4E7AA6ADEC0217 /* AgentReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 299191DFC3005397651427A3 /* AgentReport.swift */; };
+		CD9D1C5528E0C5F06DAE2F1F /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4A40BBF2F76EB4BC253EA6F /* AppModel.swift */; };
+		D4A62974F56A3EE541CB6B3E /* MailExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7B837383B0623A7ADE2536C2 /* MailExtension.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		D4D672A3E3BDEDC94A66B3D0 /* XPCProtocol in Frameworks */ = {isa = PBXBuildFile; productRef = A324B29630E94FA1FF5FEEC9 /* XPCProtocol */; };
+		DEC899BAFDED40EF564F2ECF /* XPCProtocol in Frameworks */ = {isa = PBXBuildFile; productRef = DF0DFC640269C2DE97009BD8 /* XPCProtocol */; };
+		E7C8192F60C15E8A0577B828 /* MailPolicy in Frameworks */ = {isa = PBXBuildFile; productRef = EA8CDA0183D40405A1DC1D6F /* MailPolicy */; };
+		EBA9266FBE69CE6C8874B7F1 /* ShimSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE4B9AD88591A16B0743DB45 /* ShimSettings.swift */; };
+		FF064171A83865B0BBE45892 /* AppleMailMCPAgent in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 66017E9DDC830661A23BC4D5 /* AppleMailMCPAgent */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FFD5B1119486A92CD2B14F39 /* MailPolicy in Frameworks */ = {isa = PBXBuildFile; productRef = FB5A1AD57211696F95683AC7 /* MailPolicy */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		53398CC47E649A097B9AFC8D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7316C21D332CB1B84C72830C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 54C922C5EB8208FB6C93ECD4;
+			remoteInfo = MailExtension;
+		};
+		918F7D013AE5D25DB7477109 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7316C21D332CB1B84C72830C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C145202D3660D38960A0D978;
+			remoteInfo = "apple-mail-mcp";
+		};
+		AE851573CA5166B9FA481FE1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7316C21D332CB1B84C72830C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9EEF745B6145361DC1856B71;
+			remoteInfo = AppleMailMCPAgent;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		3B4AEDB65F87084405A97071 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				D4A62974F56A3EE541CB6B3E /* MailExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3FBA86FCF69F497427AC445E /* Embed Dependencies */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Helpers;
+			dstSubfolderSpec = 1;
+			files = (
+				FF064171A83865B0BBE45892 /* AppleMailMCPAgent in Embed Dependencies */,
+				5FFE741C9ADADAD66A2A0241 /* apple-mail-mcp in Embed Dependencies */,
+			);
+			name = "Embed Dependencies";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		1B2CB37BB52B6B94A6B83DAC /* AppleMailMCP.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AppleMailMCP.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1EE16135917F6F12CF1C0C94 /* apple-mail-mcp */ = {isa = PBXFileReference; includeInIndex = 0; path = "apple-mail-mcp"; sourceTree = BUILT_PRODUCTS_DIR; };
+		231480AB26643C537554B9E3 /* Snapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshot.swift; sourceTree = "<group>"; };
+		29338193F809FE912241B380 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		299191DFC3005397651427A3 /* AgentReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentReport.swift; sourceTree = "<group>"; };
+		532334928EC8CA6AEDD8953E /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		53F99FBE2445011B0803C3AE /* ConfirmationWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmationWindow.swift; sourceTree = "<group>"; };
+		55372313396D4F4159F03ABD /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		60FFD783D204277DC207A072 /* MailExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailExtension.swift; sourceTree = "<group>"; };
+		66017E9DDC830661A23BC4D5 /* AppleMailMCPAgent */ = {isa = PBXFileReference; includeInIndex = 0; path = AppleMailMCPAgent; sourceTree = BUILT_PRODUCTS_DIR; };
+		6F96A7DE4B40EAC633371109 /* SettingsWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindow.swift; sourceTree = "<group>"; };
+		7B837383B0623A7ADE2536C2 /* MailExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MailExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		896909585F28733BBB4B58F9 /* MainWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindow.swift; sourceTree = "<group>"; };
+		8F8085A8281D653973DA7DD7 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
+		94F2A60CE9031BAA24305197 /* SetupCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupCard.swift; sourceTree = "<group>"; };
+		A4FB88A8034C3A6EE653FEC4 /* MailKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MailKit.framework; path = System/Library/Frameworks/MailKit.framework; sourceTree = SDKROOT; };
+		A612609BFB45331BA1AD2C9B /* AppleMailMCPApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleMailMCPApp.swift; sourceTree = "<group>"; };
+		BE4B9AD88591A16B0743DB45 /* ShimSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShimSettings.swift; sourceTree = "<group>"; };
+		C7EF33AA5792834AFC10904D /* Core */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Core; path = Packages/Core; sourceTree = SOURCE_ROOT; };
+		DCFD0D0DEAC9219AC610042F /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		EDCDAC506952D1426E257F58 /* MenuBarPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarPanel.swift; sourceTree = "<group>"; };
+		F4A40BBF2F76EB4BC253EA6F /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		F659FC9BD6BD2986BF607697 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		269BDBEF36316091B0340FD1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				008BC8EA0A4F723443817424 /* MCPSurface in Frameworks */,
+				4C799DC3058F186EE538D49A /* MailRuntime in Frameworks */,
+				743B3CD784D75DA693BE7F1F /* XPCProtocol in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3CFC59C629179871D1EE049D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FFD5B1119486A92CD2B14F39 /* MailPolicy in Frameworks */,
+				DEC899BAFDED40EF564F2ECF /* XPCProtocol in Frameworks */,
+				6563EA2D0E183B3286BCCD19 /* MailModel in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D6996A413BDDF1D24295BD28 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9F21DD4473C3E8D31D0CFD61 /* MailRuntime in Frameworks */,
+				440206866130E3BA3A0411DC /* XPCProtocol in Frameworks */,
+				9B8B90970C2A222C911AE29B /* MailService in Frameworks */,
+				E7C8192F60C15E8A0577B828 /* MailPolicy in Frameworks */,
+				96FBE5DC799DAB7F1F7FAD83 /* MailModel in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D87E51E044791A55DA66BC07 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				48969AD4120E0AB04350AC6F /* MailKit.framework in Frameworks */,
+				D4D672A3E3BDEDC94A66B3D0 /* XPCProtocol in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		300B6AFB117CD7829775D7E5 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1EE16135917F6F12CF1C0C94 /* apple-mail-mcp */,
+				1B2CB37BB52B6B94A6B83DAC /* AppleMailMCP.app */,
+				66017E9DDC830661A23BC4D5 /* AppleMailMCPAgent */,
+				7B837383B0623A7ADE2536C2 /* MailExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		59F4B65900009A454D6C99E7 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				532334928EC8CA6AEDD8953E /* Debug.xcconfig */,
+				29338193F809FE912241B380 /* Release.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		784E66E93A3028851E5C347C /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				C7EF33AA5792834AFC10904D /* Core */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		7B47250E4A25AE74C565BBD1 /* AppleMailMCP */ = {
+			isa = PBXGroup;
+			children = (
+				DCFD0D0DEAC9219AC610042F /* main.swift */,
+				BE4B9AD88591A16B0743DB45 /* ShimSettings.swift */,
+			);
+			path = AppleMailMCP;
+			sourceTree = "<group>";
+		};
+		AAC86806E9CFF3A60474DABD /* Agent */ = {
+			isa = PBXGroup;
+			children = (
+				F659FC9BD6BD2986BF607697 /* main.swift */,
+			);
+			name = Agent;
+			path = App/Agent;
+			sourceTree = "<group>";
+		};
+		AB4C37C699AA2242C0D36E58 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				F3EB15A659B513E8BF568D38 /* Core */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		BDB88A81368586C641A459DD /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				7B47250E4A25AE74C565BBD1 /* AppleMailMCP */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		C017825E4798A316159DAFE6 /* MailExtension */ = {
+			isa = PBXGroup;
+			children = (
+				60FFD783D204277DC207A072 /* MailExtension.swift */,
+			);
+			name = MailExtension;
+			path = App/MailExtension;
+			sourceTree = "<group>";
+		};
+		C0507CA8483D1FF3CF137623 /* AppleMailMCP */ = {
+			isa = PBXGroup;
+			children = (
+				299191DFC3005397651427A3 /* AgentReport.swift */,
+				55372313396D4F4159F03ABD /* AppIcon.icon */,
+				A612609BFB45331BA1AD2C9B /* AppleMailMCPApp.swift */,
+				F4A40BBF2F76EB4BC253EA6F /* AppModel.swift */,
+				53F99FBE2445011B0803C3AE /* ConfirmationWindow.swift */,
+				896909585F28733BBB4B58F9 /* MainWindow.swift */,
+				EDCDAC506952D1426E257F58 /* MenuBarPanel.swift */,
+				6F96A7DE4B40EAC633371109 /* SettingsWindow.swift */,
+				94F2A60CE9031BAA24305197 /* SetupCard.swift */,
+				231480AB26643C537554B9E3 /* Snapshot.swift */,
+				8F8085A8281D653973DA7DD7 /* Style.swift */,
+			);
+			name = AppleMailMCP;
+			path = App/AppleMailMCP;
+			sourceTree = "<group>";
+		};
+		C710F54DA98A2D5DCA76240D /* Apple Mail */ = {
+			isa = PBXGroup;
+			children = (
+				59F4B65900009A454D6C99E7 /* Config */,
+				AB4C37C699AA2242C0D36E58 /* Packages */,
+			);
+			name = "Apple Mail";
+			path = .;
+			sourceTree = "<group>";
+		};
+		D71D862AC01F27524DFF22AC /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				A4FB88A8034C3A6EE653FEC4 /* MailKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		F222C50A0CDE241273AEDCC2 = {
+			isa = PBXGroup;
+			children = (
+				AAC86806E9CFF3A60474DABD /* Agent */,
+				C710F54DA98A2D5DCA76240D /* Apple Mail */,
+				C0507CA8483D1FF3CF137623 /* AppleMailMCP */,
+				C017825E4798A316159DAFE6 /* MailExtension */,
+				784E66E93A3028851E5C347C /* Packages */,
+				D71D862AC01F27524DFF22AC /* Frameworks */,
+				300B6AFB117CD7829775D7E5 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F3EB15A659B513E8BF568D38 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				BDB88A81368586C641A459DD /* Sources */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		54C922C5EB8208FB6C93ECD4 /* MailExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 164535CFD83B3F2BEF1DEDC9 /* Build configuration list for PBXNativeTarget "MailExtension" */;
+			buildPhases = (
+				D197EFE200D5FDF9E3E9058B /* Sources */,
+				D87E51E044791A55DA66BC07 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MailExtension;
+			packageProductDependencies = (
+				A324B29630E94FA1FF5FEEC9 /* XPCProtocol */,
+			);
+			productName = MailExtension;
+			productReference = 7B837383B0623A7ADE2536C2 /* MailExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		9EEF745B6145361DC1856B71 /* AppleMailMCPAgent */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E9AB340CD5162C7628B7EB02 /* Build configuration list for PBXNativeTarget "AppleMailMCPAgent" */;
+			buildPhases = (
+				DAF7AFEF8F3485285696F454 /* Sources */,
+				D6996A413BDDF1D24295BD28 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AppleMailMCPAgent;
+			packageProductDependencies = (
+				E3905F4D89D28DD9F34575B8 /* MailRuntime */,
+				C2F8F6BB31E0F273A277D222 /* XPCProtocol */,
+				EA91DD2A1861B45D2822934B /* MailService */,
+				EA8CDA0183D40405A1DC1D6F /* MailPolicy */,
+				E3D4E02E55006B7BC93993A7 /* MailModel */,
+			);
+			productName = AppleMailMCPAgent;
+			productReference = 66017E9DDC830661A23BC4D5 /* AppleMailMCPAgent */;
+			productType = "com.apple.product-type.tool";
+		};
+		C145202D3660D38960A0D978 /* apple-mail-mcp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1694688C295E6B929C28F527 /* Build configuration list for PBXNativeTarget "apple-mail-mcp" */;
+			buildPhases = (
+				4FF86C626A2AF44ED5CB6E06 /* Sources */,
+				269BDBEF36316091B0340FD1 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "apple-mail-mcp";
+			packageProductDependencies = (
+				670C95339537C60D483854C1 /* MCPSurface */,
+				0FB77ED7D2F1A4A5E00A3E13 /* MailRuntime */,
+				17FBF013EA2C2C0680B98862 /* XPCProtocol */,
+			);
+			productName = "apple-mail-mcp";
+			productReference = 1EE16135917F6F12CF1C0C94 /* apple-mail-mcp */;
+			productType = "com.apple.product-type.tool";
+		};
+		F3A07A7F9E0F55B227720D69 /* AppleMailMCP */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 75B4C715D6B77183CC5107AC /* Build configuration list for PBXNativeTarget "AppleMailMCP" */;
+			buildPhases = (
+				4901834FBE44BCC97196EC56 /* Sources */,
+				DA4012F7E7EECD0484850B5E /* Resources */,
+				3CFC59C629179871D1EE049D /* Frameworks */,
+				3B4AEDB65F87084405A97071 /* Embed Foundation Extensions */,
+				3FBA86FCF69F497427AC445E /* Embed Dependencies */,
+				87C3CFC30231D2626518A67E /* Embed launch agent plist */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				618EC5ED221196B2FD5778DD /* PBXTargetDependency */,
+				42514B04DE91EC558DC36E93 /* PBXTargetDependency */,
+				762D959E08E5284EAFA8F5EA /* PBXTargetDependency */,
+			);
+			name = AppleMailMCP;
+			packageProductDependencies = (
+				FB5A1AD57211696F95683AC7 /* MailPolicy */,
+				DF0DFC640269C2DE97009BD8 /* XPCProtocol */,
+				412700808A9DAF4BE95DEC91 /* MailModel */,
+			);
+			productName = AppleMailMCP;
+			productReference = 1B2CB37BB52B6B94A6B83DAC /* AppleMailMCP.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7316C21D332CB1B84C72830C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					54C922C5EB8208FB6C93ECD4 = {
+						DevelopmentTeam = PKH7G93GGD;
+						ProvisioningStyle = Manual;
+					};
+					9EEF745B6145361DC1856B71 = {
+						DevelopmentTeam = PKH7G93GGD;
+						ProvisioningStyle = Manual;
+					};
+					C145202D3660D38960A0D978 = {
+						DevelopmentTeam = PKH7G93GGD;
+						ProvisioningStyle = Manual;
+					};
+					F3A07A7F9E0F55B227720D69 = {
+						DevelopmentTeam = PKH7G93GGD;
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = FFC1C2B81B49C380280151F1 /* Build configuration list for PBXProject "AppleMailMCP" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = F222C50A0CDE241273AEDCC2;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A3E1EC5CD5B1BCD74872F389 /* XCLocalSwiftPackageReference "../Packages/Core" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 300B6AFB117CD7829775D7E5 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F3A07A7F9E0F55B227720D69 /* AppleMailMCP */,
+				9EEF745B6145361DC1856B71 /* AppleMailMCPAgent */,
+				C145202D3660D38960A0D978 /* apple-mail-mcp */,
+				54C922C5EB8208FB6C93ECD4 /* MailExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		DA4012F7E7EECD0484850B5E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8D8E48278F63CA22A8EED78D /* AppIcon.icon in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		87C3CFC30231D2626518A67E /* Embed launch agent plist */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Embed launch agent plist";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -eu\ndest=\"${TARGET_BUILD_DIR}/${CONTENTS_FOLDER_PATH}/Library/LaunchAgents\"\nmkdir -p \"$dest\"\n/usr/libexec/PlistBuddy -c \"Clear dict\" \\\n  -c \"Add :Label string ${APP_PREFIX}.agent\" \\\n  -c \"Add :BundleProgram string Contents/Helpers/AppleMailMCPAgent\" \\\n  -c \"Add :MachServices dict\" \\\n  -c \"Add :MachServices:${AGENT_MACH_SERVICE} bool true\" \\\n  -c \"Add :MachServices:${AGENT_CONFIRM_SERVICE} bool true\" \\\n  -c \"Add :MachServices:${AGENT_EVENTS_SERVICE} bool true\" \\\n  -c \"Add :AssociatedBundleIdentifiers array\" \\\n  -c \"Add :AssociatedBundleIdentifiers:0 string ${APP_PREFIX}\" \\\n  \"$dest/${AGENT_PLIST_NAME}\"\nplutil -lint \"$dest/${AGENT_PLIST_NAME}\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4901834FBE44BCC97196EC56 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C4A943636C4E7AA6ADEC0217 /* AgentReport.swift in Sources */,
+				CD9D1C5528E0C5F06DAE2F1F /* AppModel.swift in Sources */,
+				973CCFF65150AD853CF17ED3 /* AppleMailMCPApp.swift in Sources */,
+				BC2636BD2E1ECBE416F7FE47 /* ConfirmationWindow.swift in Sources */,
+				A1CE111A1C57D09682EBC6A3 /* MainWindow.swift in Sources */,
+				4465DEDC64614638747379A6 /* MenuBarPanel.swift in Sources */,
+				7BB96C784D173B4B9C6FAC66 /* SettingsWindow.swift in Sources */,
+				59EB4C343796C2801E3C4E4F /* SetupCard.swift in Sources */,
+				41BDB5105C644E352E6EE581 /* Snapshot.swift in Sources */,
+				6BC9FA0FB0ED0BAD22B92E7B /* Style.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4FF86C626A2AF44ED5CB6E06 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EBA9266FBE69CE6C8874B7F1 /* ShimSettings.swift in Sources */,
+				25E429D10868710996D95FEE /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D197EFE200D5FDF9E3E9058B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4F13531023E928DF17A85DD9 /* MailExtension.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DAF7AFEF8F3485285696F454 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4B5CEC6DA5127C0A9E51FE89 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		42514B04DE91EC558DC36E93 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C145202D3660D38960A0D978 /* apple-mail-mcp */;
+			targetProxy = 918F7D013AE5D25DB7477109 /* PBXContainerItemProxy */;
+		};
+		618EC5ED221196B2FD5778DD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9EEF745B6145361DC1856B71 /* AppleMailMCPAgent */;
+			targetProxy = AE851573CA5166B9FA481FE1 /* PBXContainerItemProxy */;
+		};
+		762D959E08E5284EAFA8F5EA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 54C922C5EB8208FB6C93ECD4 /* MailExtension */;
+			targetProxy = 53398CC47E649A097B9AFC8D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		077B8D9E785CB679764A1811 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 29338193F809FE912241B380 /* Release.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		158CBB6F4DAC1951BB7978CF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = App/MailExtension/MailExtension.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = App/MailExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_PREFIX).mailextension";
+				PRODUCT_NAME = MailExtension;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		2351597C1A09707EDD7B4393 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = App/Agent/Agent.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				INFOPLIST_FILE = App/Agent/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_PREFIX).agent";
+				PRODUCT_NAME = AppleMailMCPAgent;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		3311C3BA02135020110C22E9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				INFOPLIST_FILE = App/Shim/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_PREFIX).mcp";
+				PRODUCT_MODULE_NAME = AppleMailMCP;
+				PRODUCT_NAME = "apple-mail-mcp";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		4466B79AED781027AC56EDA7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = App/Agent/Agent.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				INFOPLIST_FILE = App/Agent/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_PREFIX).agent";
+				PRODUCT_NAME = AppleMailMCPAgent;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		4750D321F15C8C9DBBD08AEF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = App/MailExtension/MailExtension.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = App/MailExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_PREFIX).mailextension";
+				PRODUCT_NAME = MailExtension;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		6C614134B7F0B1E2C26A10EC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 532334928EC8CA6AEDD8953E /* Debug.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		9AE83C354F4B3533347CB383 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/AppleMailMCP/AppleMailMCP.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = App/AppleMailMCP/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_PREFIX)";
+				PRODUCT_NAME = "Apple Mail MCP";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		C96F6AD60E38F39CB56E827F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				INFOPLIST_FILE = App/Shim/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_PREFIX).mcp";
+				PRODUCT_MODULE_NAME = AppleMailMCP;
+				PRODUCT_NAME = "apple-mail-mcp";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		E783E5760D4107D268B7D0A1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/AppleMailMCP/AppleMailMCP.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = App/AppleMailMCP/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_PREFIX)";
+				PRODUCT_NAME = "Apple Mail MCP";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		164535CFD83B3F2BEF1DEDC9 /* Build configuration list for PBXNativeTarget "MailExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				158CBB6F4DAC1951BB7978CF /* Debug */,
+				4750D321F15C8C9DBBD08AEF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		1694688C295E6B929C28F527 /* Build configuration list for PBXNativeTarget "apple-mail-mcp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C96F6AD60E38F39CB56E827F /* Debug */,
+				3311C3BA02135020110C22E9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		75B4C715D6B77183CC5107AC /* Build configuration list for PBXNativeTarget "AppleMailMCP" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9AE83C354F4B3533347CB383 /* Debug */,
+				E783E5760D4107D268B7D0A1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E9AB340CD5162C7628B7EB02 /* Build configuration list for PBXNativeTarget "AppleMailMCPAgent" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4466B79AED781027AC56EDA7 /* Debug */,
+				2351597C1A09707EDD7B4393 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FFC1C2B81B49C380280151F1 /* Build configuration list for PBXProject "AppleMailMCP" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6C614134B7F0B1E2C26A10EC /* Debug */,
+				077B8D9E785CB679764A1811 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A3E1EC5CD5B1BCD74872F389 /* XCLocalSwiftPackageReference "../Packages/Core" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../Packages/Core;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		0FB77ED7D2F1A4A5E00A3E13 /* MailRuntime */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MailRuntime;
+		};
+		17FBF013EA2C2C0680B98862 /* XPCProtocol */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = XPCProtocol;
+		};
+		412700808A9DAF4BE95DEC91 /* MailModel */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MailModel;
+		};
+		670C95339537C60D483854C1 /* MCPSurface */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MCPSurface;
+		};
+		A324B29630E94FA1FF5FEEC9 /* XPCProtocol */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = XPCProtocol;
+		};
+		C2F8F6BB31E0F273A277D222 /* XPCProtocol */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = XPCProtocol;
+		};
+		DF0DFC640269C2DE97009BD8 /* XPCProtocol */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = XPCProtocol;
+		};
+		E3905F4D89D28DD9F34575B8 /* MailRuntime */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MailRuntime;
+		};
+		E3D4E02E55006B7BC93993A7 /* MailModel */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MailModel;
+		};
+		EA8CDA0183D40405A1DC1D6F /* MailPolicy */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MailPolicy;
+		};
+		EA91DD2A1861B45D2822934B /* MailService */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MailService;
+		};
+		FB5A1AD57211696F95683AC7 /* MailPolicy */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MailPolicy;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 7316C21D332CB1B84C72830C /* Project object */;
+}

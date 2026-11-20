@@ -1,0 +1,21 @@
+{
+  "manifest_version": "0.3",
+  "name": "apple-mail-mcp",
+  "display_name": "Apple Mail",
+  "version": "${VERSION}",
+  "description": "Search, read, draft, file and send mail in Apple Mail, on your Mac.",
+  "long_description": "Local MCP server for Apple Mail. It indexes Mail's own data on your Mac for fast search, and makes every change through Mail itself. Sending is off until you turn it on; mail to anyone not on your trusted list needs your click in a native dialog. Nothing leaves your Mac except what your MCP client asks for. Not affiliated with Apple Inc.",
+  "author": { "name": "Zach Shallbetter" },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "server/apple-mail-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/server/apple-mail-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin"]
+  }
+}

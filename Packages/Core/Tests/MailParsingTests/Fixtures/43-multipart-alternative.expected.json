@@ -1,0 +1,18 @@
+{
+ "category": "multipart",
+ "from": {
+  "address": "alice@example.com",
+  "name": "Alice Example"
+ },
+ "parts": [
+  {
+   "text": "Plain é text",
+   "type": "text/plain"
+  },
+  {
+   "text": "<p>HTML é text</p>",
+   "type": "text/html"
+  }
+ ],
+ "subject": "alt"
+}

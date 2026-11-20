@@ -1,0 +1,8 @@
+#include "Identifiers.xcconfig"
+
+// Distributed builds: Developer ID, peers must be Developer ID builds of this team (spike S2).
+CODE_SIGN_IDENTITY = Developer ID Application
+OTHER_CODE_SIGN_FLAGS = --timestamp
+PEER_CERTIFICATE_REQUIREMENT = and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists
+// Notarization rejects get-task-allow, which Xcode otherwise adds to every build it signs.
+CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO
