@@ -5,8 +5,8 @@
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 617,
-    "includedBytes": 3575279,
+    "includedCount": 619,
+    "includedBytes": 3583492,
     "excludedCounts": {
       "extension": 196,
       "unselected-profile": 10
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "3297df8a59ea84437d2c2229df8df46013f60592",
+        "commit": "acc0e5a0e4be4f00257c88f6953ea649f54e22ac",
         "branch": "fix/organize-receipts",
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/apple-mail-mcp.git"
       }
     ]
   },
-  "aggregateSourceDigest": "d9f932f619243406639537702134d8de952ba0aa9e502561e54303881bb1abd1",
+  "aggregateSourceDigest": "42b5372b548a8ab4e812f89fff7538bfb6dc599d9edb909df1a325cfa6dd1528",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -819,8 +819,8 @@
     },
     {
       "path": "App/AppleMailMCP/MenuBarPanel.swift",
-      "bytes": 5204,
-      "sha256": "2cee957ed145f6e2e0eb9b271df537eddf17f1d9cd7101a06aa6689ba098ac02"
+      "bytes": 5534,
+      "sha256": "70d205d40e69913bb1f2b385c46cf0a256d9f4f606dec1767c0b4dc1e247a162"
     },
     {
       "path": "App/AppleMailMCP/SettingsWindow.swift",
@@ -884,8 +884,8 @@
     },
     {
       "path": "Packages/Core/Sources/AppleMailMCP/main.swift",
-      "bytes": 2796,
-      "sha256": "bfbd00fae294db35b94c91b4f3e5868f31a5265168e1e1d92490af9b8936412c"
+      "bytes": 2790,
+      "sha256": "b6da73ceaf784091f8e1a747a3b617a014023dd51a446abd5e479f659a8eb015"
     },
     {
       "path": "Packages/Core/Sources/MCPSurface/CleanupTools.swift",
@@ -1503,14 +1503,19 @@
       "sha256": "61e990c19c6fcdef451e22948c1402804678c5ac608a92974e9120c1d69015b0"
     },
     {
+      "path": "Packages/Core/Sources/XPCProtocol/XPCConnectionManager.swift",
+      "bytes": 2107,
+      "sha256": "ba7bee03dbb636957a02319c551131176018becc6cccd4c8f8e8f826119744a3"
+    },
+    {
       "path": "Packages/Core/Sources/XPCProtocol/XPCEnvelope.swift",
       "bytes": 5764,
       "sha256": "b344655a84b0eabae1b2e9fd42c7dae58b982a4977064312b454760b11dca6a3"
     },
     {
       "path": "Packages/Core/Sources/XPCProtocol/XPCMailClient.swift",
-      "bytes": 21708,
-      "sha256": "852dfbca65596dd99fcdb1ac0646a7e13d0174e7ac9be9951a5f402da0e5d694"
+      "bytes": 22608,
+      "sha256": "61a3c2bb87b0d36a9fb8817bed1d2cb2f1183d508031ab0e9faf0323dcd57329"
     },
     {
       "path": "Packages/Core/Sources/XPCProtocol/XPCMailServer.swift",
@@ -2293,6 +2298,11 @@
       "sha256": "1d07e3e2970f44769a7634f4718d4c00c46c116b2a0c923729a142a294fb1f76"
     },
     {
+      "path": "Packages/Core/Tests/XPCProtocolTests/ConnectionManagerTests.swift",
+      "bytes": 3992,
+      "sha256": "81d9a216c901af62670f6444663aa37de6667f614f878ef345067665318e9c7f"
+    },
+    {
       "path": "Packages/Core/Tests/XPCProtocolTests/XPCProtocolTests.swift",
       "bytes": 31461,
       "sha256": "6fb54fffd1985bdee80238d287bc53332747703c4b0a665b7e1b5b49fc48be31"
@@ -2549,8 +2559,8 @@
     },
     {
       "path": "docs/guide/clients.md",
-      "bytes": 3144,
-      "sha256": "312a0db0ba9219f03f2c10d8341a8df957907fdad45fa2f9c87fe5c11154ac17"
+      "bytes": 4034,
+      "sha256": "97453723ebd17277fd59148a0b5d0d6aba86f84228c59d48340a34418f889de2"
     },
     {
       "path": "docs/guide/configuration.md",

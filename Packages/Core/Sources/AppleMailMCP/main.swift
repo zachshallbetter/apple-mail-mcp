@@ -31,8 +31,9 @@ case .some(.success(let shim)):
         log("the app's agent requirement is not a valid code signing requirement")
         exit(1)
     }
-    let client = XPCMailClient(
-        connection: NSXPCConnection(machServiceName: shim.machService, options: []), configuration: configuration)
+    let client = XPCMailClient(configuration: configuration) {
+        NSXPCConnection(machServiceName: shim.machService, options: [])
+    }
     server = MailMCPServer(service: client, serverVersion: serverVersion, writeService: client)
     log("relaying MCP to the agent at \(shim.machService)")
 case .some(.failure(let error)):
