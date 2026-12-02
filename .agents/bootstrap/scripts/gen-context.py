@@ -276,16 +276,18 @@ def unselected_profile_prefixes() -> tuple[str, ...]:
     The rest constrain nothing here, so they stay out of this project's context. The bootstrap repository itself has
     no installation marker and keeps them all.
     """
-    if not LAYOUT.path("installation").exists():
+    # ROOT as it is now, not the import-time LAYOUT: a caller or a project's test may point ROOT at another tree.
+    layout = Layout(ROOT)
+    if not layout.path("installation").exists():
         return ()
     try:
-        profile = json.loads(LAYOUT.path("profile").read_text(encoding="utf-8"))
+        profile = json.loads(layout.path("profile").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return ()
     if not isinstance(profile, dict):
         return ()
     selected = set(profile.get("protocolAdapters") or profile.get("profiles") or [])
-    base = LAYOUT.path("protocol_profiles")
+    base = layout.path("protocol_profiles")
     if not base.is_dir():
         return ()
     rel = base.relative_to(ROOT).as_posix()

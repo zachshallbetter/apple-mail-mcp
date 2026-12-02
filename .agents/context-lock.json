@@ -1,12 +1,12 @@
 {
   "format": "2",
-  "generatorVersion": "0.8.6",
+  "generatorVersion": "0.8.7",
   "root": ".",
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 582,
-    "includedBytes": 3317395,
+    "includedBytes": 3317535,
     "excludedCounts": {
       "extension": 192,
       "unselected-profile": 10
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "907a1265155d9e278bd315931cfa8f2fb2cee64b",
+        "commit": "3119e3b32d809b34e8934be8d7edee84b2dbb755",
         "branch": "chore/bootstrap-0.8.6",
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/apple-mail-mcp.git"
       }
     ]
   },
-  "aggregateSourceDigest": "b8ace30b0c644b73329a086290d74a340f5d8a355648c00ae3fd5391fac7b932",
+  "aggregateSourceDigest": "d740348a75499f18cab1c500636666151352bfaaab89d85dd993c7d973f63b2d",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -80,7 +80,7 @@
     {
       "path": ".agents/bootstrap/RELEASE.json",
       "bytes": 17080,
-      "sha256": "d0a65e1d2881e0d99d666be42a766b5f7bfd936abbfefed22214277185a778e5"
+      "sha256": "1b19b96af0cc5bc8aa63800ff366d6781095774838e267a3fb7101b720f2d28b"
     },
     {
       "path": ".agents/bootstrap/docs/AGENT_CAPABILITIES.md",
@@ -269,8 +269,8 @@
     },
     {
       "path": ".agents/bootstrap/scripts/gen-context.py",
-      "bytes": 24212,
-      "sha256": "59b6c13cc55ab54fe441b8a2c9a789b8b58dbd25cc119de2898df7ad625ca58b"
+      "bytes": 24352,
+      "sha256": "773afa1fba03ab330a62c33ad037e5248b8d33762e99c4f65ab3e6c50ea77a1e"
     },
     {
       "path": ".agents/bootstrap/scripts/iepe-adopt.py",
@@ -435,7 +435,7 @@
     {
       "path": ".agents/project/installation.json",
       "bytes": 439,
-      "sha256": "84e10f03d6dff09a5a2eec618dd2a1544df649507a113a20a49e333d8ef85ddd"
+      "sha256": "5be43b21ea51a9d69d766b93dcb25c1c5c0429d7d71437e8b087419a3af1631a"
     },
     {
       "path": ".agents/project/intent.md",
