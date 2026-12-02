@@ -1,10 +1,11 @@
-"""The everyday ACP commands: status, init, login, logout, push, record, doctor, uninstall.
+"""The everyday ACP commands: status, init, login, logout, push, deploy, ci, record, doctor, uninstall.
 
 They sit on top of the decision client in acp.py and never widen what it does:
 every remote effect still goes through `authorize`, one exact decision per step.
 """
 from __future__ import annotations
 
+import argparse
 import getpass
 import hashlib
 import json
@@ -165,6 +166,8 @@ def cmd_status(args, cfg) -> int:
         report.add("S004", "client", "INFO", f"version {version} (offline: not compared with the latest release)")
         report.print(args.json, cfg)
         return 2 if report.worst() == "FAIL" else (1 if args.strict and report.worst() == "WARN" else 0)
+
+    staged_publish_check(report)
 
     if cfg.get("endpoint_problems"):
         report.add("S005", "endpoints", "FAIL", "; ".join(cfg["endpoint_problems"]),
@@ -431,6 +434,36 @@ def run_acp(*argv: str) -> tuple[int, dict, str]:
     return result.returncode, body, result.stderr
 
 
+def staged_publish_check(report: "Report") -> None:
+    """S014: `refs/acp/<sha>` refs on origin. `acp push` removes its stage ref once the protected ref is updated,
+    so one that remains is a publish that stopped between its two steps, or a removal ACP refused."""
+    listing = git("ls-remote", "origin", "refs/acp/*", "refs/heads/*")
+    if listing.returncode != 0:
+        report.add("S014", "staged-publish", "WARN", "could not list origin's refs", "check the network and `origin`")
+        return
+    staged, heads = [], {}
+    for line in listing.stdout.splitlines():
+        sha, _, ref = line.partition("\t")
+        if ref.startswith("refs/acp/"):
+            staged.append((sha, ref))
+        elif ref.startswith("refs/heads/"):
+            heads.setdefault(sha, []).append(ref.removeprefix("refs/heads/"))
+    if not staged:
+        report.add("S014", "staged-publish", "OK", "no staged publish is waiting on origin")
+        return
+    default = (git("symbolic-ref", "--quiet", "refs/remotes/origin/HEAD").stdout.strip().rsplit("/", 1)[-1]
+               or "main")
+    for sha, ref in staged:
+        if sha in heads:
+            report.add("S014", "staged-publish", "INFO",
+                       f"{ref} is left over: {sha[:7]} is already {', '.join(heads[sha])} on origin",
+                       f"git push origin :{ref}")
+        else:
+            report.add("S014", "staged-publish", "WARN",
+                       f"{ref} holds {sha[:7]}, staged by `acp push` but never published to a branch",
+                       f".agents/acp/acp push {sha} --to {default}  (or remove it: git push origin :{ref})")
+
+
 def remote_sha(ref: str) -> str | None:
     out = git("ls-remote", "origin", ref).stdout.split()
     return out[0] if out else None
@@ -553,6 +586,10 @@ def cmd_push(args, cfg) -> int:
         if not authorize_and_push("git.remote.update", stage_ref, remote_sha(stage_ref) or ZERO, sha, summary, priority):
             return 4
         if not authorize_and_push("git.protected_ref.update", target_ref, old, sha, summary, priority):
+            if not args.stage:
+                print(f"  {sha[:7]} is staged on {stage_ref} but {target} was not updated. Finish it with "
+                      f"`.agents/acp/acp push {sha} --to {target}` once the refusal above is resolved; "
+                      "`acp status` reports it until then (S014).", file=sys.stderr)
             return 4
         if not args.stage:
             code, decision, _ = run_acp("authorize", "--action", "git.remote.update", "--ref", stage_ref,
@@ -1116,6 +1153,419 @@ def cmd_uninstall(args, cfg) -> int:
     return 0
 
 
+# ------------------------------------------------------------------ ci
+
+# GitHub-hosted runner labels, the name shown for them, and the minute multiplier GitHub bills them at.
+RUNNERS = (("macos", "macOS", 10), ("windows", "Windows", 2), ("ubuntu", "Linux", 1), ("self-hosted", "self-hosted", 0))
+TRIGGER_NAMES = {"workflow_dispatch": "by hand", "pull_request": "pull request", "pull_request_target":
+                 "pull request (target)", "workflow_call": "called by another workflow", "merge_group": "merge queue",
+                 "deployment_status": "deployment status", "repository_dispatch": "API dispatch"}
+
+
+def unquote(value: str) -> str:
+    value = value.strip()
+    return value[1:-1] if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"" else value
+
+
+def runner_of(value: str) -> tuple[str, int | None]:
+    """(label, billed-minute multiplier) for a runs-on value; None when it is unknown or chosen at run time."""
+    lowered = value.lower()
+    if "${{" in lowered:
+        return "chosen at run time", None
+    for key, label, rate in RUNNERS:
+        if key in lowered:
+            return label, rate
+    return value or "unknown", None
+
+
+def block_values(lines: list[tuple[int, str]], index: int) -> str:
+    """An inline value, or the `- item` lines nested under lines[index], as one short string."""
+    inline = yaml_key(lines[index][1])[1]
+    if inline.startswith("[") and inline.endswith("]"):
+        return ", ".join(unquote(item) for item in inline[1:-1].split(",") if item.strip())
+    if inline:
+        return unquote(inline)
+    items = [unquote(content[1:].strip()) for _, content in yaml_children(lines, index) if content.startswith("-")]
+    return ", ".join(items)
+
+
+def workflow_info(path: str, text: str) -> dict:
+    """What one workflow file says about itself: name, purpose, triggers, inputs and jobs."""
+    about: list[str] = []
+    for raw in text.splitlines():
+        stripped = raw.strip()
+        if stripped.startswith("#"):
+            about.append(stripped.lstrip("#").strip())
+        elif stripped or about:
+            break
+    lines = yaml_lines(text)
+    top = {key[0]: i for i, (indent, content) in enumerate(lines) if indent == 0 and (key := yaml_key(content))}
+    name = unquote(yaml_key(lines[top["name"]][1])[1]) if "name" in top else Path(path).stem
+    triggers: list[tuple[str, str]] = []
+    inputs: dict[str, dict] = {}
+    on_key = next((key for key in ("on", "true") if key in top), None)
+    if on_key:
+        inline = yaml_key(lines[top[on_key]][1])[1]
+        if inline:
+            triggers = [(event, "") for event in re.findall(r"[a-z_]+", inline)]
+        else:
+            body = yaml_children(lines, top[on_key])
+            for n, (indent, content) in enumerate(body):
+                if indent != body[0][0]:
+                    continue
+                key = yaml_key(content)
+                event = key[0] if key else content.lstrip("- ").strip()
+                nested = yaml_children(body, n)
+                filters = []
+                if nested:
+                    child = nested[0][0]
+                    for m, (i, c) in enumerate(nested):
+                        k = yaml_key(c)
+                        if i == child and k and event != "workflow_dispatch":
+                            filters.append(f"{k[0]}: {block_values(nested, m)}" if event != "schedule" else "")
+                        elif i == child and c.startswith("-") and event == "schedule":
+                            filters.append(unquote(c.split("cron:", 1)[-1]))
+                    if event == "workflow_dispatch":
+                        spot = next((m for m, (i, c) in enumerate(nested)
+                                     if i == child and (yaml_key(c) or ("",))[0] == "inputs"), None)
+                        if spot is not None:
+                            fields = yaml_children(nested, spot)
+                            for m, (i, c) in enumerate(fields):
+                                if i == fields[0][0] and (k := yaml_key(c)):
+                                    spec = {}
+                                    props = yaml_children(fields, m)
+                                    for p, (pi, pc) in enumerate(props):
+                                        if pi == props[0][0] and (pk := yaml_key(pc)):
+                                            spec[pk[0]] = block_values(props, p)
+                                    inputs[k[0]] = spec
+                triggers.append((event, "; ".join(f for f in filters if f)))
+    jobs: list[dict] = []
+    if "jobs" in top:
+        body = yaml_children(lines, top["jobs"])
+        for n, (indent, content) in enumerate(body):
+            if not body or indent != body[0][0] or not (key := yaml_key(content)):
+                continue
+            fields = yaml_children(body, n)
+            props = {}
+            for m, (i, c) in enumerate(fields):
+                if fields and i == fields[0][0] and (k := yaml_key(c)):
+                    props[k[0]] = block_values(fields, m)
+            timeout = props.get("timeout-minutes", "")
+            jobs.append({"id": key[0], "runner": props.get("runs-on", ""), "uses": props.get("uses", ""),
+                         "timeout": int(timeout) if timeout.isdigit() else None,
+                         "if": props.get("if", "").replace("${{", "").replace("}}", "").strip()})
+    return {"path": path, "file": Path(path).name, "name": name, "about": " ".join(about),
+            "triggers": triggers, "inputs": inputs, "jobs": jobs,
+            "manual": any(event == "workflow_dispatch" for event, _ in triggers)}
+
+
+def gh_text(*args: str) -> str | None:
+    try:
+        result = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return result.stdout if result.returncode == 0 else None
+
+
+def ci_repository(args, cfg) -> tuple[str, str, str]:
+    """(owner, name, ref) for `acp ci`: --repo, else this project's repository; ref defaults to the default branch."""
+    if args.repo:
+        owner, _, name = args.repo.partition("/")
+        default = (gh_text("api", f"repos/{owner}/{name}", "-q", ".default_branch") or "").strip() or "main"
+        return owner, name, args.ref or default
+    git("fetch", "-q", "origin")
+    default = (git("symbolic-ref", "--quiet", "refs/remotes/origin/HEAD").stdout.strip().rsplit("/", 1)[-1]
+               or "main")
+    return cfg.get("owner") or "", cfg.get("name") or "", args.ref or default
+
+
+def ci_workflows(args, owner: str, name: str, ref: str) -> list[dict]:
+    """Every .github/workflows file on `ref`: from the local clone of this project, or through gh for --repo."""
+    found = []
+    if args.repo:
+        listing = gh_text("api", f"repos/{owner}/{name}/contents/.github/workflows?ref={ref}", "-q",
+                          '.[] | select(.name | test("\\\\.ya?ml$")) | .path')
+        for path in (listing or "").split():
+            text = gh_text("api", f"repos/{owner}/{name}/contents/{path}?ref={ref}", "-H",
+                           "Accept: application/vnd.github.raw")
+            if text is not None:
+                found.append(workflow_info(path, text))
+        return found
+    tree = f"origin/{ref}" if git("rev-parse", "--verify", "--quiet", f"origin/{ref}").returncode == 0 else "HEAD"
+    for path in git("ls-tree", "--name-only", tree, ".github/workflows/").stdout.split():
+        if path.endswith((".yml", ".yaml")):
+            found.append(workflow_info(path, git("show", f"{tree}:{path}").stdout))
+    return found
+
+
+def summary_of(text: str, limit: int = 200) -> str:
+    """The first sentences of a file's header comment, cut at a word, never mid-word."""
+    text = one_line(text, 10_000)
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    end = max(cut.rfind(". "), cut.rfind(": "))
+    return cut[:end + 1] if end >= limit // 2 else cut.rsplit(" ", 1)[0] + " …"
+
+
+def cost_line(flow: dict, visibility: str | None) -> str:
+    if visibility == "public":
+        return "free on GitHub-hosted standard runners (this repository is public)"
+    total, open_ended = 0, []
+    for job in flow["jobs"]:
+        if job["uses"]:
+            continue
+        _, rate = runner_of(job["runner"])
+        if rate == 0:
+            continue
+        if job["timeout"] is None or rate is None:
+            open_ended.append(job["id"])
+        else:
+            total += job["timeout"] * rate
+    line = (f"up to {total} billed minutes if every job runs to its timeout (Linux 1x, Windows 2x, macOS 10x)"
+            if total else "")
+    if open_ended:
+        line += ("; " if line else "") + (f"cannot be estimated for {', '.join(open_ended)} "
+                                          "(no timeout-minutes, or a runner chosen at run time)")
+    return line if visibility == "private" else line + "; visibility unknown, so this assumes billed minutes"
+
+
+def cmd_ci(args, cfg) -> int:
+    """List the workflows a repository has, what starts each one, what it runs on and what a run can cost."""
+    if args.ci_command == "run":
+        return cmd_ci_run(args, cfg)
+    owner, name, ref = ci_repository(args, cfg)
+    if not owner or not name:
+        print("no repository: run inside a project with an origin on GitHub, or pass --repo OWNER/NAME",
+              file=sys.stderr)
+        return 2
+    visibility = (gh_text("api", f"repos/{owner}/{name}", "-q", ".visibility") or "").strip() or None
+    flows = ci_workflows(args, owner, name, ref)
+    managed = [line.split("\t", 1) for line in (gh_text(
+        "api", f"repos/{owner}/{name}/actions/workflows", "-q",
+        '.workflows[] | select(.path | startswith(".github/workflows/") | not) | "\\(.name)\\t\\(.path)"') or ""
+    ).splitlines() if "\t" in line]
+    if args.json:
+        print(json.dumps({"repository": f"{owner}/{name}", "ref": ref, "visibility": visibility,
+                          "workflows": flows, "github_managed": [{"name": n, "path": p} for n, p in managed]},
+                         indent=2))
+        return 0
+    billing = {"public": "public: GitHub-hosted standard runners are free",
+               "private": "private: GitHub-hosted minutes are billed"}.get(visibility or "", "visibility unknown")
+    print(f"{owner}/{name} on {ref} ({billing})")
+    if not flows:
+        print(f"\nNo workflows in .github/workflows/ on {ref}, so nothing here can be started with "
+              "`acp ci run` or `gh workflow run`. This repository's checks run locally: use the check its "
+              "README or AGENTS.md documents.")
+    for flow in flows:
+        print(f"\n{flow['name']}  ({flow['path']})")
+        if flow["about"]:
+            print(f"  about:   {summary_of(flow['about'])}")
+        starts = ", ".join(f"{TRIGGER_NAMES.get(event, event)}" + (f" ({detail})" if detail else "")
+                           for event, detail in flow["triggers"])
+        print(f"  starts:  {starts or 'nothing (no on: triggers found)'}")
+        for key, spec in flow["inputs"].items():
+            detail = [spec.get("description", "")]
+            if spec.get("options"):
+                detail.append(f"one of: {spec['options']}")
+            if spec.get("required") == "true" and not spec.get("default"):
+                detail.append("required")
+            default = f" = {spec['default']}" if spec.get("default") else ""
+            print(f"  input:   {key}{default}  {'; '.join(d for d in detail if d)}")
+        for job in flow["jobs"]:
+            if job["uses"]:
+                print(f"  job:     {job['id']}: calls {job['uses']}")
+                continue
+            label, _ = runner_of(job["runner"])
+            limit = f", up to {job['timeout']} min" if job["timeout"] is not None else ", no time limit"
+            when = f", only if {one_line(job['if'], 80)}" if job["if"] else ""
+            print(f"  job:     {job['id']}: {label}{limit}{when}")
+        if flow["manual"]:
+            print(f"  cost:    {cost_line(flow, visibility)}")
+            example = " ".join(f"-f {key}=<value>" for key, spec in flow["inputs"].items()
+                               if spec.get("required") == "true" and not spec.get("default"))
+            print(f"  run:     acp ci run {Path(flow['file']).stem}" + (f" {example}" if example else "")
+                  + (f"   (from a checkout of {owner}/{name})" if args.repo else ""))
+        else:
+            print("  run:     cannot be started by hand (no workflow_dispatch trigger)")
+    for label, path in managed:
+        print(f"\n{label}  ({path})\n  managed by GitHub: it runs on GitHub's own schedule and cannot be "
+              "started with `acp ci run` or `gh workflow run`")
+    return 0
+
+
+def resolve_workflow(flows: list[dict], wanted: str) -> tuple[dict | None, str]:
+    key = wanted.lower()
+    for test in (lambda f: f["file"].lower() == key or f["path"].lower() == key,
+                 lambda f: Path(f["file"]).stem.lower() == key,
+                 lambda f: f["name"].lower() == key):
+        hits = [flow for flow in flows if test(flow)]
+        if len(hits) == 1:
+            return hits[0], ""
+        if len(hits) > 1:
+            return None, f"{wanted!r} matches {', '.join(f['file'] for f in hits)}; name the file"
+    known = ", ".join(f"{Path(f['file']).stem} ({f['name']})" for f in flows) or "none"
+    return None, f"no workflow {wanted!r}; this repository has: {known}"
+
+
+def cmd_ci_run(args, cfg) -> int:
+    """Start one workflow by hand: check its inputs, ask ACP for manual_ci, then `gh workflow run`."""
+    if args.repo and args.repo.lower() != f"{cfg.get('owner')}/{cfg.get('name')}".lower():
+        print(f"acp ci run starts workflows of this project's repository ({cfg.get('owner')}/{cfg.get('name')}), "
+              "which ACP checks against this checkout. Run it from a checkout of "
+              f"{args.repo} (or pass --project-root).", file=sys.stderr)
+        return 2
+    args.repo = None
+    owner, name, ref = ci_repository(args, cfg)
+    flows = ci_workflows(args, owner, name, ref)
+    flow, problem = resolve_workflow(flows, args.workflow)
+    if not flow:
+        print(problem, file=sys.stderr)
+        return 2
+    if not flow["manual"]:
+        starts = ", ".join(TRIGGER_NAMES.get(event, event) for event, _ in flow["triggers"]) or "nothing"
+        print(f"{flow['file']} cannot be started by hand: it has no workflow_dispatch trigger (it starts on: "
+              f"{starts}).", file=sys.stderr)
+        return 2
+    values = {}
+    for pair in args.field or []:
+        key, sep, value = pair.partition("=")
+        if not sep:
+            print(f"-f takes KEY=VALUE, not {pair!r}", file=sys.stderr)
+            return 2
+        values[key] = value
+    unknown = sorted(set(values) - set(flow["inputs"]))
+    if unknown:
+        print(f"{flow['file']} has no input {', '.join(unknown)}; its inputs: "
+              f"{', '.join(flow['inputs']) or 'none'}", file=sys.stderr)
+        return 2
+    for key, spec in flow["inputs"].items():
+        options = [o.strip() for o in spec.get("options", "").split(",") if o.strip()]
+        if key in values and options and values[key] not in options:
+            print(f"input {key} must be one of {', '.join(options)}", file=sys.stderr)
+            return 2
+        if key not in values and spec.get("required") == "true" and not spec.get("default"):
+            print(f"input {key} is required: {spec.get('description') or 'no description'}", file=sys.stderr)
+            return 2
+    sha = remote_sha(f"refs/heads/{ref}")
+    if not sha:
+        print(f"no branch {ref} on origin", file=sys.stderr)
+        return 2
+    command = ["gh", "workflow", "run", flow["file"], "-R", f"{owner}/{name}", "--ref", ref,
+               *[part for key, value in values.items() for part in ("-f", f"{key}={value}")]]
+    summary = args.summary or f"acp ci run {flow['file']} on {ref} at {sha[:12]}"
+    if args.dry_run:
+        print(f"would: ask ACP for manual_ci ({flow['path']}) on {ref} at {sha[:12]}, then run {' '.join(command)}")
+        return 0
+    code, decision, err = run_acp("authorize", "--action", "manual_ci", "--trigger", "workflow_dispatch",
+                                  "--workflow", flow["path"], "--ref", f"refs/heads/{ref}", "--new-sha", sha,
+                                  "--reason", summary, "--summary", summary, "--provenance", "interactive_user")
+    print(f"  manual_ci {flow['file']} {sha[:12]}: {decision.get('decision')} {decision.get('reason')} "
+          f"{decision.get('request_id')}")
+    if code != 0:
+        print_notes(decision, True)
+        for line in err.strip().splitlines()[-3:]:
+            print(f"  {line}", file=sys.stderr)
+        remedy = (decision.get("gateway_decision") or {}).get("remedy") or decision.get("remedy")
+        if remedy:
+            print(f"  remedy: {remedy}", file=sys.stderr)
+        return 4
+    print_notes(decision, False)
+    started = time.time()
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode != 0:
+        print(f"  gh workflow run failed: {one_line(result.stderr)}", file=sys.stderr)
+        return 5
+    run = None
+    for _ in range(10):
+        listing = gh_text("run", "list", "-R", f"{owner}/{name}", "--workflow", flow["file"], "--branch", ref,
+                          "--event", "workflow_dispatch", "-L", "1", "--json", "databaseId,url,createdAt")
+        latest = (json.loads(listing) if listing else [None])[:1]
+        created = latest[0] and datetime.fromisoformat(latest[0]["createdAt"].replace("Z", "+00:00")).timestamp()
+        if latest[0] and created >= started - 10:
+            run = latest[0]
+            break
+        time.sleep(2)
+    if not run:
+        print(f"  started {flow['file']} on {ref}; see gh run list -R {owner}/{name} --workflow {flow['file']}")
+        return 0
+    print(f"  started {flow['name']} on {ref}: {run['url']}")
+    if args.watch:
+        return subprocess.run(["gh", "run", "watch", str(run["databaseId"]), "-R", f"{owner}/{name}",
+                               "--exit-status"]).returncode
+    print(f"  watch: gh run watch {run['databaseId']} -R {owner}/{name}")
+    return 0
+
+
+# ------------------------------------------------------------------ gate
+
+RECEIPT_LINE = re.compile(r"^reg: receipt (rcpt-[0-9a-f]+)", re.M)
+
+
+def register_path() -> Path:
+    return Path(os.environ.get("HARNESS_REG") or Path.home() / "Projects/_worktrees/.register/reg").expanduser()
+
+
+def cmd_gate(args, cfg) -> int:
+    """Run the project's local gate through the build register and report the result to ACP, which records it
+    and posts it as the commit's `ACP local gate` check. Exits with the gate's own status."""
+    command = args.command[1:] if args.command[:1] == ["--"] else args.command
+    if not command:
+        print("acp gate: give the gate command after --, e.g. acp gate -- cargo test --workspace", file=sys.stderr)
+        return 2
+    problem = acp.require(cfg, repository=True)
+    if problem and not args.no_report:
+        print(problem, file=sys.stderr)
+        return 2
+    branch = git("symbolic-ref", "--quiet", "--short", "HEAD").stdout.strip()
+    sha = git("rev-parse", "HEAD").stdout.strip()
+    if not args.no_report:
+        # A report is for the exact commit at a branch head on GitHub; anything else ACP refuses after the run.
+        if not branch:
+            print("acp gate: HEAD is detached; check out the branch the result is for (or pass --no-report)",
+                  file=sys.stderr)
+            return 2
+        if git("status", "--porcelain", "--untracked-files=no").stdout.strip():
+            print("acp gate: uncommitted changes would make the result not the commit's; commit or stash them "
+                  "(or pass --no-report)", file=sys.stderr)
+            return 2
+        if remote_sha(f"refs/heads/{branch}") != sha:
+            print(f"acp gate: origin/{branch} is not at {sha[:12]}; push it first so ACP can match the result to "
+                  "the branch head (or pass --no-report)", file=sys.stderr)
+            return 2
+    reg = register_path()
+    run = [str(reg), "build", "--label", f"{cfg.get('name') or root().name}/gate", "--", *command] \
+        if reg.exists() else command
+    log_dir = acp_paths.local_records_dir(root()) / "gate"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    log_path = log_dir / f"{sha[:12]}-{int(time.time())}.log"
+    started = time.time()
+    with open(log_path, "wb") as log:
+        proc = subprocess.Popen(run, cwd=root(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        for chunk in iter(lambda: proc.stdout.read1(65536), b""):
+            sys.stdout.buffer.write(chunk)
+            sys.stdout.buffer.flush()
+            log.write(chunk)
+        code = proc.wait()
+    took = round(time.time() - started, 1)
+    output = log_path.read_bytes()
+    receipt = RECEIPT_LINE.search(output.decode("utf-8", "replace"))
+    gate = {"command": " ".join(command)[:512], "exit_code": min(max(code, 0), 255), "duration_seconds": took,
+            "log_sha256": hashlib.sha256(output).hexdigest(), "machine_id": platform.node()[:128] or "unknown"}
+    if receipt:
+        gate["receipt_id"] = receipt.group(1)
+    print(f"acp gate: exit {code} in {took}s; log {log_path}", file=sys.stderr)
+    if args.no_report:
+        return code
+    body = {"repository": {"owner": cfg["owner"], "name": cfg["name"]}, "ref": f"refs/heads/{branch}",
+            "sha": sha, "gate": gate}
+    reported = acp.post(cfg, "/internal/ci-report", body, args)
+    if reported != 0:
+        print("acp gate: the result was not recorded; rerun to report it again", file=sys.stderr)
+        return code or reported
+    return code
+
+
 # ------------------------------------------------------------------ parser
 
 def register(sub) -> None:
@@ -1181,6 +1631,25 @@ def register(sub) -> None:
     p.add_argument("--yes", action="store_true", help="with --fix, apply every fix without asking")
     p.add_argument("--offline", action="store_true", help="skip the checks that ask a gateway")
     p.set_defaults(fn=cmd_doctor)
+
+    p = sub.add_parser("ci", help="list the repository's workflows: what starts each, its runners, inputs and cost; "
+                                  "`ci run NAME` starts one through ACP")
+    p.add_argument("ci_command", nargs="?", choices=("list", "run"), default="list")
+    p.add_argument("workflow", nargs="?", help="with run: the workflow's file, file stem or name")
+    p.add_argument("-f", "--field", action="append", metavar="KEY=VALUE", help="with run: a workflow_dispatch input")
+    p.add_argument("--repo", help="OWNER/NAME to list instead of this project's repository (read through gh)")
+    p.add_argument("--ref", help="branch to read and run (default: the default branch)")
+    p.add_argument("--summary", help="with run: why, 8 to 512 characters, recorded with the decision")
+    p.add_argument("--watch", action="store_true", help="with run: follow the run until it finishes")
+    p.add_argument("--json", action="store_true", help="list as JSON")
+    p.add_argument("--dry-run", action="store_true")
+    p.set_defaults(fn=cmd_ci)
+
+    p = sub.add_parser("gate", help="run the local gate through the build register and report the result to ACP, "
+                                    "which posts it as the commit's check")
+    p.add_argument("command", nargs=argparse.REMAINDER, help="-- the gate command")
+    p.add_argument("--no-report", action="store_true", help="run and log it, but report nothing to ACP")
+    p.set_defaults(fn=cmd_gate)
 
     p = sub.add_parser("uninstall", help="remove the ACP client from this project (dry run unless --apply)")
     p.add_argument("--apply", action="store_true")

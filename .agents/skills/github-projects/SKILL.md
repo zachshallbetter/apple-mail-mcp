@@ -15,7 +15,7 @@ description: >-
   multi-agent coordination on a board: claiming items so you can tell which agent
   works which, keeping a local board snapshot to avoid hammering the API, and
   running an autonomous coordinator that spawns cheap worker agents to resolve
-  items (open PRs, verify, auto-merge). Trigger on "coordinate the board", "have
+  items (open PRs, verify; merging only under a recorded owner delegation). Trigger on "coordinate the board", "have
   agents work the backlog", "who's working what", "resolve the ready items". Covers
   everything the Projects feature can do, end to end.
 ---
@@ -122,7 +122,9 @@ the gateway can read — or, when an owner is known, that owner's boards and
 their numbers (`/internal/installations`, `/internal/projects?owner=`).
 
 `tests/test_acp_context.sh` covers the shared-client path and the legacy refusal
-explanation during migration.
+explanation during migration. `tests/test_coordinator.sh` covers the coordinator's
+claim identity, naming, merge, push and prompt rules against a fake `gh`; it runs from
+`tests/test_github_projects_coordinator.py`.
 
 ## Selecting the project (switch between boards)
 
@@ -267,7 +269,7 @@ accept `--owner/--project` where applicable or fall back to the active project.
 | `release.sh` | Release a claim (clear Agent), optionally move Status |
 | `claims.sh` | Who's working what, grouped by agent (+ orphaned / stale-claim anomalies) |
 | `spawn.sh` | Spawn a headless Claude CLI worker for one ticket (`--role`, `--resume` for rework; requires the Claude CLI) |
-| `coordinator.sh` | Autonomous loop: pick → claim → worktree → resolve → verify → PR → CI-gated auto-merge → blame/retry |
+| `coordinator.sh` | Autonomous loop: pick → claim → worktree → resolve → verify → PR → blame/retry; CI-gated auto-merge only with `--merge` (recorded owner delegation) |
 | `protect.sh` | Enable a required CI check on a repo branch (opt a repo into safe auto-merge) |
 
 Worker role prompts live in `assets/roles/{resolver,verifier,triager}.md`.
@@ -278,7 +280,7 @@ Caches/artifacts written at the fleet root — all safe to add to `.gitignore`:
 
 - `.board_snapshot.jsonl` / `.board_snapshot.tsv` — the local board model (`snapshot.sh`)
 - `.repo_map.tsv` — category/service → repo path · owner/name · crate (`repo-map.sh`)
-- `.coord-log/<item-id>.log` — the coordinator's blame / attempt trail
+- `~/Projects/_worktrees/<repo>/.coord-log/<item-id>.log` — the coordinator's blame / attempt trail (outside the repo)
 - `~/.config/github-projects/current` — the active project (`project.sh`; machine-local, per-user)
 
 ## Binding a repository to its board
@@ -332,8 +334,8 @@ Stay in this file for the common 80%. Read a reference file when you need depth:
   (`snapshot.sh` → `.board_snapshot.jsonl`) kept aligned for free, offline `coord.sh`
   views (ready/orphans/stale/prs/done-open), the repo map (`repo-map.sh`), PR
   verification, spawning cheap `claude -p` workers (`spawn.sh` + `assets/roles/`), and
-  the autonomous `coordinator.sh` runner (claim → resolve → verify → PR → CI-gated
-  auto-merge → blame/retry). Read this to drive the kanban or automate resolution.
+  the autonomous `coordinator.sh` runner (claim → resolve → verify → PR → blame/retry;
+  CI-gated auto-merge only with `--merge`). Read this to drive the kanban or automate resolution.
 - **`references/cli.md`** — every `gh project` subcommand, its flags, and JSON
   parsing patterns. Start here for routine board operations.
 - **`references/graphql.md`** — the GraphQL queries/mutations for what the CLI can't
@@ -349,10 +351,3 @@ For destructive changes (delete, bulk move), verify the exact target and obtain
 explicit authorization for that effect. On a shared board, use a reversible probe
 only when its creation and cleanup are authorized and the probe cannot affect
 other users' work.
-
-## About the author
-
-Created by **Zach Shallbetter**, a Product & Systems Engineer who builds
-software systems, applied AI tools, and digital products. More about his work:
-[zachshallbetter.com](https://zachshallbetter.com/) ·
-[GitHub](https://github.com/zachshallbetter).

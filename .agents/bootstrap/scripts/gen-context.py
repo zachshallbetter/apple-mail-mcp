@@ -269,6 +269,30 @@ def staged_version() -> str:
     return read_blobs([blob])[0].decode("utf-8").strip() if blob else VERSION
 
 
+def unselected_profile_prefixes() -> tuple[str, ...]:
+    """The bundled profile directories an installed project did not select.
+
+    Every bundled profile ships with the bootstrap machinery, but a project binds only the ones named in its profile.
+    The rest constrain nothing here, so they stay out of this project's context. The bootstrap repository itself has
+    no installation marker and keeps them all.
+    """
+    if not LAYOUT.path("installation").exists():
+        return ()
+    try:
+        profile = json.loads(LAYOUT.path("profile").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ()
+    if not isinstance(profile, dict):
+        return ()
+    selected = set(profile.get("protocolAdapters") or profile.get("profiles") or [])
+    base = LAYOUT.path("protocol_profiles")
+    if not base.is_dir():
+        return ()
+    rel = base.relative_to(ROOT).as_posix()
+    return tuple(f"{rel}/{entry.name}/" for entry in sorted(base.iterdir())
+                 if entry.is_dir() and entry.name not in selected)
+
+
 def source_files(
     policy: dict, path_filters: tuple[str, ...] = (), staged: bool = False
 ) -> tuple[list[tuple[str, bytes]], dict[str, int]]:
@@ -286,6 +310,7 @@ def source_files(
     sensitive_patterns = tuple(
         DEFAULT_SENSITIVE_PATTERNS + tuple(policy.get("excludePatterns", []))
     )
+    unselected_profiles = unselected_profile_prefixes()
     result: list[tuple[str, bytes]] = []
     skipped: dict[str, int] = {}
     total_bytes = 0
@@ -320,6 +345,9 @@ def source_files(
             continue
         if any(part in ex_dirs for part in parts[:-1]):
             skip("excluded-directory", rel)
+            continue
+        if unselected_profiles and rel.startswith(unselected_profiles):
+            skip("unselected-profile", rel)
             continue
         if not include_vendor and parts[0] == "vendor":
             skip("vendor", rel)
@@ -540,7 +568,10 @@ def main() -> int:
                 print(f"STALE: {where}context lock field differs: {key}", file=sys.stderr)
                 return 2
         for name, expected in (("llms.txt", index), ("llms-full.txt", full)):
-            output = committed(name)
+            # The corpora are optional local outputs: an ignored one is never compared, only a tracked one.
+            tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--error-unmatch", "--",
+                                      (AGENTS / name).relative_to(ROOT).as_posix()], capture_output=True)
+            output = committed(name) if tracked.returncode == 0 else None
             if output is not None and output != expected.encode("utf-8"):
                 print(f"STALE: {where}{name} differs", file=sys.stderr)
                 return 2

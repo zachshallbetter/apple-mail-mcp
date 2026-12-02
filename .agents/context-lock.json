@@ -1,14 +1,15 @@
 {
   "format": "2",
-  "generatorVersion": "0.8.5",
+  "generatorVersion": "0.8.6",
   "root": ".",
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 583,
-    "includedBytes": 3272705,
+    "includedCount": 582,
+    "includedBytes": 3317395,
     "excludedCounts": {
-      "extension": 191
+      "extension": 192,
+      "unselected-profile": 10
     }
   },
   "repositoryState": {
@@ -17,34 +18,34 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "82eef601724c16a4dfe4b5d468a032d71bcfbff8",
-        "branch": "main",
-        "dirty": false,
-        "remote": null
+        "commit": "907a1265155d9e278bd315931cfa8f2fb2cee64b",
+        "branch": "chore/bootstrap-0.8.6",
+        "dirty": true,
+        "remote": "https://github.com/zachshallbetter/apple-mail-mcp.git"
       }
     ]
   },
-  "aggregateSourceDigest": "9424ebe2d453c5fdc34d8e577d3ba93a3ba05fc748e20c472f55cbcd71aaa7cf",
+  "aggregateSourceDigest": "b8ace30b0c644b73329a086290d74a340f5d8a355648c00ae3fd5391fac7b932",
   "sources": [
     {
       "path": ".agents/acp/README.md",
-      "bytes": 40446,
-      "sha256": "b8486063690f8772e323b5e1d02c1a065343fb24b75537c964d4ac18ee5f0b9e"
+      "bytes": 44682,
+      "sha256": "c58e1abcf5736d155489295fb2cf13e31372d8b2ae11a22b66f16f54e5d4c97d"
     },
     {
       "path": ".agents/acp/lib/acp-check.py",
-      "bytes": 20745,
-      "sha256": "d6dd6d35ba2f89a7ec7dc24a887e33836e2da22e0337dace8a8b67a74eeb42f8"
+      "bytes": 21013,
+      "sha256": "20640e72877438b848888a49e2277333d9722a85b728492f57bdf9f7be17e782"
     },
     {
       "path": ".agents/acp/lib/acp.py",
-      "bytes": 70474,
-      "sha256": "c646d7eff1f235a97252c6df8042a6bd56aae918ca4c2001eefc7d71af1f9ead"
+      "bytes": 74647,
+      "sha256": "8a3bf799464d97ba9b0f9cc2e3a2b38f8139c7ac1b92f2613635b7c6fd0988f7"
     },
     {
       "path": ".agents/acp/lib/acp_commands.py",
-      "bytes": 63716,
-      "sha256": "73699da6a5b943f73dbe7d578de471f6606cc1e56ae69e3726f4a2c549ff1140"
+      "bytes": 88901,
+      "sha256": "4ef10860014bd0c5124fe34ede61b44adfe727def4b38b4aba29542817f91ace"
     },
     {
       "path": ".agents/acp/lib/acp_endpoint_registry.py",
@@ -53,8 +54,8 @@
     },
     {
       "path": ".agents/acp/lib/acp_override.py",
-      "bytes": 8207,
-      "sha256": "c3c88bd157f0e37abf71b1522600490c6d82d286122eb55c40d81f8bf18910cb"
+      "bytes": 9012,
+      "sha256": "ec0fcd0f363b21daf3e9fdaae41041517dc345f19ed6f0433a9844c709dc7292"
     },
     {
       "path": ".agents/acp/lib/acp_paths.py",
@@ -63,8 +64,8 @@
     },
     {
       "path": ".agents/acp/schemas/acp-decision.schema.json",
-      "bytes": 5830,
-      "sha256": "ae69f7474c6f4cf0d3b9c5f15b19387e88dc9963750118a132f769806d1cdca7"
+      "bytes": 6685,
+      "sha256": "c42b55d93de1ab6a01685cde410a319fc3b1fba5d0ede502eb1628dec935901b"
     },
     {
       "path": ".agents/acp/schemas/acp-endpoint-registry.schema.json",
@@ -78,8 +79,8 @@
     },
     {
       "path": ".agents/bootstrap/RELEASE.json",
-      "bytes": 15751,
-      "sha256": "d04f2d01a978e4083d54603afd46d700324952d6d7837c217797bd016106b268"
+      "bytes": 17080,
+      "sha256": "d0a65e1d2881e0d99d666be42a766b5f7bfd936abbfefed22214277185a778e5"
     },
     {
       "path": ".agents/bootstrap/docs/AGENT_CAPABILITIES.md",
@@ -103,13 +104,13 @@
     },
     {
       "path": ".agents/bootstrap/docs/CONFORMANCE.md",
-      "bytes": 3027,
-      "sha256": "91a89475f94537685db35af38306d5455ee9bb30488fb5247527293a2e0320ba"
+      "bytes": 4374,
+      "sha256": "550d82267a6a8993a21bfc5a63db36642126121941ffc153ebdfe9b40b7e2ea7"
     },
     {
       "path": ".agents/bootstrap/docs/CONTEXT_COMPILATION.md",
-      "bytes": 3929,
-      "sha256": "8848d5e1d69070abcbf59cb6a2261c040f316d958b41fae0ba5dd96ab7c80936"
+      "bytes": 4440,
+      "sha256": "200e8cb35c821009116ef20657423a3ae91feeb34f4ba2015bbf619a0025f455"
     },
     {
       "path": ".agents/bootstrap/docs/EVIDENCE_METHOD.md",
@@ -148,8 +149,8 @@
     },
     {
       "path": ".agents/bootstrap/docs/MULTI_AGENT_COORDINATION.md",
-      "bytes": 17705,
-      "sha256": "bb9abedb56ca373f6b205e749ecbc853bde47c4a5b3137a2e8e0a7980911b467"
+      "bytes": 18293,
+      "sha256": "4e284a478bb42c293a2b3e1ea270d7e3264b331435f0a397c2fb715768646c63"
     },
     {
       "path": ".agents/bootstrap/docs/NEGATIVE_KNOWLEDGE.md",
@@ -158,8 +159,8 @@
     },
     {
       "path": ".agents/bootstrap/docs/PROTOCOL_ADAPTERS.md",
-      "bytes": 2355,
-      "sha256": "78bdf71a7d150722acec39f34ddf4b68323ee3411096e76b6abc589040c67955"
+      "bytes": 4909,
+      "sha256": "af3c2cdd15c90a0d9a235e736ffc9187288ab9c86a29dd2c6dcec61f754ef004"
     },
     {
       "path": ".agents/bootstrap/docs/README_STANDARD.md",
@@ -173,8 +174,8 @@
     },
     {
       "path": ".agents/bootstrap/docs/SKILLS_INDEX.md",
-      "bytes": 1132,
-      "sha256": "242261e59c71c9923cfbfc0199a8d5a6c9125ab6a754c5c5a1235d1f2e262662"
+      "bytes": 1344,
+      "sha256": "565a3f6a6348f18c952b57591a7d4b1d4123770ab83e0174b270e7606be74542"
     },
     {
       "path": ".agents/bootstrap/docs/UPGRADING.md",
@@ -185,56 +186,6 @@
       "path": ".agents/bootstrap/docs/WORK_GRAPH.md",
       "bytes": 3482,
       "sha256": "93c485ec7b79e1fc249ffc99fddb3534cbc5da60a4ad5c331c20113e064d6f8b"
-    },
-    {
-      "path": ".agents/bootstrap/profiles/commercialization/PROFILE.yaml",
-      "bytes": 392,
-      "sha256": "6006599d1b19c7e05eb1e91c11f167b6b208eb9a6df701b049e0acf527310bb1"
-    },
-    {
-      "path": ".agents/bootstrap/profiles/commercialization/README.md",
-      "bytes": 593,
-      "sha256": "dcf3a7722a3ddd37b3da716c7b6aafe0b4eb1fa3747ea22c38bcb8a4722a454b"
-    },
-    {
-      "path": ".agents/bootstrap/profiles/commercialization/protocols/calp/PROTOCOL.md",
-      "bytes": 19501,
-      "sha256": "c0392c0308e1ced596d290a3d11b4c6a09cfbfb3a02847a5b7845e86c7e20c01"
-    },
-    {
-      "path": ".agents/bootstrap/profiles/commercialization/protocols/pgp/PROTOCOL.md",
-      "bytes": 19237,
-      "sha256": "78999b3ec2dfbe340753f27aa9a6f74c979d8ca99b6494663016ae5623c5c497"
-    },
-    {
-      "path": ".agents/bootstrap/profiles/eqp/adapter.json",
-      "bytes": 1752,
-      "sha256": "c3c829ee8c89c46418072c38b103541e671650889aa5f5de2816d081042a8432"
-    },
-    {
-      "path": ".agents/bootstrap/profiles/esp-rcp/README.md",
-      "bytes": 1581,
-      "sha256": "2328a8e52f10245a09b35d20df2f0841047c9537ead44e3df74b4c98176a8ea8"
-    },
-    {
-      "path": ".agents/bootstrap/profiles/esp-rcp/adapter.json",
-      "bytes": 1967,
-      "sha256": "00f0027121958dc7300d72344918850720b0e0c68d10b5b8a85720d7fbd97069"
-    },
-    {
-      "path": ".agents/bootstrap/profiles/icp/adapter.json",
-      "bytes": 1804,
-      "sha256": "37fac9e1e7943b57737cb0bf45741edbbe6b0a3070aa75e05994f523a30dcd8d"
-    },
-    {
-      "path": ".agents/bootstrap/profiles/iepe/adapter.json",
-      "bytes": 1885,
-      "sha256": "4e68b7843d20921fd402df592f0ae16d47ce1b9197b053662ddbe3c0721757e6"
-    },
-    {
-      "path": ".agents/bootstrap/profiles/ses-sps/adapter.json",
-      "bytes": 1766,
-      "sha256": "9bb479935cbda57edc485b7edc79bfa2c9c891956740abfd22635133c2351e12"
     },
     {
       "path": ".agents/bootstrap/schemas/agent-message.schema.json",
@@ -268,8 +219,8 @@
     },
     {
       "path": ".agents/bootstrap/schemas/protocol-adapter.schema.json",
-      "bytes": 2590,
-      "sha256": "7ee509a9e37c8104e18781871e9b2455baf560c1920c5c97ca5a6c927cc0d4b2"
+      "bytes": 3773,
+      "sha256": "88814e977705576f8950672325448a6fb26fb63ca9e4879ed4bf026a8fce9137"
     },
     {
       "path": ".agents/bootstrap/schemas/qualification-record.schema.json",
@@ -318,8 +269,8 @@
     },
     {
       "path": ".agents/bootstrap/scripts/gen-context.py",
-      "bytes": 22621,
-      "sha256": "a10d0f824e7e4c110c48540f586afcd337399d76a45d1434c7a150bb7cbe32be"
+      "bytes": 24212,
+      "sha256": "59b6c13cc55ab54fe441b8a2c9a789b8b58dbd25cc119de2898df7ad625ca58b"
     },
     {
       "path": ".agents/bootstrap/scripts/iepe-adopt.py",
@@ -363,8 +314,8 @@
     },
     {
       "path": ".agents/bootstrap/scripts/validate-protocol-adapters.py",
-      "bytes": 3356,
-      "sha256": "8cea2337ec39cc7b7ca6cda09bbf8149f590f6932ceefaa5c3d270b982eb29d2"
+      "bytes": 6146,
+      "sha256": "ec14b960984f2def9eb20f46a5c247c4d7bf6669db6b054521ebe8104f41121e"
     },
     {
       "path": ".agents/bootstrap/scripts/validate-qualification.py",
@@ -375,6 +326,11 @@
       "path": ".agents/bootstrap/scripts/validate-semantic-surface.py",
       "bytes": 1973,
       "sha256": "3de4a4152442b5bb34fbbfd94ee6fdad6839fda8f80a41bbfb7f6647c6897797"
+    },
+    {
+      "path": ".agents/bootstrap/scripts/verify-adapter-pins.py",
+      "bytes": 9804,
+      "sha256": "be50b0f5640c1c79fb60d80db599f4c3e355d163b8f17f27929d9e55e87486bd"
     },
     {
       "path": ".agents/bootstrap/templates/bindings.yaml",
@@ -395,6 +351,11 @@
       "path": ".agents/bootstrap/templates/contracts/acp-protected-effects.yaml",
       "bytes": 4433,
       "sha256": "86230c64cb7cd428153ba6bc053297dce8241f6e68b3f38df2452737f80ff212"
+    },
+    {
+      "path": ".agents/bootstrap/templates/external-state.md",
+      "bytes": 839,
+      "sha256": "00fe4e245e76219033a191d339cfb4a43842c0dd44d6b196bc2361fcc0b6cef2"
     },
     {
       "path": ".agents/bootstrap/templates/formal-resources.json",
@@ -443,8 +404,8 @@
     },
     {
       "path": ".agents/bootstrap/templates/rules/workflow.md",
-      "bytes": 7742,
-      "sha256": "564dd3dfc8f21c91039a9cf1377918ea3e7d94277bc19262ef65fe53166bdc96"
+      "bytes": 7757,
+      "sha256": "ae3a2f8875dec102e8e9d359c81a5685ee8cc661847b7f040ed0360afc683df5"
     },
     {
       "path": ".agents/project/bindings.yaml",
@@ -474,7 +435,7 @@
     {
       "path": ".agents/project/installation.json",
       "bytes": 439,
-      "sha256": "840b1d46cb1a5f3296ab1804c453dde5f30d687141fdee59af12b6fbd0dec6c1"
+      "sha256": "84e10f03d6dff09a5a2eec618dd2a1544df649507a113a20a49e333d8ef85ddd"
     },
     {
       "path": ".agents/project/intent.md",
@@ -527,6 +488,36 @@
       "sha256": "3102b506d54f628c92e7fdf960097248761447657f6d4879c70ea352f13ce598"
     },
     {
+      "path": ".agents/skills/apple-platform-builds/SKILL.md",
+      "bytes": 3477,
+      "sha256": "eae91496022c6d9424c835f8e9450ac702f54e1f6bb9cd51accaa37c688a9159"
+    },
+    {
+      "path": ".agents/skills/apple-platform-builds/references/signing-and-install.md",
+      "bytes": 3947,
+      "sha256": "0d6a80a4ec1ed14e2d6081a01553f1ffe0644803860bc56018825402e8ed9ee8"
+    },
+    {
+      "path": ".agents/skills/apple-platform-builds/references/swift6-checklist.md",
+      "bytes": 4103,
+      "sha256": "2497ef4a832d4965b03e6147274eabf433227ad5fc78d626186bbf0ab2551be5"
+    },
+    {
+      "path": ".agents/skills/apple-platform-builds/scripts/check-app-signature.sh",
+      "bytes": 3227,
+      "sha256": "511c6a29cad93c946716b2f8951b22e11fd79db537d55341d8cec9a30a3956c6"
+    },
+    {
+      "path": ".agents/skills/apple-platform-builds/scripts/sign-and-notarize.sh",
+      "bytes": 2773,
+      "sha256": "02306bf41831d7b5c287ad1e63100943e76da0cfd2f941b4fc9bab77d590b9be"
+    },
+    {
+      "path": ".agents/skills/apple-platform-builds/scripts/swift-warnings.sh",
+      "bytes": 1374,
+      "sha256": "fc26156e28799e687ae5effc29a0843fb148aead2afc05eb2080f3404177f0cc"
+    },
+    {
       "path": ".agents/skills/authorize-protected-effect/SKILL.md",
       "bytes": 3957,
       "sha256": "2851e309a6c1260c9a15cd41f440bcc4561499527d2a1c44f24ce0d46dc90edb"
@@ -553,8 +544,8 @@
     },
     {
       "path": ".agents/skills/github-projects/SKILL.md",
-      "bytes": 20844,
-      "sha256": "15de97dd8a6924816650fb8d37fbebf70e4f75dd748aad44a476fdf485a3ac1a"
+      "bytes": 20900,
+      "sha256": "6e515fac3d47eefe35434faefe07335adab63fc9132746953434de377933eb73"
     },
     {
       "path": ".agents/skills/github-projects/assets/roles/resolver.md",
@@ -578,13 +569,13 @@
     },
     {
       "path": ".agents/skills/github-projects/references/conventions.md",
-      "bytes": 6734,
-      "sha256": "7eccf778c74e7075a280b946ba9967fd0e297f785f08a1728c1afb2f88f7d083"
+      "bytes": 6765,
+      "sha256": "edf89bd9f9f1cd236666ee407e1d4d271092be143457545a3fcb6b68daddb53c"
     },
     {
       "path": ".agents/skills/github-projects/references/coordinator.md",
-      "bytes": 7854,
-      "sha256": "ec44682ed3a71873a5575d73d10a44136c2f71274a708ed904712ff9b8edc3dc"
+      "bytes": 9565,
+      "sha256": "2d18bc5a88bd38edf3b32034fc227cf596467b89715ab00f011b7b2b580f34b8"
     },
     {
       "path": ".agents/skills/github-projects/references/gotchas.md",
@@ -608,8 +599,8 @@
     },
     {
       "path": ".agents/skills/github-projects/scripts/claim.sh",
-      "bytes": 3534,
-      "sha256": "4d2715aff9f8d11bcd7526980655b17afc1d9097bed945e7eb8271426fb6c156"
+      "bytes": 3603,
+      "sha256": "29d9c75dea8fda493a15ab3e529b53f68161b23787eaea314387eb6fd9af8666"
     },
     {
       "path": ".agents/skills/github-projects/scripts/claims.sh",
@@ -623,8 +614,8 @@
     },
     {
       "path": ".agents/skills/github-projects/scripts/coordinator.sh",
-      "bytes": 11846,
-      "sha256": "96359e07be61bddb1230ae9b33efa0ec55a48acd6ed6ecc339ea339406c3c571"
+      "bytes": 14228,
+      "sha256": "f4b57a980d4318a1c05674850a5bbfc6b9a686231b3f6a44f85c713c5c27b2cc"
     },
     {
       "path": ".agents/skills/github-projects/scripts/lib.sh",
@@ -682,6 +673,11 @@
       "sha256": "ba563a8ac9ce374060a58c9cce4101e21057c13eab25ff8fe2ebf25f1c36f9f1"
     },
     {
+      "path": ".agents/skills/github-projects/tests/test_coordinator.sh",
+      "bytes": 10412,
+      "sha256": "a6883e90b9cc83331ffc7abf8c926af374a1f8c96dc161061ed09dd632271c52"
+    },
+    {
       "path": ".agents/skills/operate-frontier/SKILL.md",
       "bytes": 2523,
       "sha256": "6878d50ac8fecedf5dcd9893f7aea88bed62454d80293e87df5327d87763fe45"
@@ -733,8 +729,8 @@
     },
     {
       "path": "AGENTS.md",
-      "bytes": 13097,
-      "sha256": "dbd13e8097c980d30407a66a396d7722ee1ddbffbe7f54a3682f65159cb114d6"
+      "bytes": 16418,
+      "sha256": "3819a87af0ce7e4a78c939bb550de6e876147d4ab667cd3db24e9dd3cea93803"
     },
     {
       "path": "App/Agent/main.swift",

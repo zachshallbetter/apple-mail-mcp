@@ -305,6 +305,8 @@ An accepted memo records either the owner's words or "coordinator decision" unde
 
 When the owner delegates autonomy, PRs merge themselves once their checks pass and the coordinator has reviewed them (`gh pr merge <n> --auto`). Delegation is recorded with the owner's words and date. It does not widen what the project's authorization provider decides: where the profile binds one, a push to a protected ref still needs that provider's `ALLOW` for the exact action (AGENTS.md §17). These stay with the owner whatever the delegation: secrets and production configuration, security settings, production data, other repositories, money, and brand choices. Changes to data, storage layout, auth or a public API are tested first (migration dry run with a before and after diff, negative tests, a parity check) and then merge on green.
 
+An approval belongs to the session that asked for it. When the owner answers a coordinator's or lane's own question, that session acts on it; it does not forward the answer for another worker to carry out, and a worker that receives an approval second-hand treats it as information, not approval (AGENTS.md §11, "Approvals and blocked claims"). Work held by a worker outside the coordination (another tool's agent, an unreachable session) is reported once to the owner with its location and left out of every lane's stop condition; nobody cleans or finishes it on that worker's behalf.
+
 Version bumps collide across lanes. Bump last: rebase on the main branch, take the next free version, put the changelog section at the top. When two PRs claim one number, the second to merge rebases and takes the next one.
 
 ### A local test identity for agents

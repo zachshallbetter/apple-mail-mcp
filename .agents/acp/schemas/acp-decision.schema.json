@@ -41,7 +41,7 @@
     "reason": {
       "type": "string",
       "minLength": 1,
-      "description": "Stable reason code. Synthetic decisions use GATEWAY_UNAVAILABLE, ACP_NOT_GOVERNING or AUTHORIZED_ACTION_MISMATCH."
+      "description": "Stable reason code. Synthetic decisions use GATEWAY_UNAVAILABLE, ACP_NOT_GOVERNING or AUTHORIZED_ACTION_MISMATCH, or, when a readiness answer named a control state, the refusal itself (QUARANTINE, LOCKED, VERIFY_RECOVERY, REVERIFY_REQUIRED)."
     },
     "action": {
       "type": "string",
@@ -243,18 +243,43 @@
         ]
       },
       "then": {
-        "properties": {
-          "decision": {
-            "const": "DENY"
+        "oneOf": [
+          {
+            "properties": {
+              "decision": {
+                "const": "DENY"
+              },
+              "reason": {
+                "enum": [
+                  "GATEWAY_UNAVAILABLE",
+                  "ACP_NOT_GOVERNING",
+                  "AUTHORIZED_ACTION_MISMATCH"
+                ]
+              }
+            }
           },
-          "reason": {
-            "enum": [
-              "GATEWAY_UNAVAILABLE",
-              "ACP_NOT_GOVERNING",
-              "AUTHORIZED_ACTION_MISMATCH"
-            ]
+          {
+            "description": "A readiness answer that named a control state: the matching refusal, not an outage.",
+            "properties": {
+              "decision": {
+                "enum": [
+                  "QUARANTINE",
+                  "LOCKED",
+                  "VERIFY_RECOVERY",
+                  "REVERIFY_REQUIRED"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  "QUARANTINE",
+                  "LOCKED",
+                  "VERIFY_RECOVERY",
+                  "REVERIFY_REQUIRED"
+                ]
+              }
+            }
           }
-        }
+        ]
       }
     }
   ]

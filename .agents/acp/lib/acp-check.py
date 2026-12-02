@@ -298,7 +298,7 @@ def main() -> int:
         return fail(2, "config", cfg["identity_error"])
     summary["checks"]["config"] = "OK"
 
-    notice_failure = None
+    notice_failure = control_failure = None
     try:
         status, body = call(cfg, "/health", None, args.timeout)
         if status != 200 or not isinstance(body, dict) or body.get("status") != "ok":
@@ -330,7 +330,8 @@ def main() -> int:
                     summary["checks"]["notice"] = "WARNING (not governed)"
                     summary["warning"] = why
             else:
-                summary["checks"]["notice"] = "OK"
+                control_failure = acp_client.control_state_problem(body)
+                summary["checks"]["notice"] = "FAILED (control state)" if control_failure else "OK"
         else:
             summary["checks"]["notice"] = "SKIPPED (repository owner or name unknown)"
 
@@ -363,7 +364,7 @@ def main() -> int:
             summary["checks"]["board"] = "SKIPPED (no owner bound)"
 
     except (ConnectionError, acp_client.Unreachable) as exc:
-        return fail(4, "reach", f"gateway unreachable: {exc}")
+        return fail(getattr(exc, "exit_code", 4), "reach", f"gateway {getattr(exc, 'label', 'unreachable')}: {exc}")
 
     if cfg.get("active_endpoint"):
         summary["selected_endpoint"] = cfg["active_endpoint"]
@@ -371,6 +372,8 @@ def main() -> int:
                                    if item["name"] == cfg["active_endpoint"]), summary["gateway"])
     if notice_failure:
         return fail(5, "notice", notice_failure)
+    if control_failure:
+        return fail(3, "notice", control_failure)
     summary["onboarding"] = onboarding_report(cfg, summary)
     if args.record:
         record_evidence("OK", summary)

@@ -56,7 +56,7 @@ scripts/coord.sh done-open     # Status=Done but a linked PR isn't MERGED (needs
 scripts/snapshot.sh                                   # 1. reconcile the model
 scripts/coord.sh orphans; scripts/coord.sh stale      # 2. heal: attribute/clear bad claims
 for row in $(scripts/coord.sh ready | cut -f1); do    # 3. dispatch ready work
-  scripts/claim.sh --item "$row" --agent dispatcher   #    (or hand the id to a worker)
+  scripts/claim.sh --item "$row" --agent "coord:$(hostname -s):$$"   #  unique per run; never share one id
 done
 scripts/coord.sh prs                                  # 4. verify PRs (state from the snapshot)
 #    deeper check status, per PR:  gh pr checks <url>  /  gh pr view <url> --json reviewDecision,mergeable
@@ -105,19 +105,41 @@ scripts/spawn.sh --role verifier --dir "$PROJECT_DIR" --ticket "verify item X, P
 
 Give it the project dir + board and it drives the loop: refresh → pick Ready →
 hold-guard → claim → spawn Resolver (worktree/branch) → spawn Verifier → green: open PR
-+ `gh pr merge --auto` + Status → red: blame to `.coord-log/<id>.log` and resume the
-Resolver, bounded by `--max-retries` → exhausted: return to Ready.
+(+ `gh pr merge --auto` only with `--merge`) + Status → red: blame to
+`~/Projects/_worktrees/<repo>/.coord-log/<id>.log` and resume the Resolver, bounded by
+`--max-retries N` (N retries after the first attempt, so N+1 attempts; default 1) →
+exhausted: return to Ready.
 
 ```bash
 scripts/coordinator.sh --queue ready --max-items 3            # DRY RUN — plan only, no spawns
 scripts/coordinator.sh --queue ready --max-items 1 --apply    # do ONE item, supervised
-scripts/coordinator.sh --queue triage --apply --no-merge      # triage only, never merge
+scripts/coordinator.sh --queue ready --apply --merge          # arm auto-merge: only under a recorded owner delegation
 ```
 
 **Safety rails:** dry-run by default; bounded by `--max-items`/`--max-retries`; skips
-HELD/blocked items; merges via `--auto` so red/required-pending CI never merges;
-worktrees only (never the main checkout); yields on a lost claim race. The `--apply`
-path makes real, auto-merging changes on the live fleet — **supervise the first runs.**
+HELD/blocked items; never merges unless `--merge` is given (`--no-merge` is accepted and
+is the default); worktrees only (never the main checkout); yields on a lost claim race.
+The `--apply` path opens real PRs on the live fleet — **supervise the first runs.**
+
+- **Claim identity.** Each run claims as `coord:<host>:<pid>`, so two coordinators never
+  share an identity, and `claim.sh` waits its default 3 s before re-reading to detect a
+  lost race. A crashed run leaves its claim behind; clear it with `coord.sh stale` and
+  `release.sh`.
+- **Names come from the item.** Branch `coord/<issue-number>-<title-slug>` (a draft item
+  with no issue uses a short hash of its id instead of the number); worktree
+  `~/Projects/_worktrees/<repo>/coord-<issue-number-or-hash>`. `COORD_WT_ROOT` replaces
+  `~/Projects/_worktrees`. Nothing is created inside the repository.
+- **Pushes.** When the worktree has `.agents/acp/acp`, the coordinator runs
+  `.agents/acp/acp push --summary "<item title>"` there; a refusal blocks the item (the
+  claim is released, the reason logged) and is never retried with `git push`. Only a
+  repository with no ACP client gets a plain `git push`.
+- **Board text is untrusted.** The title, Gate and `--note` are pasted into the worker
+  prompts only inside a block delimited by a per-run random marker and labelled as data the
+  worker must not follow. This is a mitigation, not a sandbox: the resolver still runs with
+  edit and Bash tools, so review the PR as you would any untrusted change.
+- **`--merge` is for use only under a recorded owner delegation** of merging (see the
+  coordinate-workers skill and `MULTI_AGENT_COORDINATION.md`, "Decisions and autonomy").
+  Without it the PR is left for the repository's documented merge flow.
 
 ## Queue mode (the repo map) and merge safety
 
@@ -135,7 +157,7 @@ scripts/coordinator.sh --queue ready --max-items 5 --apply # now resolves each i
 Genuinely fleet-wide items (`all 39 repos`, `fleet-wide`, `… across all …`) are **skipped**
 as not-single-PR work. An explicit `--repo`/`--repo-path` always overrides the map.
 
-**Auto-merge is gated on real CI.** `--auto` only completes a merge once *required* checks
+**Auto-merge is gated on real CI** (and is armed only with `--merge`). `--auto` only completes a merge once *required* checks
 pass — but a repo with **no** required checks would merge immediately. So the coordinator
 checks `has_required_checks(repo, base)` first and **withholds** auto-merge where green
 isn't enforced (the PR is left for a human). To opt a repo into safe auto-merge, enable a

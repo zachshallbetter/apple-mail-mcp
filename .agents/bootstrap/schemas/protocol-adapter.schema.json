@@ -7,16 +7,11 @@
   "properties": {
     "format": {"const": "1"},
     "adapterId": {"type": "string", "minLength": 1},
-    "protocol": {
-      "type": "object",
-      "required": ["id", "version", "revisionOrDigest", "canonicalSource"],
-      "properties": {
-        "id": {"type": "string", "minLength": 1},
-        "version": {"type": "string", "minLength": 1},
-        "revisionOrDigest": {"type": "string", "minLength": 1},
-        "canonicalSource": {"type": "string", "minLength": 1}
-      },
-      "additionalProperties": false
+    "protocol": {"$ref": "#/$defs/pinnedProtocol"},
+    "companions": {
+      "description": "Other protocols this adapter also binds, each pinned like the primary one.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/pinnedProtocol"}
     },
     "supportedBootstrap": {"type": "string", "minLength": 1},
     "authority": {
@@ -36,7 +31,12 @@
         "imports": {"type": "array", "items": {"type": "string"}},
         "projects": {"type": "array", "items": {"type": "string"}},
         "lifecycle": {"type": "array", "items": {"type": "string"}},
-        "evidence": {"type": "array", "items": {"type": "string"}}
+        "evidence": {"type": "array", "items": {"type": "string"}},
+        "states": {
+          "description": "Where the pinned protocol requires project-defined states to map to its canonical ones: FPB state to canonical state.",
+          "type": "object",
+          "additionalProperties": {"type": "string", "minLength": 1}
+        }
       },
       "additionalProperties": false
     },
@@ -61,5 +61,31 @@
       "additionalProperties": false
     }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "pinnedProtocol": {
+      "type": "object",
+      "required": ["id", "version", "revisionOrDigest", "canonicalSource"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "version": {"type": "string", "minLength": 1},
+        "revisionOrDigest": {
+          "description": "git:<40 hex> for a commit in `repository`, or sha256:<64 hex> for a content digest.",
+          "type": "string",
+          "pattern": "^(git:[0-9a-f]{40}|sha256:[0-9a-f]{64})$"
+        },
+        "canonicalSource": {
+          "description": "The protocol's package directory name in the protocols register. It is the repository root when the repository has the same name, and a directory inside the repository otherwise.",
+          "type": "string",
+          "pattern": "^\\S(.*\\S)?$"
+        },
+        "repository": {
+          "description": "The Git repository that owns the protocol and contains the pinned revision.",
+          "type": "string",
+          "pattern": "^https://\\S+$"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
 }
