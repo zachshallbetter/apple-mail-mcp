@@ -36,9 +36,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import platform
+import re
 import subprocess
 import sys
 import time
@@ -75,6 +77,8 @@ READINESS_PROBE_TIMEOUT = float(os.environ.get("ACP_READINESS_PROBE_TIMEOUT", "8
 # answers the second request. A refused or malformed answer is never retried.
 READINESS_PROBE_ATTEMPTS = 2
 TRANSIENT_READ_ERRORS = frozenset({"UPSTREAM_FAILURE", "TEMPORARY", "SERVICE_UNAVAILABLE"})
+READINESS_CONTROL_DECISIONS = {"QUARANTINED": "QUARANTINE", "LOCKED": "LOCKED",
+                               "VERIFY_RECOVERY": "VERIFY_RECOVERY", "REVERIFY_REQUIRED": "REVERIFY_REQUIRED"}
 HARD_STOP_READINESS_ERRORS = frozenset({"APP_NOT_CONFIGURED", "POLICY_INVALID", "SECURITY_STATE_UNAVAILABLE",
                                        "STATE_STORE_UNAVAILABLE", "INTEGRITY_INVALID", "INTEGRITY_MISMATCH",
                                        "REVERIFY_REQUIRED", "QUARANTINED", "LOCKED", "VERIFY_RECOVERY"})
@@ -83,6 +87,7 @@ DECISIONS = ("ALLOW", "DENY", "AUTH_REQUIRED", "REVERIFY_REQUIRED", "QUARANTINE"
              "LOCKED", "RECOVERY_AUTHORIZED", "VERIFY_RECOVERY")
 EXIT = {"ALLOW": 0, "DENY": 11, "AUTH_REQUIRED": 12, "REVERIFY_REQUIRED": 13, "QUARANTINE": 14,
         "LOCKED": 15, "RECOVERY_AUTHORIZED": 16, "VERIFY_RECOVERY": 17}
+RECOVERY_OPERATION = "protected_ref.recover"  # the action ACP names in every recovery grant
 # E0: never governed, so ACP's answer for them is informational.
 LOCAL_ACTIONS = acp_override.LOCAL_ACTIONS
 ADMIN_ACTIONS = frozenset({"policy.modify", "credential.modify"})
@@ -152,6 +157,16 @@ def owner_and_name(remote: str | None) -> tuple[str | None, str | None]:
     return (parts[-2], parts[-1]) if len(parts) >= 2 else (None, None)
 
 
+def strip_userinfo(remote: str | None) -> str | None:
+    """The remote URL without user:token@, so a credential in `origin` is never sent or recorded."""
+    if not remote:
+        return remote
+    if "://" in remote:
+        parts = urlsplit(remote)
+        return parts._replace(netloc=parts.netloc.rpartition("@")[2]).geturl()
+    return re.sub(r"^[^@/:]+@", "", remote)
+
+
 def settings() -> dict:
     profile = {}
     if acp_paths.profile_path(PROJECT_ROOT).exists():
@@ -163,7 +178,7 @@ def settings() -> dict:
     process_env = {k: v for k, v in os.environ.items() if k.startswith(("ACP_", "GH_PROJECT_"))}
     env: dict[str, str] = {**board_env, **local_env, **process_env}
     board = acp.get("board") or {}
-    remote = env.get("ACP_REMOTE_URL") or git("remote", "get-url", "origin")
+    remote = strip_userinfo(env.get("ACP_REMOTE_URL") or git("remote", "get-url", "origin"))
     remote_owner, remote_name = owner_and_name(remote)
     keychain_enabled = env.get("ACP_KEYCHAIN_LOOKUP", "1").lower() not in ("0", "false", "no")
     endpoint_set = ""
@@ -275,11 +290,21 @@ def scrub(text: str, cfg: dict) -> str:
 # ------------------------------------------------------------------ transport
 
 class Unreachable(Exception):
-    pass
+    label = "unreachable"
+    exit_code = 4
 
 
 class ResponseRejected(Unreachable):
-    """A protocol or integrity failure that must not be hidden by failover."""
+    """A protocol or integrity failure that must not be hidden by failover.
+
+    `decision` is set when the endpoint's readiness answer names a control state (QUARANTINED, LOCKED, ...):
+    that is a refusal, not an outage."""
+
+    def __init__(self, message: str, decision: str | None = None):
+        super().__init__(message)
+        self.decision = decision
+        if decision:
+            self.label, self.exit_code = "refused", 3
 
 
 def _http_call(endpoint: dict, method: str, path: str, body: dict | None = None,
@@ -300,18 +325,19 @@ def _http_call(endpoint: dict, method: str, path: str, body: dict | None = None,
         headers["Idempotency-Key"] = idempotency_key
     request = Request(endpoint["url"] + path, data=data, method=method, headers=headers)
     try:
-        with _HTTP.open(request, timeout=timeout) as response:
-            status, raw = response.status, response.read(MAX_HTTP_RESPONSE_BYTES + 1)
-    except HTTPError as exc:
-        status, raw = exc.code, exc.read(MAX_HTTP_RESPONSE_BYTES + 1)
-    except (URLError, TimeoutError, OSError) as exc:
+        try:
+            with _HTTP.open(request, timeout=timeout) as response:
+                status, raw = response.status, response.read(MAX_HTTP_RESPONSE_BYTES + 1)
+        except HTTPError as exc:
+            status, raw = exc.code, exc.read(MAX_HTTP_RESPONSE_BYTES + 1)
+    except (URLError, TimeoutError, OSError, http.client.HTTPException) as exc:
         raise Unreachable(str(getattr(exc, "reason", exc))) from exc
     if len(raw) > MAX_HTTP_RESPONSE_BYTES:
         raise ResponseRejected("ACP response exceeds the 8 MiB client limit")
     raw = raw.decode("utf-8", "replace")
     try:
         return status, json.loads(raw)
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, RecursionError):
         return status, raw
 
 
@@ -436,7 +462,8 @@ def select_endpoint(cfg: dict, timeout: float = 15.0, admin: bool = False,
                              (body.get("decision") in DECISIONS
                               or error_code in HARD_STOP_READINESS_ERRORS)):
             raise ResponseRejected(f"ACP endpoint {probe} HTTP {status}: rejected readiness or reported a control failure; "
-                                   "ACP operator must inspect credentials, policy, or containment; failover stopped")
+                                   "ACP operator must inspect credentials, policy, or containment; failover stopped",
+                                   decision=READINESS_CONTROL_DECISIONS.get(error_code))
         if status >= 500 and (not isinstance(body, dict)
                               or body.get("error") not in TRANSIENT_READ_ERRORS):
             raise ResponseRejected(f"ACP endpoint {probe} HTTP {status}: unclassified readiness failure; "
@@ -573,24 +600,47 @@ def synthetic(action: str, reason: str, detail: str, **extra) -> dict:
             "detail": detail, "synthetic": True, **extra}
 
 
+GRANT_FIELDS = ("action", "ref", "old_sha", "new_sha")
+
+
+def decision_shape_problem(body: dict) -> str | None:
+    """Why a 200 body is not a decision dispose can rely on (mirrors acp-decision.schema.json), else None.
+
+    jsonschema is not a runtime dependency, so the fields dispose reads are checked by hand."""
+    for field in REQUIRED:
+        if not isinstance(body.get(field), str) or not body[field]:
+            return f"{field} is not a non-empty string"
+    if body["decision"] not in DECISIONS:
+        return "decision is not a known value"
+    if body.get("policy_effect") is not None and not isinstance(body["policy_effect"], str):
+        return "policy_effect is not a string or null"
+    granted = body.get("authorized_action")
+    if granted is not None:
+        if not isinstance(granted, dict):
+            return "authorized_action is not an object or null"
+        for field in GRANT_FIELDS:
+            if granted.get(field) is not None and not isinstance(granted[field], str):
+                return f"authorized_action.{field} is not a string or null"
+    return None
+
+
 def dispose(action: str, asked: dict, status: int, body: object, fail_closed: bool) -> dict:
     """Turn whatever came back into one decision, failing closed."""
     if not isinstance(body, dict):
         return synthetic(action, "GATEWAY_UNAVAILABLE", f"HTTP {status}: response was not JSON")
     if status == 401 and body.get("client_credential_source"):
         return synthetic(action, "GATEWAY_UNAVAILABLE",
-                         f"HTTP 401: {body.get('error')}: {body.get('detail')} {body['client_remedy']}",
-                         gateway_error=body.get("error"), remedy=body["client_remedy"],
+                         f"HTTP 401: {body.get('error')}: {body.get('detail')} {body.get('client_remedy')}",
+                         gateway_error=body.get("error"), remedy=body.get("client_remedy"),
                          credential_rejected=True, credential_source=body["client_credential_source"])
     if status != 200:
         return synthetic(action, "GATEWAY_UNAVAILABLE",
                          f"HTTP {status}: {body.get('error')}: {body.get('detail')}",
                          gateway_error=body.get("error"), remedy=body.get("remedy"))
-    missing = [field for field in REQUIRED if not body.get(field)]
-    if missing or body.get("decision") not in DECISIONS:
-        return synthetic(action, "GATEWAY_UNAVAILABLE",
-                         f"malformed decision (missing {missing or 'valid decision'})")
-    if body["decision"] != "ALLOW" or action in LOCAL_ACTIONS:
+    problem = decision_shape_problem(body)
+    if problem:
+        return synthetic(action, "GATEWAY_UNAVAILABLE", f"malformed decision ({problem})")
+    if body["decision"] not in ("ALLOW", "RECOVERY_AUTHORIZED") or action in LOCAL_ACTIONS:
         return body
     if body.get("policy_effect") == "NOT_GOVERNED":
         if not fail_closed:
@@ -605,7 +655,9 @@ def dispose(action: str, asked: dict, status: int, body: object, fail_closed: bo
     granted = body.get("authorized_action") or {}
     for field in ("action", "ref", "old_sha", "new_sha"):
         wanted = action if field == "action" else asked.get(field)
-        if wanted is not None and granted.get(field) != wanted:
+        if field == "action" and body["decision"] == "RECOVERY_AUTHORIZED" and granted.get(field) == RECOVERY_OPERATION:
+            continue  # ACP names every recovery grant protected_ref.recover, whichever operation was asked
+        if granted.get(field) != wanted:
             return synthetic(action, "AUTHORIZED_ACTION_MISMATCH",
                              f"ALLOW authorized {field}={granted.get(field)!r}, not {wanted!r}",
                              gateway_decision={k: body.get(k) for k in ("decision", "reason", "request_id")})
@@ -628,9 +680,13 @@ def cmd_authorize(args, cfg) -> int:
     if not acp_override.valid_action_environment(args.action, environment):
         print(f"{args.action} cannot be authorized in environment {environment}.", file=sys.stderr)
         return 2
+    if args.action.startswith("git.") and not (args.ref and args.new_sha):
+        print(f"{args.action} requires --ref and --new-sha: the grant is checked against the exact ref and "
+              "commit asked for", file=sys.stderr)
+        return 2
     context = {k: v for k, v in (("ref", args.ref), ("old_sha", args.old_sha),
                                  ("new_sha", args.new_sha), ("trigger", args.trigger),
-                                 ("reason", args.reason)) if v}
+                                 ("workflow", args.workflow), ("reason", args.reason)) if v}
     if args.action == "database.migrate":
         if not args.context_json or not args.work_item or not args.ref or not args.new_sha:
             print("database.migrate requires --context-json with source_database and target_database, --work-item, --ref, and --new-sha",
@@ -704,6 +760,10 @@ def cmd_authorize(args, cfg) -> int:
             else:
                 status, body = call(cfg, "POST", "/internal/authorize", request, timeout=args.timeout)
             return dispose(action, context, status, body, cfg["fail_closed"])
+        except ResponseRejected as exc:
+            if exc.decision:
+                return {**synthetic(action, exc.decision, str(exc)), "decision": exc.decision}
+            return synthetic(action, "GATEWAY_UNAVAILABLE", f"unreachable: {exc}")
         except Unreachable as exc:
             return synthetic(action, "GATEWAY_UNAVAILABLE", f"unreachable: {exc}")
 
@@ -809,8 +869,8 @@ def post(cfg, path, body, args) -> int:
     try:
         status, reply = call(cfg, "POST", path, body, timeout=args.timeout)
     except Unreachable as exc:
-        print(f"ACP unreachable: {exc}", file=sys.stderr)
-        return 4
+        print(f"ACP {exc.label}: {exc}", file=sys.stderr)
+        return exc.exit_code
     emit(reply, cfg, sys.stdout if status == 200 else sys.stderr)
     return 0 if status == 200 else 3
 
@@ -873,6 +933,21 @@ def token_from(args) -> str | None:
     return None
 
 
+BLOCKED_AUTHORIZATION_STATES = ("QUARANTINED", "LOCKED", "VERIFY_RECOVERY")
+
+
+def control_state_problem(notice: dict) -> str | None:
+    """Why a governed repository's notice says protected effects are refused, with the gateway's own words."""
+    state, operations = notice.get("authorization_state"), notice.get("controlled_operations")
+    if state not in BLOCKED_AUTHORIZATION_STATES and operations != "DISABLED":
+        return None
+    detail = "; ".join(f"{key}={notice[key]!r}" for key in ("incident_id", "error", "active_block")
+                       if notice.get(key))
+    return (f"ACP is refusing protected effects for this repository: authorization_state={state!r}, "
+            f"controlled_operations={operations!r}" + (f" ({detail})" if detail else "")
+            + ". A security administrator reviews the incident and runs the recovery flow.")
+
+
 def cmd_notice(args, cfg) -> int:
     """Is this repository governed? Unauthenticated, like the gateway endpoint."""
     if cfg.get("identity_error"):
@@ -891,8 +966,8 @@ def cmd_notice(args, cfg) -> int:
         status, reply = call(cfg, "GET", "/notice?" + urlencode({"owner": cfg["owner"], "name": cfg["name"]}),
                              auth=False, timeout=args.timeout)
     except Unreachable as exc:
-        print(f"ACP unreachable: {exc}", file=sys.stderr)
-        return 4
+        print(f"ACP {exc.label}: {exc}", file=sys.stderr)
+        return exc.exit_code
     emit(reply, cfg, sys.stdout if status == 200 else sys.stderr)
     if status != 200 or not isinstance(reply, dict):
         return 3
@@ -901,6 +976,10 @@ def cmd_notice(args, cfg) -> int:
               "the repository owner runs acp-gateway scripts/policy-admin.py enroll OWNER/NAME --apply",
               file=sys.stderr)
         return 0 if args.allow_ungoverned else 5
+    blocked = control_state_problem(reply)
+    if blocked:
+        print(blocked, file=sys.stderr)
+        return 3
     return 0
 
 
@@ -940,8 +1019,8 @@ def cmd_board(args, cfg) -> int:
         status, reply = call(cfg, "GET", "/internal/project-context?" + urlencode(
             {"owner": owner, "project": number}), timeout=max(args.timeout, 60))
     except Unreachable as exc:
-        print(f"ACP unreachable: {exc}", file=sys.stderr)
-        return 4
+        print(f"ACP {exc.label}: {exc}", file=sys.stderr)
+        return exc.exit_code
     if status == 200 and isinstance(reply, dict):
         advisory = reply.get("acp")
         if isinstance(advisory, dict) and isinstance(advisory.get("gate"), str) \
@@ -971,8 +1050,8 @@ def cmd_projects(args, cfg) -> int:
     try:
         status, reply = call(cfg, "GET", path, timeout=max(args.timeout, 60))
     except Unreachable as exc:
-        print(f"ACP unreachable: {exc}", file=sys.stderr)
-        return 4
+        print(f"ACP {exc.label}: {exc}", file=sys.stderr)
+        return exc.exit_code
     emit(reply, cfg, sys.stdout if status == 200 else sys.stderr)
     return 0 if status == 200 else 3
 
@@ -985,8 +1064,8 @@ def cmd_installations(args, cfg) -> int:
     try:
         status, reply = call(cfg, "GET", "/internal/installations", timeout=max(args.timeout, 60))
     except Unreachable as exc:
-        print(f"ACP unreachable: {exc}", file=sys.stderr)
-        return 4
+        print(f"ACP {exc.label}: {exc}", file=sys.stderr)
+        return exc.exit_code
     emit(reply, cfg, sys.stdout if status == 200 else sys.stderr)
     return 0 if status == 200 else 3
 
@@ -1133,8 +1212,8 @@ def cmd_override(args, cfg) -> int:
         print(str(exc), file=sys.stderr)
         return 2
     except Unreachable as exc:
-        print(f"ACP unreachable: {exc}", file=sys.stderr)
-        return 4
+        print(f"ACP {exc.label}: {exc}", file=sys.stderr)
+        return exc.exit_code
 
 
 def apply_local_override(args, cfg, record) -> int:
@@ -1183,6 +1262,7 @@ def main() -> int:
     p.add_argument("--trigger", choices=("push", "cli_deploy", "railway_up", "merge", "promote",
                                          "workflow_dispatch", "rerun"),
                    help="what starts the build, for hosted_build, production_merge and manual_ci")
+    p.add_argument("--workflow", help="the workflow file (.github/workflows/<file>.yml), for manual_ci")
     p.add_argument("--reason", help="one sentence, 8 to 512 characters, for a metered action")
     p.add_argument("--recovery-authorization-id")
     p.add_argument("--owner-override-id", help="use an active shared remote owner override grant")

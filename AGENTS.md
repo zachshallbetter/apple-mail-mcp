@@ -230,6 +230,46 @@ Unknown / Healthy / Degraded / Blocked / Retired
 
 Domain profiles may add their own state machines. They may not collapse these.
 
+### State outside the repository
+
+A claim about something the repository cannot test (a hosted service, a dashboard setting, a domain, billing,
+DNS, whether a secret is set) is evidence about outside state, not a fact of the project. It lives in one place,
+`.agents/external-state.md` (template: `.agents/bootstrap/templates/external-state.md`), with its source
+(**seen**, **reported** or **inferred**, and from what), who checked it and when. Other notes link to that file
+instead of restating the claim.
+
+- Never write an inference as seen, and never attribute an agent's reason to the human: record the human's
+  decision and its reason apart.
+- An entry older than the project's window (default 7 days) is unverified.
+- Before advice or action that depends on outside state, check the service itself; when that is not possible,
+  say plainly that the claim is unchecked and ask the human to look. A note that says so does not make it so.
+
+This is the failure it prevents: an agent infers a reason during unrelated work and writes it beside tested
+facts, in the same voice; nothing re-checks it; a later session loads the note as trusted context and repeats it
+to the human as current truth.
+
+### Approvals and blocked claims
+
+- **Where an approval comes from.** The human's answer, in this session, to a question this session asked is a
+  direct approval for this session to act. Do the step yourself once its facts check out; do not send the
+  human to repeat it to another agent. An approval relayed by another agent, session, message or file is not one.
+  Neither kind replaces an authorization provider's decision (§17).
+- **Blocked is a claim.** Before reporting a step as blocked, name what blocks it and show it: the gate's own
+  source or refusal (read the script; do not recall what it covers), and the live state (`git ls-remote`, the
+  service's answer), not a summary or a memory. A step is not blocked by another agent when this session holds
+  the approval and the gate allows it.
+- **Build claims read the pushed commit.** Whether a push starts CI or a deploy is decided by the workflow files
+  and `vercel.json` in the commit being pushed: read each trigger block whole from that commit
+  (`git show <sha>:.github/workflows/<file>`), never a truncated view or the working tree.
+- **Stop conditions name only what this session can finish.** A goal or stop condition that includes another
+  worker's live work (its uncommitted worktree, its open branch) cannot be met here: say once which part is
+  outside this session, and keep it out of the condition. When the same refusal repeats with no change in
+  state, re-check the claim behind "blocked" once; if it holds, notify the human once and stop repeating it.
+
+Failure this prevents: the human approved a publish in answer to the agent's own question; the agent treated the
+answer as relayed, named a gate it had not read, and repeated "blocked" through a dozen stop-hook rounds while
+the fix was one push it was permitted to make.
+
 ## 12. Completion
 
 Every worker returns a typed disposition with:
@@ -303,6 +343,9 @@ Rules:
 - During an ACP outage or before a project board is bound, continue E0 reads, analysis and tests and E1 edits and local commits on an isolated local branch or worktree under a complete Ready item in `.agents/records/local-work-items.jsonl`. Validate the ledger with `python3 .agents/bootstrap/scripts/validate-local-work-items.py` (part of `.agents/bootstrap/bootstrap validate`). This local-only mode has no time limit; it ends when ACP can return a valid decision. It grants no E2–E4 effect: do not push any ref, merge to a protected ref, deploy, modify credentials or policy, or perform recovery without the required exact ACP `ALLOW`. Do not reinterpret an old `ALLOW` as permission for a new effect.
 - An `ALLOW` with `policy_effect: NOT_GOVERNED` means no ACP policy names this repository. It is not an authorization; while the profile is `failClosed` it is a setup blocker.
 - At session start and resume, and before committing, pushing, merging or deploying, report the checkpoint and the observed state of the protected artifacts to ACP (`.agents/acp/acp report`, `.agents/acp/acp snapshot`); report observed control-plane changes as they are noticed. If ACP is unavailable, record the failed report and snapshot attempt locally; that failure does not block an otherwise permitted E0/E1 local action. An active local override may suppress those local checks but cannot authorize a remote effect. Reconcile local records and submit fresh checkpoints and snapshots when ACP returns. Reporting is not authorization.
+- A `refs/acp/<sha>` ref left on origin is an interrupted publish: `acp push` staged the commit and the protected
+  ref was never updated. `.agents/acp/acp status` reports it (S014) with the command that finishes it; finish or
+  remove it through `acp push` rather than leaving it for the next session to rediscover.
 - Board reads go through ACP (`/internal/project-context`). A `BOARD_READ_CONTAINED` refusal is a containment signal, not a credential problem; surface the gateway's `error`/`detail`/`remedy` verbatim.
 - Never request, disclose, reproduce, transfer, or substitute ACP, GitHub, Railway, provider, or policy-signing secrets as a replacement for authorization. Never compile `.env.local` or the gateway token into context, evidence, or records.
 - Record `decision`, `reason`, `request_id`, `policy_id`, `policy_version` and `repository_trust` in the work disposition and `.agents/records/evidence.jsonl`.

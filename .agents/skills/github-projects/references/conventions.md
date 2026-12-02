@@ -87,7 +87,7 @@ All agents act through the **same GitHub token**, so `creator` and `Assignees` a
 identical across them — GitHub-native attribution can't tell agents apart. The only
 way to know which agent owns an item is for the agent to **stamp an identifier into a
 field**. The board carries an `Agent` (text) field for this; the id is the agent's
-**git branch / worktree name** (each agent runs in its own `.wt/` worktree, so it's
+**git branch / worktree name** (each agent runs in its own worktree under `~/Projects/_worktrees/<repo>/`, so it's
 unique and links the item to its branch/PR).
 
 ```bash

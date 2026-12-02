@@ -45,4 +45,6 @@ In a Git work tree the compiler reads only files Git tracks or would add, so ign
 
 The source policy may add `excludePatterns` for project-specific sensitive files. The compiler always excludes common build/cache/temp directories, generated LLM exports, bytecode, temporary files, environment variants, private-key/certificate containers, and common credentials/secrets JSON files. Canonical sources remain authoritative; repair stale context by correcting the source and regenerating it.
 
-The lock records selected paths, included byte/file counts, and exclusion counts. `--check` verifies those fields and the complete source manifest. If either corpus export exists locally, it must match its current projection; absent exports do not make the source lock stale.
+In an installed project the compiler leaves out the bundled protocol profiles the project did not select: the directories under `.agents/bootstrap/profiles/` not named in the profile's `protocolAdapters`. They stay installed, so selecting one later needs no upgrade, but an adapter the project is not bound to constrains nothing and should not read as if it did. The lock counts them as `unselected-profile`. The bootstrap repository itself has no installation marker and compiles all of them.
+
+The lock records selected paths, included byte/file counts, and exclusion counts. `--check` verifies those fields and the complete source manifest. A corpus export is compared with its current projection only when Git tracks it; an ignored or absent export never makes the source lock stale.

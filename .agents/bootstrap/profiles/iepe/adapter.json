@@ -1,7 +1,7 @@
 {
   "format": "1",
   "adapterId": "iepe",
-  "protocol": {"id":"iepe","version":"0.2.0","revisionOrDigest":"git:f1892e4","canonicalSource":"intent-evidence-project-engine"},
+  "protocol": {"id":"iepe","version":"0.2.0","revisionOrDigest":"git:de341641f82ff80375a722d64f2ca58d6fdcb15e","canonicalSource":"intent-evidence-project-engine","repository":"https://github.com/zachshallbetter/intent-evidence-project-engine"},
   "supportedBootstrap": "0.8.x",
   "authority": {"role":"operating-governance","sourceOfTruth":"IEPE canonical intent, authority, and work-graph records","promotionBoundary":"IEPE promotion authority plus FPB/ACP protected-effect authorization"},
   "mappings": {

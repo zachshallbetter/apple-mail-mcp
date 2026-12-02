@@ -2,24 +2,24 @@
 #
 # claim.sh — claim a board item for the current agent (self-claim + verify).
 #
-# Identity defaults to the current git branch/worktree name (your fleet runs each
-# agent in its own `.wt/` worktree, so that's unique and links the item to the
-# branch/PR). Override with --agent.
+# Identity defaults to the current git branch/worktree name (each agent runs in its
+# own worktree under ~/Projects/_worktrees/<repo>/, so that's unique and links the item
+# to the branch/PR). Override with --agent; never share one id between concurrent runs.
 #
 # Contention is handled best-effort in two steps, because ProjectsV2 has no atomic
 # compare-and-set:
 #   1. pre-check — if the item already shows a *different* agent, refuse (unless --force)
 #   2. claim     — set Agent=<id> and Status=In progress in one call
-#   3. verify    — after a short delay, re-read; if Agent isn't yours, you lost the race
+#   3. verify    — after a delay (default 3s), re-read; if Agent isn't yours, you lost the race
 #
 # Usage:
-#   claim.sh --item <PVTI_…> [--agent <id>] [--status "In progress"] [--force] [--verify-delay 2]
+#   claim.sh --item <PVTI_…> [--agent <id>] [--status "In progress"] [--force] [--verify-delay 3]
 #   (--owner/--project optional — falls back to the active project; see project.sh)
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SCRIPT_DIR/lib.sh"
 
-OWNER="" PROJECT="" ITEM="" AGENT="" STATUS="$GP_STATUS_ACTIVE" FORCE=0 DELAY=2
+OWNER="" PROJECT="" ITEM="" AGENT="" STATUS="$GP_STATUS_ACTIVE" FORCE=0 DELAY=3
 while [ $# -gt 0 ]; do
   case "$1" in
     --owner)        OWNER="$2"; shift 2;;

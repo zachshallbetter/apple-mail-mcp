@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -138,6 +139,15 @@ def revoke(override_id: str, *, authorized_by: str, reason: str = "owner revoked
     return event
 
 
+def _parse_time(value: Any) -> datetime | None:
+    """An aware timestamp, or None: a naive or unparsable one never makes an override active."""
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (AttributeError, ValueError, TypeError):
+        return None
+    return parsed if parsed.tzinfo is not None else None
+
+
 def active(*, project_id: str, owner: str, repository: str, branch: str | None,
            environment: str, action: str | None = None,
            now: datetime | None = None) -> dict[str, Any] | None:
@@ -149,7 +159,12 @@ def active(*, project_id: str, owner: str, repository: str, branch: str | None,
     now = now or _now()
     grants: dict[str, dict[str, Any]] = {}
     revoked: set[str] = set()
-    for item in _read_events(path):
+    try:
+        events = _read_events(path)
+    except (OSError, ValueError) as exc:
+        print(f"warning: ignoring the local ACP override ledger ({exc}); no override is active", file=sys.stderr)
+        return None
+    for item in events:
         identifier = item.get("override_id")
         if item.get("event") == "GRANTED" and identifier:
             grants[identifier] = item
@@ -168,9 +183,12 @@ def active(*, project_id: str, owner: str, repository: str, branch: str | None,
             continue
         if action and "*" not in (item.get("actions") or []) and action not in item["actions"]:
             continue
-        try:
-            expires = datetime.fromisoformat(item["expires_at"].replace("Z", "+00:00"))
-        except (KeyError, ValueError, TypeError):
+        expires = _parse_time(item.get("expires_at"))
+        if expires is None:
+            continue
+        # The 8-hour cap is enforced here as well as in grant(): a ledger edited by hand cannot outlast it.
+        started = _parse_time(item["created_at"]) if item.get("created_at") else now
+        if started is None or expires - started > timedelta(seconds=MAX_TTL_SECONDS):
             continue
         if now < expires:
             return item
