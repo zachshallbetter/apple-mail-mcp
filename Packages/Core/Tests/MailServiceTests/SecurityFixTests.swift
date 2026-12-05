@@ -187,24 +187,27 @@ import Testing
     /// task still runs while they are all pending.
     @Test func waitingForAProcessDoesNotBlockTheThreadPool() async throws {
         let waits = ProcessInfo.processInfo.activeProcessorCount * 3
-        let finished = Mutex(0)
-        let quickRanAfter = Mutex<Int?>(nil)
+        final class Counts: Sendable {
+            let finished = Mutex(0)
+            let quickRanAfter = Mutex<Int?>(nil)
+        }
+        let counts = Counts()
         await withTaskGroup(of: Void.self) { group in
             for _ in 0..<waits {
                 group.addTask {
                     let result = await ConfirmationDialog.run(executable: "/bin/sleep", arguments: ["1"])
                     #expect(result?.status == 0)
-                    finished.withLock { $0 += 1 }
+                    counts.finished.withLock { $0 += 1 }
                 }
             }
             group.addTask {
                 try? await Task.sleep(for: .milliseconds(200))
-                quickRanAfter.withLock { $0 = finished.withLock { $0 } }
+                counts.quickRanAfter.withLock { $0 = counts.finished.withLock { $0 } }
             }
             await group.waitForAll()
         }
-        #expect(quickRanAfter.withLock { $0 } == 0, "a task ran while every wait was pending")
-        #expect(finished.withLock { $0 } == waits)
+        #expect(counts.quickRanAfter.withLock { $0 } == 0, "a task ran while every wait was pending")
+        #expect(counts.finished.withLock { $0 } == waits)
     }
 
     @Test func aProgramThatCannotStartIsNoAnswer() async {

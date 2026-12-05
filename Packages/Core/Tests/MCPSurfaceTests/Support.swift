@@ -1,6 +1,7 @@
 import Foundation
 import MCP
 import MailModel
+import Synchronization
 
 @testable import MCPSurface
 
@@ -291,6 +292,51 @@ func eventually(timeout: Duration = .seconds(5), _ condition: @Sendable () async
     return await condition()
 }
 
+// MARK: Concurrency gate
+
+/// Admits a third of the pool's threads at a time into `Harness.run`. Every harness test builds the full tool
+/// catalogue and decodes it again through the SDK client; in a debug build that is a second or so of CPU per test.
+/// Run together, the 60-odd tests occupy every thread of the cooperative pool (three on a hosted runner) for tens of
+/// seconds, and timer-driven tests in other targets, which share the process there, miss their deadlines. Waiting
+/// suspends, so a queued test holds no thread.
+final class AsyncGate: Sendable {
+    private struct State {
+        var free: Int
+        var waiters: [CheckedContinuation<Void, Never>] = []
+    }
+    private let state: Mutex<State>
+
+    init(limit: Int) { state = Mutex(State(free: limit)) }
+
+    func enter() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            let admitted = state.withLock { state -> Bool in
+                if state.free > 0 {
+                    state.free -= 1
+                    return true
+                }
+                state.waiters.append(continuation)
+                return false
+            }
+            if admitted { continuation.resume() }
+        }
+    }
+
+    func leave() {
+        let next = state.withLock { state -> CheckedContinuation<Void, Never>? in
+            if state.waiters.isEmpty {
+                state.free += 1
+                return nil
+            }
+            return state.waiters.removeFirst()
+        }
+        next?.resume()
+    }
+}
+
+/// Shared by every `Harness.run`.
+let harnessGate = AsyncGate(limit: max(1, ProcessInfo.processInfo.activeProcessorCount / 3))
+
 // MARK: Harness
 
 struct Harness: Sendable {
@@ -307,6 +353,8 @@ struct Harness: Sendable {
         mailboxManagement: Bool = true, additionalTools: [ToolDefinition] = [],
         _ body: @Sendable (Harness) async throws -> T
     ) async throws -> T {
+        await harnessGate.enter()
+        defer { harnessGate.leave() }
         let server = try MailMCPServer(
             service: fake, serverVersion: "0.1.0", writeService: writeService, mailboxManagement: mailboxManagement,
             additionalTools: additionalTools)

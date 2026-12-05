@@ -206,13 +206,15 @@ private func sorted(_ values: [String]) -> [String] { values.sorted() }
 
 @Suite struct PaginationTests {
     private func bulk(count: Int) -> [IngestItem] {
-        (1...count).map { n in
+        (1...count).map { (n: Int) -> IngestItem in
             // Ten distinct timestamps shared across all messages, so ties must break on the row.
-            Spec(
+            let body: String = String(repeating: "shared ", count: n % 5 + 1) + "words"
+            let offset: Double = Double(n % 10)
+            let received = Date(timeIntervalSince1970: 1_700_000_000 + offset)
+            return Spec(
                 rowID: Int64(n), mailbox: alphaInbox, messageID: "page\(n)@x", subject: "Page item \(n)",
                 from: (nil, "page@example.com"), to: ["team@example.com"],
-                body: String(repeating: "shared ", count: n % 5 + 1) + "words",
-                received: Date(timeIntervalSince1970: 1_700_000_000 + Double(n % 10)), read: n % 2 == 0
+                body: body, received: received, read: n % 2 == 0
             ).item
         }
     }

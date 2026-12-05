@@ -61,7 +61,8 @@ import Testing
         await #expect(throws: MailServiceError.timeout) {
             try await runner.call(.readMessage, [], timeout: .milliseconds(100))
         }
-        #expect(ContinuousClock.now - started < .seconds(5))
+        // The executor sleeps 30 s; returning well before that shows the deadline, not the executor, ended the call.
+        #expect(ContinuousClock.now - started < .seconds(20))
         // The timeout handed to the script is whole seconds, at least 1.
         #expect(executor.calls.first?.timeoutSeconds == 1)
         // The gate is free again for the next call.
@@ -187,7 +188,7 @@ actor Gate {
     }
 }
 
-func waitUntil(timeout: Duration = .seconds(5), _ condition: @Sendable () async -> Bool) async throws {
+func waitUntil(timeout: Duration = .seconds(30), _ condition: @Sendable () async -> Bool) async throws {
     let deadline = ContinuousClock.now + timeout
     while await !condition() {
         if ContinuousClock.now > deadline { throw MailServiceError.timeout }
