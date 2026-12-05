@@ -561,7 +561,9 @@ struct SeededGenerator: RandomNumberGenerator {
 }
 
 @Test func deadlineExpiryIsTimeoutAndCancelsServerWork() async throws {
-    let configuration = try XPCConfiguration(defaultTimeout: .milliseconds(150))
+    // The deadline must outlast delivery of the request: a server that receives a request already past its deadline
+    // refuses it without running the service, and there is then nothing to cancel.
+    let configuration = try XPCConfiguration(defaultTimeout: .seconds(5))
     try await withHarness(configuration: configuration) { harness, service in
         await #expect(throws: MailServiceError.timeout) { try await harness.client.getThread(id: "hang") }
         #expect(await waitUntil { service.cancelled == 1 })

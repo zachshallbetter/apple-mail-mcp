@@ -562,7 +562,8 @@ let writeWireNames = [
 
 @Test func slowWriteHitsTheDeadline() async throws {
     let writes = FakeWriteService()
-    let configuration = try XPCConfiguration(defaultTimeout: .milliseconds(200))
+    // The deadline must outlast delivery of the request (see deadlineExpiryIsTimeoutAndCancelsServerWork).
+    let configuration = try XPCConfiguration(defaultTimeout: .seconds(5))
     try await withHarness(writeService: writes, configuration: configuration) { harness, _ async throws in
         do throws(MailServiceError) {
             _ = try await harness.client.createDraft(DraftInput(subject: "hang"))
