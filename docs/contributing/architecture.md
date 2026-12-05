@@ -40,7 +40,7 @@ The same `apple-mail-mcp` executable, run from anywhere other than `*.app/Conten
 
 ## Swift package
 
-`Packages/Core` is a Swift 6.2 package (Swift 6 language mode, macOS 26) with two pinned dependencies: [GRDB.swift](https://github.com/groue/GRDB.swift) 7.12.0 and the [MCP Swift SDK](https://github.com/modelcontextprotocol/swift-sdk) 0.12.1 ([decisions 0007](../decisions/0007-dependencies-and-toolchain.md) and [0011](../decisions/0011-mime-parser-and-sdk-dependency-graph.md)).
+`Packages/Core` is a Swift 6.2 package (Swift 6 language mode, macOS 26) with two pinned dependencies: [GRDB.swift](https://github.com/groue/GRDB.swift) 7.12.1 and the [MCP Swift SDK](https://github.com/modelcontextprotocol/swift-sdk) 0.12.1 ([decisions 0007](../decisions/0007-dependencies-and-toolchain.md) and [0011](../decisions/0011-mime-parser-and-sdk-dependency-graph.md)).
 
 | Module | Depends on | Role |
 |---|---|---|

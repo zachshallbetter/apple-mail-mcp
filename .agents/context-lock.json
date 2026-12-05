@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "bda6ed8098267ef17160ae6f2e3f6ca5dc4a5b98",
-        "branch": null,
+        "commit": "97163aa31b4152b8e634bccdbf26e6dabe2be501",
+        "branch": "dependabot-5",
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/apple-mail-mcp.git"
       }
     ]
   },
-  "aggregateSourceDigest": "42fa60e585a449d1251d68099d06d5d44bc7400ca3f08488953c9b617729580b",
+  "aggregateSourceDigest": "8a765fd0bdd3a8f186fc37775f028540d3098a4850af8279cbf3a236eb47b5dc",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -475,7 +475,7 @@
     {
       "path": ".agents/project/formal-resources.json",
       "bytes": 4251,
-      "sha256": "786a94079f2e441c46fac5019340c39216b16ef9c3798a274643037cd5b5f273"
+      "sha256": "ff76931d5e8095f01cdf59bdf7596f78f8aa84715541e1d6055e537df104af0d"
     },
     {
       "path": ".agents/project/installation.json",
@@ -870,7 +870,7 @@
     {
       "path": "Packages/Core/Package.swift",
       "bytes": 4151,
-      "sha256": "d04e3668ad477a66b294aed4f775c0c5fb15bc202ca25db7bdd7286d70454cdd"
+      "sha256": "eb7e688dd5d8529ff183667326079421a82fa0b3aa0bcd5f370b3b9818ee2fa7"
     },
     {
       "path": "Packages/Core/Sources/AppleMailMCP/ShimSettings.swift",
@@ -2250,7 +2250,7 @@
     {
       "path": "docs/PLAN.md",
       "bytes": 9266,
-      "sha256": "c2bfece3ab6bc38371e23082d2d834fbbe3861c0318fb58b6d44b99a5ef27a4d"
+      "sha256": "6fdd45c814d38f362fe878a178c973d0fd76994e8849d8bd0322858beac65503"
     },
     {
       "path": "docs/PRD.md",
@@ -2270,7 +2270,7 @@
     {
       "path": "docs/contributing/architecture.md",
       "bytes": 11605,
-      "sha256": "3eee8a6de941358bbe44090c6d750c08f8ea5e09057c94fb11ec48feb08315da"
+      "sha256": "d971c73d50d8b263834841334c04d2142b07c31db14776bb04c9d7a85e1bb879"
     },
     {
       "path": "docs/contributing/development.md",
