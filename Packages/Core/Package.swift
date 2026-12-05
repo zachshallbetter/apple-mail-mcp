@@ -22,7 +22,7 @@ let package = Package(
     ],
     dependencies: [
         // Pinned in .agents/project/formal-resources.json (decision 0007).
-        .package(url: "https://github.com/groue/GRDB.swift.git", exact: "7.12.0"),
+        .package(url: "https://github.com/groue/GRDB.swift.git", exact: "7.12.1"),
         .package(url: "https://github.com/modelcontextprotocol/swift-sdk.git", exact: "0.12.1"),
     ],
     targets: [
