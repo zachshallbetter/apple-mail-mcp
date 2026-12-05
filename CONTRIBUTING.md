@@ -7,7 +7,7 @@ Read these first:
 - [Architecture](docs/contributing/architecture.md): the app, agent and shim, and the modules in `Packages/Core`.
 - [Development](docs/contributing/development.md): toolchain, building, tests, the tool reference and the documentation site.
 - [Decision records](docs/decisions/README.md), the [requirements](docs/PRD.md) and the [plan](docs/PLAN.md).
-- [`AGENTS.md`](AGENTS.md), the operating contract for automated contributors.
+- [`AGENTS.md`](AGENTS.md), the repository's contributor rules.
 
 ## Ground rules
 
