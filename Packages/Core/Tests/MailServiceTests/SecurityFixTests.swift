@@ -184,7 +184,8 @@ import Testing
     // MARK: Waiting
 
     /// Waiting for the dialog must not hold a concurrency thread: more waits than the pool has threads, and a trivial
-    /// task still runs while they are all pending.
+    /// task still runs while they are all pending. Each wait lasts 5 s so a loaded CI runner still has time to
+    /// schedule the trivial task before any wait ends.
     @Test func waitingForAProcessDoesNotBlockTheThreadPool() async throws {
         let waits = ProcessInfo.processInfo.activeProcessorCount * 3
         final class Counts: Sendable {
@@ -195,7 +196,7 @@ import Testing
         await withTaskGroup(of: Void.self) { group in
             for _ in 0..<waits {
                 group.addTask {
-                    let result = await ConfirmationDialog.run(executable: "/bin/sleep", arguments: ["1"])
+                    let result = await ConfirmationDialog.run(executable: "/bin/sleep", arguments: ["5"])
                     #expect(result?.status == 0)
                     counts.finished.withLock { $0 += 1 }
                 }

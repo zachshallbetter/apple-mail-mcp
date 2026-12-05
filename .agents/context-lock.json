@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 591,
-    "includedBytes": 3363940,
+    "includedBytes": 3364376,
     "excludedCounts": {
       "extension": 192,
       "unselected-profile": 10
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "0e4ad69c7642b778eb64cf9d056f6564434777b0",
-        "branch": "chore/bootstrap-0.8.11",
+        "commit": "bda6ed8098267ef17160ae6f2e3f6ca5dc4a5b98",
+        "branch": null,
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/apple-mail-mcp.git"
       }
     ]
   },
-  "aggregateSourceDigest": "0492464336e41db4eb830a935af4a69bd4ecae04950520e551da3d2f0149e997",
+  "aggregateSourceDigest": "42fa60e585a449d1251d68099d06d5d44bc7400ca3f08488953c9b617729580b",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1534,8 +1534,8 @@
     },
     {
       "path": "Packages/Core/Tests/MailIndexTests/AdapterTests.swift",
-      "bytes": 12783,
-      "sha256": "daab76e896a76768d1c4036efd8a266942d65df0d978e87c2a18b96b2052de1e"
+      "bytes": 12891,
+      "sha256": "5879f41b43ee5aa29edd99f5cadd9d61c696109b79c58ccc899adba1b6ef11e4"
     },
     {
       "path": "Packages/Core/Tests/MailIndexTests/AllowlistTests.swift",
@@ -2014,8 +2014,8 @@
     },
     {
       "path": "Packages/Core/Tests/MailParsingTests/FuzzTests.swift",
-      "bytes": 2850,
-      "sha256": "8a0585dbebd4b356040c351e14c120e60dcb0f9ec8e3234fc9325cb089489c49"
+      "bytes": 2963,
+      "sha256": "3a24987c476e92d3aba4032a64f05111ac3dd1ae5119a3e832624135f265a948"
     },
     {
       "path": "Packages/Core/Tests/MailParsingTests/ICalendarTests.swift",
@@ -2024,8 +2024,8 @@
     },
     {
       "path": "Packages/Core/Tests/MailParsingTests/UnitTests.swift",
-      "bytes": 8029,
-      "sha256": "2d27eafd993a9e0ace25769ab7a1c8ada3473bcc9dd088d5eace1d0419ab01da"
+      "bytes": 8128,
+      "sha256": "51f94bedaaa4d55cbb433e1d12ef4744da4be61384be816a76ad5452fcc617cb"
     },
     {
       "path": "Packages/Core/Tests/MailPolicyTests/AttachmentHasherTests.swift",
@@ -2179,8 +2179,8 @@
     },
     {
       "path": "Packages/Core/Tests/MailServiceTests/SecurityFixTests.swift",
-      "bytes": 10349,
-      "sha256": "9a2ec1cc6d1e59c77da0980562c99ec989477f68f972a0efa4743129d4e01887"
+      "bytes": 10465,
+      "sha256": "18984591864e50fe6d775e2009fb806df47e311b7bf5c5a30957ad46491a88aa"
     },
     {
       "path": "Packages/Core/Tests/MailServiceTests/SendTests.swift",

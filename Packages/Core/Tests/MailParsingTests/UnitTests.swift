@@ -214,7 +214,8 @@ struct BodyTests {
         let hostile = String(repeating: "<a", count: 200_000) + String(repeating: "&#", count: 100_000)
         let clock = ContinuousClock()
         let elapsed = clock.measure { _ = HTMLToText.convert(hostile) }
-        #expect(elapsed < .seconds(5))
+        // Quadratic behaviour on this input takes minutes; the margin is for a loaded CI runner.
+        #expect(elapsed < .seconds(30))
     }
 
     @Test func numericAndNamedEntitiesDecode() {

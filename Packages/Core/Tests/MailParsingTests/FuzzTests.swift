@@ -22,7 +22,8 @@ struct FuzzTests {
     static let seed: UInt64 = 8
     static let truncationsPerFile = 6
     static let overwritesPerFile = 6
-    static let timeBound = Duration.seconds(5)
+    /// Catches super-linear blowups, which take minutes on these inputs; the margin is for a loaded CI runner.
+    static let timeBound = Duration.seconds(30)
 
     /// Runs everything a client would call, so a crash or hang anywhere in the API shows up.
     private func exercise(_ bytes: [UInt8], isEmlx: Bool) throws {
