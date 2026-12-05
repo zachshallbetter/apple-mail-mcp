@@ -240,6 +240,15 @@ func withHarness(
     try await body(harness, service)
 }
 
+/// Opens the harness client's connection before a timed call. Setting up a new in-process XPC connection can take
+/// longer than a short deadline under CPU load (several seconds on a 3-core CI runner), so calls are retried until
+/// one is answered.
+func openConnection(_ harness: Harness, attempts: Int = 12) async {
+    for _ in 0..<attempts {
+        if (try? await harness.client.status()) != nil { return }
+    }
+}
+
 func waitUntil(timeout: Duration = .seconds(30), _ condition: () -> Bool) async -> Bool {
     let clock = ContinuousClock()
     let end = clock.now + timeout
@@ -563,10 +572,10 @@ struct SeededGenerator: RandomNumberGenerator {
 @Test func deadlineExpiryIsTimeoutAndCancelsServerWork() async throws {
     // The deadline must outlast delivery of the request: a server that receives a request already past its deadline
     // refuses it without running the service, and there is then nothing to cancel. Setting up a new connection can
-    // take longer than that under CPU load, so the connection is opened with a first call before the timed one.
+    // take longer than that under CPU load, so the connection is opened before the timed call.
     let configuration = try XPCConfiguration(defaultTimeout: .seconds(5))
     try await withHarness(configuration: configuration) { harness, service in
-        _ = try await harness.client.status()
+        await openConnection(harness)
         await #expect(throws: MailServiceError.timeout) { try await harness.client.getThread(id: "hang") }
         #expect(await waitUntil { service.cancelled == 1 })
         let healthy = try await harness.client.status()
