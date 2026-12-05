@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 582,
-    "includedBytes": 3317535,
+    "includedBytes": 3321658,
     "excludedCounts": {
       "extension": 192,
       "unselected-profile": 10
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "3119e3b32d809b34e8934be8d7edee84b2dbb755",
-        "branch": "chore/bootstrap-0.8.6",
-        "dirty": true,
+        "commit": "ba2da981a0ba84910e5ef66df2f5031704cf349c",
+        "branch": "fix/querytests-typecheck",
+        "dirty": false,
         "remote": "https://github.com/zachshallbetter/apple-mail-mcp.git"
       }
     ]
   },
-  "aggregateSourceDigest": "d740348a75499f18cab1c500636666151352bfaaab89d85dd993c7d973f63b2d",
+  "aggregateSourceDigest": "adc8c9574f243b04a2058df1b8f5f95cb94d6c1ffacc125c61aa2de36c42744e",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -814,8 +814,8 @@
     },
     {
       "path": "CONTRIBUTING.md",
-      "bytes": 4068,
-      "sha256": "7b29b7812f47fd5a6f68cb92edbd5ab54c100a83ad3d2060dc24d074075743b8"
+      "bytes": 4053,
+      "sha256": "fd4d88d1bc05bf313d768421635f728d307d4a81033eb4b0fe8088c48e487767"
     },
     {
       "path": "GOVERNANCE.md",
@@ -1459,8 +1459,8 @@
     },
     {
       "path": "Packages/Core/Tests/MCPSurfaceTests/Support.swift",
-      "bytes": 17278,
-      "sha256": "e234ba32aabd534cec4e79d580b81a1a9b3627cb446568e0e0c75b2f1aabd575"
+      "bytes": 19047,
+      "sha256": "44e1de7057d695f994d7b540a9b180557e81032fdbcefa4bbc8674c1f2eea498"
     },
     {
       "path": "Packages/Core/Tests/MCPSurfaceTests/ToolTests.swift",
@@ -1539,8 +1539,8 @@
     },
     {
       "path": "Packages/Core/Tests/MailIndexTests/QueryTests.swift",
-      "bytes": 20486,
-      "sha256": "62195210f2f683435cd4067741c9aa8dc0d4ed8077508ac03a00655199160fed"
+      "bytes": 20610,
+      "sha256": "4bd1ebb8ac98a3ef770d70b48dbe3581a88f59f8a879b143aa3021fe9e72effc"
     },
     {
       "path": "Packages/Core/Tests/MailIndexTests/ResolverTests.swift",
@@ -2069,13 +2069,13 @@
     },
     {
       "path": "Packages/Core/Tests/MailScriptingTests/RunnerStallTests.swift",
-      "bytes": 4278,
-      "sha256": "084bf93433976e8840e223ad3ad26fa7d3f07b544245ed6d5b93992688242190"
+      "bytes": 5359,
+      "sha256": "9e16d66129f63134358f3eb7401c04154a4ecec22f81c215a037138378681905"
     },
     {
       "path": "Packages/Core/Tests/MailScriptingTests/RunnerTests.swift",
-      "bytes": 8112,
-      "sha256": "c3022f31abf08cf2140243696f2d5a9494718ce83607a45fdbc3e0e0d32e422b"
+      "bytes": 8232,
+      "sha256": "8dab35d935af053c8f150a1caba487a319d3f39b5474469ae4e072d1bea7aa5e"
     },
     {
       "path": "Packages/Core/Tests/MailScriptingTests/Support.swift",
@@ -2134,8 +2134,8 @@
     },
     {
       "path": "Packages/Core/Tests/MailServiceTests/SecurityFixTests.swift",
-      "bytes": 10227,
-      "sha256": "bcef67d391e5308df821135679a8c54da4caca2d6b9c73aa26adedfee9c72e96"
+      "bytes": 10349,
+      "sha256": "9a2ec1cc6d1e59c77da0980562c99ec989477f68f972a0efa4743129d4e01887"
     },
     {
       "path": "Packages/Core/Tests/MailServiceTests/SendTests.swift",
@@ -2164,18 +2164,18 @@
     },
     {
       "path": "Packages/Core/Tests/XPCProtocolTests/XPCProtocolTests.swift",
-      "bytes": 30677,
-      "sha256": "6d081475223d826a99db87acaeae595d51f63e09f2bb29c5e8909284b6e0fc41"
+      "bytes": 31461,
+      "sha256": "d682859ab402073e4c7c71f595397b4b3f3906c09c862a01709c0a82c49a7ec3"
     },
     {
       "path": "Packages/Core/Tests/XPCProtocolTests/XPCWriteTests.swift",
-      "bytes": 27110,
-      "sha256": "58c106c51e3cf33f0c222fba5839f6c670b9f2779e71be209ae1bf7a0c7d5ecd"
+      "bytes": 27249,
+      "sha256": "e80363f1baa3d9144e73edbea8504663e7fde6ffa9d60990d22b819307e1527d"
     },
     {
       "path": "README.md",
-      "bytes": 12151,
-      "sha256": "38f39ad7b72ba249bf1a76776e5801216f427351d4ba328667ebe2072b62b0ce"
+      "bytes": 12150,
+      "sha256": "25e41acd3e0163120a7e97e37fe45b2ed7cf127fcf1c9705d16cc8542484b399"
     },
     {
       "path": "SECURITY.md",
