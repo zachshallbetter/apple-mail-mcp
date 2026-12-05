@@ -12,6 +12,7 @@ import json
 import os
 import platform
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -22,6 +23,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 import acp
+import acp_endpoint_registry
 import acp_paths
 
 ZERO = "0" * 40
@@ -86,7 +88,7 @@ def file_digest(path: Path) -> str | None:
 
 
 def deploy_indicators() -> list[str]:
-    return [name for name in acp.DEPLOY_INDICATORS if (root() / name).exists()]
+    return acp.deploy_indicators(root())
 
 
 def gateway(cfg: dict, path: str, auth: bool = True, timeout: float = 10.0) -> tuple[int | None, object]:
@@ -162,6 +164,14 @@ def cmd_status(args, cfg) -> int:
     version = acp_paths.client_version()
     client_digest = file_digest(acp_paths.CLIENT_HOME / "lib" / "acp.py")
 
+    hosted_ci_check(report, cfg, args.offline)
+    ci_doc, ci_problems = load_ci()
+    if ci_problems:
+        report.add("S016", "ci-gates", "FAIL", "; ".join(ci_problems[:5]), ".agents/acp/acp ci validate")
+    elif ci_doc:
+        report.add("S016", "ci-gates", "OK", f"{len(ci_doc['gates'])} gate(s): {', '.join(g['name'] for g in ci_doc['gates'])}")
+    else:
+        report.add("S016", "ci-gates", "INFO", "no .agents/project/ci.json yet", ".agents/acp/acp ci init")
     if args.offline:
         report.add("S004", "client", "INFO", f"version {version} (offline: not compared with the latest release)")
         report.print(args.json, cfg)
@@ -434,6 +444,73 @@ def run_acp(*argv: str) -> tuple[int, dict, str]:
     return result.returncode, body, result.stderr
 
 
+AUTOMATIC_TRIGGERS = {"push", "pull_request", "pull_request_target", "schedule", "merge_group", "deployment_status",
+                      "workflow_run", "release", "issues", "issue_comment"}
+
+
+def workflow_triggers(text: str) -> set[str]:
+    """The trigger names of a workflow's top-level `on:`, read without a YAML library (the client has no
+    dependencies). A form it cannot read returns {"unreadable"}, which callers treat as automatic."""
+    lines = text.splitlines()
+    start = next((i for i, l in enumerate(lines) if re.match(r"""^(on|"on"|'on'):""", l)), None)
+    if start is None:
+        return set()
+    inline = lines[start].split(":", 1)[1].split(" #")[0].strip()
+    if inline:
+        if inline.startswith("["):
+            return {t.strip().strip("'\"") for t in inline.strip("[]").split(",") if t.strip()}
+        return {"unreadable"} if inline.startswith("{") else {inline.strip("'\"")}
+    names, indent = set(), None
+    for line in lines[start + 1:]:
+        if line.strip() and not line.startswith((" ", "\t", "#")):
+            break
+        m = re.match(r"^( +)([A-Za-z_]+):", line)
+        if m and (indent is None or len(m.group(1)) == indent):
+            indent = len(m.group(1))
+            names.add(m.group(2))
+    return names
+
+
+def hosted_ci_check(report: "Report", cfg: dict, offline: bool) -> None:
+    """S015: workflows that start automatically on GitHub-hosted runners. In a private repository those minutes are
+    billed; internal CI and the local gate replace them (acp-gateway#161). Public repositories run standard hosted
+    runners free. A release workflow (a push of tags only, or a `release` event) runs once per deliberate release,
+    not on every push, so it is named but not flagged; the push guard governs tag pushes."""
+    flows = sorted((root() / ".github" / "workflows").glob("*.y*ml"))
+    automatic, releases = [], []
+    for path in flows:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        triggers = workflow_triggers(text) & (AUTOMATIC_TRIGGERS | {"unreadable"})
+        runners = re.findall(r"(?m)^\s+runs-on:\s*(.+)$", text)
+        hosted = not runners or any("self-hosted" not in r for r in runners)
+        if not (triggers and hosted):
+            continue
+        pushes = [f for event, f in workflow_info(path.name, text)["triggers"] if event == "push"]
+        released = {"release"} | ({"push"} if pushes and all("tags:" in f and "branches" not in f for f in pushes)
+                                  else set())
+        if triggers - released:
+            automatic.append(f"{path.name} ({', '.join(sorted(triggers))})")
+        else:
+            releases.append(path.name)
+    if not automatic:
+        report.add("S015", "hosted-ci", "INFO" if releases else "OK",
+                   f"only release workflows start on GitHub-hosted runners, once per release: {', '.join(releases)}"
+                   if releases else "no workflow starts automatically on GitHub-hosted runners")
+        return
+    visibility = "" if offline or not cfg.get("owner") else \
+        (gh_text("api", f"repos/{cfg.get('owner')}/{cfg.get('name')}", "--jq", ".private") or "").strip()
+    fix = ("trigger each on workflow_dispatch only (started by hand), or run it on self-hosted runners, and make "
+           "`.agents/acp/acp gate` the check of record")
+    if visibility == "false":
+        report.add("S015", "hosted-ci", "INFO", f"public repository, standard hosted runners are free: {', '.join(automatic)}")
+    elif visibility == "true":
+        report.add("S015", "hosted-ci", "FAIL", f"private repository: billed GitHub-hosted CI starts automatically: "
+                   f"{', '.join(automatic)}", fix)
+    else:
+        report.add("S015", "hosted-ci", "WARN", f"automatic GitHub-hosted CI ({', '.join(automatic)}); could not tell "
+                   "whether the repository is private", fix)
+
+
 def staged_publish_check(report: "Report") -> None:
     """S014: `refs/acp/<sha>` refs on origin. `acp push` removes its stage ref once the protected ref is updated,
     so one that remains is a publish that stopped between its two steps, or a removal ACP refused."""
@@ -487,12 +564,14 @@ PUSH_PRIORITY_COMMAND = ('acp push --priority {blocking} --priority-reason "<why
 
 
 def print_notes(decision: dict, refused: bool) -> None:
-    """What the gateway attached to a decision: its recommendations, when to retry, how to ask for priority."""
+    """What the gateway attached to a decision: on a refusal what blocks first (what follows the wait, when to
+    retry, how to ask for priority), then its recommendations, which never block."""
     stream = sys.stderr if refused else sys.stdout
-    notes = acp.advice_lines(decision)
+    notes = []
     if refused:
-        notes += [note for note in (acp.retry_line(decision),
+        notes += [note for note in (acp.after_wait_line(decision), acp.retry_line(decision),
                                     acp.priority_hint(decision, PUSH_PRIORITY_COMMAND)) if note]
+    notes += acp.advice_lines(decision)
     for note in notes:
         print(f"  {note}", file=stream)
 
@@ -605,37 +684,87 @@ def cmd_push(args, cfg) -> int:
 
 # ------------------------------------------------------------------ deploy
 
-DEPLOY_TRIGGER = {"railway": "railway_up", "vercel": "cli_deploy"}
+DEPLOY_PROVIDERS = ("railway", "vercel")
 
 
-def deploy_command(provider: str, checkout: Path, args) -> list[str]:
-    """The provider CLI call that deploys exactly the files of `checkout`, from the linked project root."""
-    if provider == "railway":
-        command = ["railway", "up", str(checkout), "--path-as-root", "--ci"]
-        command += ["--service", args.service] if args.service else []
-        return command + (["--environment", args.environment] if args.environment else [])
-    return ["vercel", "deploy", str(checkout), "--prod", "--yes"]
+def railway_command(checkout: Path, args) -> list[str]:
+    """The Railway CLI call that deploys exactly the files of `checkout`, from the linked project root."""
+    command = ["railway", "up", str(checkout), "--path-as-root", "--ci"]
+    command += ["--service", args.service] if args.service else []
+    return command + (["--environment", args.environment] if args.environment else [])
+
+
+def deploy_vercel(cfg, sha: str, target: str, ref: str, summary: str, wait_minutes: int, rebuild: bool = False) -> int:
+    """Ask ACP to create the Vercel deployment (POST /internal/deploy). ACP decides it as a metered build and
+    creates it from GitHub with its own token; no Vercel CLI or token is used here. Waits while CI runs."""
+    body = {"repository": {"owner": cfg["owner"], "name": cfg["name"]}, "sha": sha, "target": target,
+            "reason": summary, "agent_id": cfg["agent_id"]}
+    if target == "preview":
+        body["ref"] = ref
+    if rebuild:
+        body["rebuild"] = True     # build it again although it is deployed (an environment variable changed)
+    deadline = time.monotonic() + wait_minutes * 60
+    while True:
+        try:
+            status, out = acp.call(cfg, "POST", "/internal/deploy", body, timeout=60)
+        except acp.Unreachable as exc:
+            print(f"  ACP is unreachable: {exc}", file=sys.stderr)
+            return 4
+        out = out if isinstance(out, dict) else {}
+        print(f"  deploy {target} {sha[:12]}: {out.get('decision') or out.get('error')} "
+              f"{out.get('reason') or out.get('detail') or ''} {out.get('request_id') or ''}".rstrip())
+        if status == 200 and out.get("decision") == "ALLOW":
+            for d in out.get("deployments") or []:
+                print(f"  {d.get('project')}: {d.get('url')} ({d.get('state')}"
+                      + (", already deployed" if d.get("existing") else "") + ")")
+            return 0
+        wait, remaining = out.get("retry_after"), deadline - time.monotonic()
+        if out.get("reason") == "CI_PENDING" and type(wait) is int and remaining > 0 and not out.get("after_wait"):
+            print(f"  {out.get('detail')} Asking again in {min(wait, int(remaining)) or 1}s.")
+            time.sleep(max(1, min(wait, remaining)))
+            continue
+        if out.get("remedy"):
+            print(f"  remedy: {out['remedy']}", file=sys.stderr)
+        return 4
 
 
 def cmd_deploy(args, cfg) -> int:
-    """Deploy one merged commit to production once ACP allows it: merged, CI green, within budget.
-
-    ACP checks the commit; this waits while its CI runs, then deploys a clean checkout of that
-    commit, so what ships is exactly what ACP checked, never uncommitted files."""
+    """Deploy one commit once ACP allows it. Vercel: ACP creates the deployment (production ships a merged commit
+    with green CI; --preview ships a pushed branch). Railway: ACP checks the merged commit, then this deploys a
+    clean checkout of it, so what ships is exactly what ACP checked, never uncommitted files."""
     git("fetch", "-q", "origin")
     default = (git("symbolic-ref", "--quiet", "refs/remotes/origin/HEAD").stdout.strip().rsplit("/", 1)[-1]
                or "main")
-    rev = args.rev or f"origin/{default}"
+    if (args.preview or args.rebuild) and args.provider != "vercel":
+        print("--preview and --rebuild are for vercel only", file=sys.stderr)
+        return 2
+    branch = git("branch", "--show-current").stdout.strip() if args.preview else default
+    if args.preview and not branch:
+        print("--preview deploys a branch: check one out (a detached HEAD names none)", file=sys.stderr)
+        return 2
+    rev = args.rev or ("HEAD" if args.preview else f"origin/{default}")
     sha = git("rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}").stdout.strip()
     if not sha:
         print(f"no such revision: {rev}", file=sys.stderr)
         return 2
-    trigger, ref = DEPLOY_TRIGGER[args.provider], f"refs/heads/{default}"
-    summary = args.summary or f"acp deploy {args.provider} {sha[:12]} from {default}"
+    ref = f"refs/heads/{branch}"
+    target = "preview" if args.preview else "production"
+    summary = args.summary or f"acp deploy {args.provider} {target} {sha[:12]} from {branch}"
+    if args.provider == "vercel":
+        if args.preview and remote_sha(ref) != sha:
+            print(f"push {branch} first: Vercel builds {sha[:12]} from GitHub, and origin/{branch} is not at it",
+                  file=sys.stderr)
+            return 2
+        if args.dry_run:
+            print(f"would: ask ACP to deploy {sha[:12]} of {branch} to Vercel {target} (POST /internal/deploy), "
+                  f"waiting up to {args.wait_minutes} minutes for its CI")
+            return 0
+        return deploy_vercel(cfg, sha, target, ref, summary, args.wait_minutes, args.rebuild)
+    trigger = "railway_up"
     if args.dry_run:
         print(f"would: ask ACP for hosted_build ({trigger}) of {sha[:12]} on {default}, waiting up to "
               f"{args.wait_minutes} minutes for its CI; then run "
-              + " ".join(deploy_command(args.provider, Path("<clean checkout>"), args)))
+              + " ".join(railway_command(Path("<clean checkout>"), args)))
         return 0
     deadline = time.monotonic() + args.wait_minutes * 60
     while True:
@@ -649,7 +778,9 @@ def cmd_deploy(args, cfg) -> int:
             break
         wait = decision.get("retry_after")
         remaining = deadline - time.monotonic()
-        if decision.get("reason") == "CI_PENDING" and type(wait) is int and remaining > 0:
+        # Wait out pending CI only when nothing refuses the deploy after it (after_wait).
+        if decision.get("reason") == "CI_PENDING" and type(wait) is int and remaining > 0 \
+                and not decision.get("after_wait"):
             print(f"  {decision.get('detail')} Asking again in {min(wait, int(remaining)) or 1}s.")
             time.sleep(max(1, min(wait, remaining)))
             continue
@@ -667,9 +798,7 @@ def cmd_deploy(args, cfg) -> int:
         if added.returncode != 0:
             print(f"  could not check out {sha[:12]}: {added.stderr.strip()[:300]}", file=sys.stderr)
             return 5
-        if args.provider == "vercel" and (root() / ".vercel").is_dir():
-            shutil.copytree(root() / ".vercel", checkout / ".vercel")    # the project link
-        deployed = subprocess.run(deploy_command(args.provider, checkout, args), cwd=str(root()))
+        deployed = subprocess.run(railway_command(checkout, args), cwd=str(root()))
         if deployed.returncode != 0:
             print(f"  {args.provider} deploy of {sha[:12]} failed (exit {deployed.returncode})", file=sys.stderr)
             return 5
@@ -762,7 +891,7 @@ def local_fixes(args, cfg) -> None:
         print("pass --fix to apply (each is asked; --yes applies all)")
 
 
-# The guards the harness installer wires into ~/.claude/settings.json (harness/install.py WANTED).
+# The guards the harness installer wires into the agent's settings file (harness/install.py WANTED).
 HARNESS_GUARDS = ("push_guard.py", "build_guard.py", "subagent_guard.py", "secret_guard.py")
 HARNESS_INSTALL = "python3 ~/Projects/_formal-project-bootstrap/harness/install.py"
 WORKFLOW_TRIGGER_FILTERS = {"push": ("branches", "branches-ignore", "tags", "tags-ignore", "paths", "paths-ignore"),
@@ -1018,10 +1147,24 @@ class DoctorChecks:
                      + (f"{len(projects)} provider project(s) are metered" if projects else "no provider project builds it"))
 
     def harness(self) -> None:
-        claude = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude").expanduser()
-        hooks = Path(os.environ.get("HARNESS_HOME") or claude / "hooks").expanduser()
+        # The installer records where it put the guards (harness.json beside the endpoint registry);
+        # HARNESS_HOME and HARNESS_SETTINGS override it.
         try:
-            wired = json.dumps((json.loads((claude / "settings.json").read_text(encoding="utf-8"))).get("hooks", {}))
+            record = json.loads(acp_endpoint_registry.registry_path(dict(os.environ)).with_name("harness.json")
+                                .read_text(encoding="utf-8"))
+        except (OSError, ValueError, acp_endpoint_registry.EndpointRegistryError):
+            record = {}
+        record = record if isinstance(record, dict) else {}
+        hooks_dir = os.environ.get("HARNESS_HOME") or record.get("hooks")
+        settings_file = os.environ.get("HARNESS_SETTINGS") or record.get("settings")
+        if not (isinstance(hooks_dir, str) and hooks_dir and isinstance(settings_file, str) and settings_file):
+            self.add("FAIL", "D006", "no harness is recorded on this machine (harness.json beside the endpoint "
+                     "registry, or HARNESS_HOME and HARNESS_SETTINGS)",
+                     f"{HARNESS_INSTALL} --dry-run, then without --dry-run (from the main bootstrap checkout)")
+            return
+        hooks = Path(hooks_dir).expanduser()
+        try:
+            wired = json.dumps(json.loads(Path(settings_file).expanduser().read_text(encoding="utf-8")).get("hooks", {}))
         except (OSError, ValueError, AttributeError):
             wired = ""
         missing = [name for name in HARNESS_GUARDS if name not in wired or not (hooks / name).exists()]
@@ -1330,10 +1473,304 @@ def cost_line(flow: dict, visibility: str | None) -> str:
     return line if visibility == "private" else line + "; visibility unknown, so this assumes billed minutes"
 
 
+# ------------------------------------------------------------------ ci.json: the project's gates
+
+CI_WHEN = ("pull_request", "pre_merge", "release")
+CI_RUNNERS = ("linux", "macos", "gpu")
+CI_REQUIRES = ("xcode", "simulator", "blender", "adobe", "docker", "cuda")
+CI_GATE_FIELDS = {"name", "command", "when", "runner", "timeoutMinutes", "paths", "requires", "secrets"}
+
+
+def ci_path() -> Path:
+    return root() / ".agents" / "project" / "ci.json"
+
+
+def ci_templates_dir() -> Path:
+    return root() / ".agents" / "bootstrap" / "templates" / "ci"
+
+
+def validate_ci(doc) -> list[str]:
+    """Every problem with a ci.json document, field by field (schemas/ci.schema.json, without a dependency)."""
+    if not isinstance(doc, dict):
+        return ["ci.json must be a JSON object"]
+    problems = [f"unknown field {k!r}" for k in sorted(set(doc) - {"formatVersion", "template", "toolchain", "gates"})]
+    if doc.get("formatVersion") != 1:
+        problems.append("formatVersion must be 1")
+    toolchain = doc.get("toolchain", {})
+    if not isinstance(toolchain, dict) or set(toolchain) - {"files", "versions"}:
+        problems.append("toolchain takes only files and versions")
+    else:
+        files, versions = toolchain.get("files", []), toolchain.get("versions", {})
+        if not isinstance(files, list) or not all(isinstance(f, str) and f for f in files):
+            problems.append("toolchain.files must be a list of paths")
+        if not isinstance(versions, dict) or not all(isinstance(v, str) and v for v in versions.values()):
+            problems.append("toolchain.versions must map tool names to version strings")
+    gates = doc.get("gates")
+    if not isinstance(gates, list) or not gates:
+        return problems + ["gates must be a non-empty list"]
+    seen = set()
+    for n, gate in enumerate(gates):
+        where = f"gates[{n}]"
+        if not isinstance(gate, dict):
+            problems.append(f"{where} must be an object")
+            continue
+        where = f"gate {gate.get('name', n)!r}"
+        problems += [f"{where}: unknown field {k!r}" for k in sorted(set(gate) - CI_GATE_FIELDS)]
+        name = gate.get("name")
+        if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,39}", name):
+            problems.append(f"{where}: name must be lowercase letters, digits, - or _, up to 40")
+        elif name in seen:
+            problems.append(f"{where}: the name is used twice")
+        seen.add(name)
+        if not isinstance(gate.get("command"), str) or not 1 <= len(gate["command"].strip()) <= 512:
+            problems.append(f"{where}: command must be 1 to 512 characters")
+        when = gate.get("when")
+        if not isinstance(when, list) or not when or any(w not in CI_WHEN for w in when) or len(set(when)) != len(when):
+            problems.append(f"{where}: when must list one or more of {', '.join(CI_WHEN)}")
+        if gate.get("runner") not in CI_RUNNERS:
+            problems.append(f"{where}: runner must be one of {', '.join(CI_RUNNERS)}")
+        timeout = gate.get("timeoutMinutes")
+        if not isinstance(timeout, int) or isinstance(timeout, bool) or not 1 <= timeout <= 360:
+            problems.append(f"{where}: timeoutMinutes must be 1 to 360")
+        for key, allowed in (("paths", None), ("requires", CI_REQUIRES), ("secrets", None)):
+            value = gate.get(key, [])
+            if not isinstance(value, list) or not all(isinstance(v, str) and v for v in value):
+                problems.append(f"{where}: {key} must be a list of strings")
+            elif allowed and any(v not in allowed for v in value):
+                problems.append(f"{where}: requires takes {', '.join(allowed)}")
+            elif key == "secrets" and any(not re.fullmatch(r"[A-Z][A-Z0-9_]*", v) for v in value):
+                problems.append(f"{where}: secrets are environment names such as NPM_TOKEN")
+    return problems
+
+
+def load_ci() -> tuple[dict | None, list[str]]:
+    """(document, problems); (None, []) when the project has no ci.json."""
+    path = ci_path()
+    if not path.exists():
+        return None, []
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return None, [f"ci.json is not valid JSON: {exc}"]
+    return doc, validate_ci(doc)
+
+
+def detect_ci_template(project: Path) -> str:
+    """The template that fits the project's stack, from the files it has."""
+    def has(*globs):
+        return any(any(project.glob(g)) for g in globs)
+    if has("*.xcodeproj", "*/*.xcodeproj"):
+        return "swift-app"
+    if has("Package.swift"):
+        return "swift-package"
+    if has("Cargo.toml"):
+        return "rust"
+    if has("package.json"):
+        return "node-vercel"
+    if has("**/*.cu") or has("pyproject.toml") and "cuda" in (project / "pyproject.toml").read_text(errors="ignore").lower():
+        return "gpu"
+    if has("pyproject.toml", "requirements.txt", "setup.py"):
+        return "python"
+    return "docs"
+
+
+def toolchain_digest(doc: dict | None) -> str | None:
+    """The digest of ci.json's declared tool versions, computed exactly as ACP does (record_key("toolchain",
+    "name=version", ... sorted)). Toolchain files are part of the tree already; versions of outside tools are not."""
+    versions = ((doc or {}).get("toolchain") or {}).get("versions") or {}
+    if not isinstance(versions, dict) or not versions:
+        return None
+    fields = ["toolchain", *sorted(f"{k}={v}" for k, v in versions.items())]
+    return hashlib.sha256(json.dumps(fields, separators=(",", ":")).encode()).hexdigest()
+
+
+def cmd_ci_init(args, cfg) -> int:
+    """Write .agents/project/ci.json from the template that fits the stack (or --template)."""
+    path = ci_path()
+    if path.exists() and not args.force:
+        print(f"{path.relative_to(root())} exists; edit it, or pass --force to replace it", file=sys.stderr)
+        return 2
+    name = args.template or detect_ci_template(root())
+    source = ci_templates_dir() / f"{name}.json"
+    if not source.exists():
+        known = ", ".join(sorted(p.stem for p in ci_templates_dir().glob("*.json")))
+        print(f"no template {name!r}; templates: {known}", file=sys.stderr)
+        return 2
+    path.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+    print(f"wrote {path.relative_to(root())} from the {name} template; adjust the commands to this project's gate, "
+          f"then run `.agents/acp/acp ci validate`")
+    return 0
+
+
+def job_run_steps(text: str) -> dict[str, list[str]]:
+    """job id -> its steps' `run:` commands, in order. Only `run:` keys of items under the job's `steps:` count
+    (`defaults: run:` is a setting, not a command). A `|` block keeps its lines and a `>` block is folded into one
+    line, as YAML reads them. A step runs in the job's or its own `working-directory`, as on GitHub."""
+    lines = yaml_lines(text)
+    top = {key[0]: i for i, (indent, content) in enumerate(lines) if indent == 0 and (key := yaml_key(content))}
+    if "jobs" not in top:
+        return {}
+    jobs, out = yaml_children(lines, top["jobs"]), {}
+    for n, (indent, content) in enumerate(jobs):
+        if indent != jobs[0][0] or not yaml_key(content):
+            continue
+        job_id, steps, workdir, steps_at = yaml_key(content)[0], [], None, None
+        body = yaml_children(jobs, n)
+        base = body[0][0] if body else 0
+        for m, (i, c) in enumerate(body):
+            key = yaml_key(c)
+            if i != base or not key:
+                continue
+            if key[0] == "defaults":
+                for _, dc in yaml_children(body, m):
+                    if (dk := yaml_key(dc)) and dk[0] == "working-directory":
+                        workdir = unquote(dk[1])
+            elif key[0] == "steps":
+                steps_at = m
+        items = yaml_children(body, steps_at) if steps_at is not None else []
+        groups: list[list[tuple[int, str]]] = []
+        for i, c in items:
+            if i == items[0][0] and c.startswith("- "):
+                groups.append([(i + 2, c[2:].strip())])
+            elif groups:
+                groups[-1].append((i, c))
+        for step in groups:
+            command, cwd = None, workdir
+            for k, (i, c) in enumerate(step):
+                key = yaml_key(c)
+                if i != step[0][0] or not key:
+                    continue
+                if key[0] == "working-directory":
+                    cwd = unquote(key[1])
+                elif key[0] == "run":
+                    value = key[1]
+                    if value in ("|", ">", "|-", ">-", "|+", ">+", ""):
+                        block = [bc for _, bc in yaml_children(step, k)]
+                        command = (" " if value.startswith(">") else "\n").join(block)
+                    else:
+                        command = unquote(value)
+            if command:
+                steps.append(f"(cd {shlex.quote(cwd)} && {command})" if cwd else command)
+        out[job_id] = steps
+    return out
+
+
+def job_env_expressions(text: str) -> set[str]:
+    """Job ids whose `env:` (the job's or a step's) sets a value from a GitHub expression, which a runner outside
+    GitHub does not have, so a draft gate from that job needs review."""
+    lines = yaml_lines(text)
+    top = {key[0]: i for i, (indent, content) in enumerate(lines) if indent == 0 and (key := yaml_key(content))}
+    if "jobs" not in top:
+        return set()
+    jobs, found = yaml_children(lines, top["jobs"]), set()
+    for n, (indent, content) in enumerate(jobs):
+        if indent != jobs[0][0] or not yaml_key(content):
+            continue
+        body = yaml_children(jobs, n)
+        for m, (_, c) in enumerate(body):
+            key = yaml_key(c.removeprefix("- "))
+            if key and key[0] == "env" and any("${{" in ec for _, ec in yaml_children(body, m)):
+                found.add(yaml_key(content)[0])
+    return found
+
+
+def cmd_ci_migrate(args, cfg) -> int:
+    """Draft ci.json gates from .github/workflows: one gate per job that runs commands. Prints the draft for
+    review; --write saves it when the project has no ci.json yet. Never touches a workflow."""
+    # The checkout's own workflows at HEAD: the draft describes what this branch's CI runs.
+    flows = []
+    for path in git("ls-tree", "--name-only", "HEAD", ".github/workflows/").stdout.split():
+        if path.endswith((".yml", ".yaml")):
+            text = git("show", f"HEAD:{path}").stdout
+            flows.append((workflow_info(path, text), text))
+    gates, skipped = [], []
+    for flow, text in flows:
+        steps = job_run_steps(text)
+        events = {event for event, _ in flow["triggers"]}
+        tag_push = all("tags" in f for e, f in flow["triggers"] if e == "push") and "push" in events
+        when = sorted(({"pull_request"} if events & {"pull_request", "pull_request_target", "merge_group"} else set())
+                      | ({"pre_merge"} if (events & {"workflow_dispatch"} or ("push" in events and not tag_push)
+                                           or not events) else set())
+                      | ({"release"} if events & {"release"} or tag_push else set()), key=CI_WHEN.index) or ["pre_merge"]
+        if "release" in when and not events & {"pull_request", "pull_request_target", "merge_group"}:
+            when = ["release"]                       # a release workflow, even one that can also be started by hand
+        for job in flow["jobs"]:
+            commands = steps.get(job["id"], [])
+            if job["uses"] or not commands:
+                skipped.append(f"{flow['file']}:{job['id']} (no run steps)")
+                continue
+            runner = str(job["runner"] or "").lower()
+            gates.append({"_env_expressions": job["id"] in job_env_expressions(text),
+                          "name": re.sub(r"[^a-z0-9_-]", "-", f"{Path(flow['file']).stem}-{job['id']}".lower())[:40].strip("-"),
+                          "_full_length": len("set -e\n" + "\n".join(commands)),
+                          "command": ("set -e\n" + "\n".join(commands))[:512],
+                          "when": when, "runner": "macos" if "macos" in runner else ("gpu" if "gpu" in runner else "linux"),
+                          "timeoutMinutes": job["timeout"] if isinstance(job["timeout"], int) and 1 <= job["timeout"] <= 360 else 30})
+    if not gates:
+        print("no workflow job with run steps to draft from; start from a template: .agents/acp/acp ci init", file=sys.stderr)
+        return 2
+    from_env = {g["name"] for g in gates if g.pop("_env_expressions")}
+    too_long = {g["name"] for g in gates if g.pop("_full_length") > 512}
+    review = [g["name"] for g in gates if "${{" in g["command"] or "GITHUB_" in g["command"] or g["name"] in from_env]
+    doc = {"formatVersion": 1, "template": "migrated", "gates": gates}
+    text = json.dumps(doc, indent=2) + "\n"
+    print(text, end="")
+    if skipped:
+        print(f"skipped (actions only, no commands to run locally): {', '.join(skipped)}", file=sys.stderr)
+    if review:
+        print(f"review by hand (GitHub expressions or variables that do not exist locally): {', '.join(review)}",
+              file=sys.stderr)
+    if too_long:
+        print(f"cut at 512 characters, so incomplete (move the steps into a script the gate runs, such as "
+              f"scripts/ci/<gate>.sh): {', '.join(sorted(too_long))}", file=sys.stderr)
+    if args.write:
+        if ci_path().exists():
+            print(f"{ci_path().relative_to(root())} exists; not overwritten", file=sys.stderr)
+            return 2
+        ci_path().write_text(text, encoding="utf-8")
+        print(f"wrote {ci_path().relative_to(root())}; review each command against what the workflow ran", file=sys.stderr)
+    problems = validate_ci(doc)
+    for problem in problems:
+        print(f"draft problem: {problem}", file=sys.stderr)
+    return 1 if problems else 0
+
+
+def cmd_ci_queue(args, cfg) -> int:
+    """Queue this branch head's gates in ACP for internal runners (POST /internal/ci-jobs/enqueue)."""
+    problem = acp.require(cfg, repository=True)
+    if problem:
+        print(problem, file=sys.stderr)
+        return 2
+    branch = git("symbolic-ref", "--quiet", "--short", "HEAD").stdout.strip()
+    sha = git("rev-parse", "HEAD").stdout.strip()
+    if not branch or remote_sha(f"refs/heads/{branch}") != sha:
+        print(f"acp ci queue: push {branch or 'the branch'} first; jobs are queued for a branch head on GitHub",
+              file=sys.stderr)
+        return 2
+    body = {"repository": {"owner": cfg["owner"], "name": cfg["name"]}, "ref": f"refs/heads/{branch}", "sha": sha,
+            "reason": args.reason or "pull_request"}
+    return acp.post(cfg, "/internal/ci-jobs/enqueue", body, args)
+
+
+def cmd_ci_validate(args, cfg) -> int:
+    doc, problems = load_ci()
+    if doc is None and not problems:
+        print("no .agents/project/ci.json; create one with .agents/acp/acp ci init", file=sys.stderr)
+        return 2
+    for problem in problems:
+        print(f"ci.json: {problem}", file=sys.stderr)
+    if not problems:
+        print(f"ci.json: {len(doc['gates'])} gate(s) valid: {', '.join(g['name'] for g in doc['gates'])}")
+    return 1 if problems else 0
+
+
 def cmd_ci(args, cfg) -> int:
     """List the workflows a repository has, what starts each one, what it runs on and what a run can cost."""
     if args.ci_command == "run":
         return cmd_ci_run(args, cfg)
+    if args.ci_command in ("init", "migrate", "validate", "queue"):
+        return {"init": cmd_ci_init, "migrate": cmd_ci_migrate, "validate": cmd_ci_validate,
+                "queue": cmd_ci_queue}[args.ci_command](args, cfg)
     owner, name, ref = ci_repository(args, cfg)
     if not owner or not name:
         print("no repository: run inside a project with an origin on GitHub, or pass --repo OWNER/NAME",
@@ -1510,8 +1947,26 @@ def cmd_gate(args, cfg) -> int:
     """Run the project's local gate through the build register and report the result to ACP, which records it
     and posts it as the commit's `ACP local gate` check. Exits with the gate's own status."""
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
+    if args.command[:1] != ["--"] and "--no-report" in command:
+        # `acp gate fast --no-report`: the flag after a gate name lands in the command remainder.
+        command, args.no_report = [c for c in command if c != "--no-report"], True
+    gate_name = None
+    if len(command) == 1 and args.command[:1] != ["--"]:
+        doc, problems = load_ci()
+        if problems:
+            print("acp gate: " + "; ".join(problems), file=sys.stderr)
+            return 2
+        gate = next((g for g in (doc or {}).get("gates", []) if g["name"] == command[0]), None)
+        if gate is None:
+            names = ", ".join(g["name"] for g in (doc or {}).get("gates", [])) or "none (no ci.json)"
+            print(f"acp gate: no gate {command[0]!r} in .agents/project/ci.json (gates: {names}); "
+                  "or pass a command after --", file=sys.stderr)
+            return 2
+        gate_name, command = gate["name"], ["sh", "-c", gate["command"]]
+        args.ci_doc = doc
     if not command:
-        print("acp gate: give the gate command after --, e.g. acp gate -- cargo test --workspace", file=sys.stderr)
+        print("acp gate: name a gate from .agents/project/ci.json (acp gate fast), or give a command after --",
+              file=sys.stderr)
         return 2
     problem = acp.require(cfg, repository=True)
     if problem and not args.no_report:
@@ -1533,8 +1988,24 @@ def cmd_gate(args, cfg) -> int:
             print(f"acp gate: origin/{branch} is not at {sha[:12]}; push it first so ACP can match the result to "
                   "the branch head (or pass --no-report)", file=sys.stderr)
             return 2
+    tree = git("rev-parse", "HEAD^{tree}").stdout.strip()
+    toolchain = toolchain_digest(getattr(args, "ci_doc", None)) if gate_name else None
+    if gate_name and not args.no_report and not getattr(args, "force", False):
+        # A pass on this exact tree, gate and toolchain is not run again: a squash merge, a rebase or another
+        # agent's run of the same code already settled it (acp-gateway#163).
+        query = urlencode({k: v for k, v in (("owner", cfg["owner"]), ("name", cfg["name"]), ("tree", tree),
+                                             ("gate", gate_name), ("toolchain", toolchain)) if v})
+        try:
+            status, seen = acp.call(cfg, "GET", f"/internal/ci-results?{query}", timeout=args.timeout)
+        except acp.Unreachable:
+            status, seen = 0, {}
+        if status == 200 and isinstance(seen, dict) and seen.get("passed"):
+            result = seen.get("result") or {}
+            print(f"acp gate: {gate_name} already passed on this tree ({str(result.get('sha', ''))[:12]}, "
+                  f"{result.get('source', 'reported')}); not run again. --force runs it anyway.")
+            return 0
     reg = register_path()
-    run = [str(reg), "build", "--label", f"{cfg.get('name') or root().name}/gate", "--", *command] \
+    run = [str(reg), "build", "--label", f"{cfg.get('name') or root().name}/{gate_name or 'gate'}", "--", *command] \
         if reg.exists() else command
     log_dir = acp_paths.local_records_dir(root()) / "gate"
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -1550,10 +2021,15 @@ def cmd_gate(args, cfg) -> int:
     took = round(time.time() - started, 1)
     output = log_path.read_bytes()
     receipt = RECEIPT_LINE.search(output.decode("utf-8", "replace"))
-    gate = {"command": " ".join(command)[:512], "exit_code": min(max(code, 0), 255), "duration_seconds": took,
+    shown = command[2] if gate_name else " ".join(command)
+    gate = {"command": shown[:512], "exit_code": min(max(code, 0), 255), "duration_seconds": took,
             "log_sha256": hashlib.sha256(output).hexdigest(), "machine_id": platform.node()[:128] or "unknown"}
     if receipt:
         gate["receipt_id"] = receipt.group(1)
+    if gate_name:
+        gate["name"] = gate_name
+    if toolchain:
+        gate["toolchain_sha256"] = toolchain
     print(f"acp gate: exit {code} in {took}s; log {log_path}", file=sys.stderr)
     if args.no_report:
         return code
@@ -1609,9 +2085,15 @@ def register(sub) -> None:
     p.add_argument("--dry-run", action="store_true")
     p.set_defaults(fn=cmd_push)
 
-    p = sub.add_parser("deploy", help="deploy a merged commit to production once ACP finds its CI green")
-    p.add_argument("provider", choices=sorted(DEPLOY_TRIGGER))
-    p.add_argument("rev", nargs="?", help="commit to deploy (default: origin's default branch)")
+    p = sub.add_parser("deploy", help="deploy a merged commit to production once ACP finds its CI green "
+                                      "(vercel: ACP creates the deployment; --preview for a pushed branch)")
+    p.add_argument("provider", choices=DEPLOY_PROVIDERS)
+    p.add_argument("rev", nargs="?", help="commit to deploy (default: origin's default branch; HEAD with --preview)")
+    p.add_argument("--preview", action="store_true",
+                   help="vercel only: a preview of the checked-out branch's pushed HEAD instead of production")
+    p.add_argument("--rebuild", action="store_true",
+                   help="vercel only: build the commit again although it is deployed, after an environment variable "
+                        "changed")
     p.add_argument("--service", help="Railway service (default: the linked one)")
     p.add_argument("--environment", help="Railway environment (default: the linked one)")
     p.add_argument("--summary", help="why, 8 to 512 characters, recorded with the decision")
@@ -1634,7 +2116,8 @@ def register(sub) -> None:
 
     p = sub.add_parser("ci", help="list the repository's workflows: what starts each, its runners, inputs and cost; "
                                   "`ci run NAME` starts one through ACP")
-    p.add_argument("ci_command", nargs="?", choices=("list", "run"), default="list")
+    p.add_argument("ci_command", nargs="?", choices=("list", "run", "init", "migrate", "validate", "queue"),
+                   default="list")
     p.add_argument("workflow", nargs="?", help="with run: the workflow's file, file stem or name")
     p.add_argument("-f", "--field", action="append", metavar="KEY=VALUE", help="with run: a workflow_dispatch input")
     p.add_argument("--repo", help="OWNER/NAME to list instead of this project's repository (read through gh)")
@@ -1643,12 +2126,18 @@ def register(sub) -> None:
     p.add_argument("--watch", action="store_true", help="with run: follow the run until it finishes")
     p.add_argument("--json", action="store_true", help="list as JSON")
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--template", help="with init: the ci.json template (default: detected from the stack)")
+    p.add_argument("--force", action="store_true", help="with init: replace an existing ci.json")
+    p.add_argument("--write", action="store_true", help="with migrate: save the draft when there is no ci.json yet")
+    p.add_argument("--reason", choices=("pull_request", "pre_merge", "release"),
+                   help="with queue: which gates to queue (default pull_request)")
     p.set_defaults(fn=cmd_ci)
 
     p = sub.add_parser("gate", help="run the local gate through the build register and report the result to ACP, "
                                     "which posts it as the commit's check")
     p.add_argument("command", nargs=argparse.REMAINDER, help="-- the gate command")
     p.add_argument("--no-report", action="store_true", help="run and log it, but report nothing to ACP")
+    p.add_argument("--force", action="store_true", help="run it even when it already passed on this tree")
     p.set_defaults(fn=cmd_gate)
 
     p = sub.add_parser("uninstall", help="remove the ACP client from this project (dry run unless --apply)")

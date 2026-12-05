@@ -1,12 +1,12 @@
 {
   "format": "2",
-  "generatorVersion": "0.8.7",
+  "generatorVersion": "0.8.11",
   "root": ".",
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 582,
-    "includedBytes": 3321658,
+    "includedCount": 591,
+    "includedBytes": 3363940,
     "excludedCounts": {
       "extension": 192,
       "unselected-profile": 10
@@ -18,19 +18,19 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "ba2da981a0ba84910e5ef66df2f5031704cf349c",
-        "branch": "fix/querytests-typecheck",
-        "dirty": false,
+        "commit": "0e4ad69c7642b778eb64cf9d056f6564434777b0",
+        "branch": "chore/bootstrap-0.8.11",
+        "dirty": true,
         "remote": "https://github.com/zachshallbetter/apple-mail-mcp.git"
       }
     ]
   },
-  "aggregateSourceDigest": "adc8c9574f243b04a2058df1b8f5f95cb94d6c1ffacc125c61aa2de36c42744e",
+  "aggregateSourceDigest": "0492464336e41db4eb830a935af4a69bd4ecae04950520e551da3d2f0149e997",
   "sources": [
     {
       "path": ".agents/acp/README.md",
-      "bytes": 44682,
-      "sha256": "c58e1abcf5736d155489295fb2cf13e31372d8b2ae11a22b66f16f54e5d4c97d"
+      "bytes": 47855,
+      "sha256": "320543460b24b92b99c32a3e8ab2dc162721623c2a9a6062309f31f8dfa0f308"
     },
     {
       "path": ".agents/acp/lib/acp-check.py",
@@ -39,13 +39,13 @@
     },
     {
       "path": ".agents/acp/lib/acp.py",
-      "bytes": 74647,
-      "sha256": "8a3bf799464d97ba9b0f9cc2e3a2b38f8139c7ac1b92f2613635b7c6fd0988f7"
+      "bytes": 76490,
+      "sha256": "fa5e1a7d07bfdd291a277f5d5bde8e35c2c08237e5155282cd4dbc07c761dbb7"
     },
     {
       "path": ".agents/acp/lib/acp_commands.py",
-      "bytes": 88901,
-      "sha256": "4ef10860014bd0c5124fe34ede61b44adfe727def4b38b4aba29542817f91ace"
+      "bytes": 116165,
+      "sha256": "e777dec43bc52ca489b0c53693ac714e67824fc773f26fc6636a51e132691627"
     },
     {
       "path": ".agents/acp/lib/acp_endpoint_registry.py",
@@ -79,8 +79,8 @@
     },
     {
       "path": ".agents/bootstrap/RELEASE.json",
-      "bytes": 17080,
-      "sha256": "1b19b96af0cc5bc8aa63800ff366d6781095774838e267a3fb7101b720f2d28b"
+      "bytes": 18153,
+      "sha256": "16bd74858979e292dd467c1a8678e7cd61b4120301e13554715b58152548a1a3"
     },
     {
       "path": ".agents/bootstrap/docs/AGENT_CAPABILITIES.md",
@@ -191,6 +191,11 @@
       "path": ".agents/bootstrap/schemas/agent-message.schema.json",
       "bytes": 2269,
       "sha256": "88c346d6ce2cf34d3bba9f35e2ef54e77776707b125b22bbc4ecc910ac33bedc"
+    },
+    {
+      "path": ".agents/bootstrap/schemas/ci.schema.json",
+      "bytes": 2729,
+      "sha256": "adfb8a588cdbb882d65d2d4f4e5016c684493803dac62df84163c00d37bbd0f7"
     },
     {
       "path": ".agents/bootstrap/schemas/context-lock.schema.json",
@@ -338,6 +343,46 @@
       "sha256": "4da3654331e69833f5fe072a83113e7d27dd42b9a5fdcb42fa7ce1b6697353f6"
     },
     {
+      "path": ".agents/bootstrap/templates/ci/docs.json",
+      "bytes": 289,
+      "sha256": "9e946913dabd8bf27775300958481df7bb9bc551a680dd6ba5c9466c086b43a9"
+    },
+    {
+      "path": ".agents/bootstrap/templates/ci/gpu.json",
+      "bytes": 572,
+      "sha256": "cec767be46a34dc96705df8bd3c35fa4506b53479c93bbd782d7fb42d941760e"
+    },
+    {
+      "path": ".agents/bootstrap/templates/ci/node-vercel.json",
+      "bytes": 676,
+      "sha256": "a59f7bcad0b3a54f228e0fe08c96d114315bf2c18ba29563e60b030149146c35"
+    },
+    {
+      "path": ".agents/bootstrap/templates/ci/python.json",
+      "bytes": 583,
+      "sha256": "b82c6c93988bd12a4688b859193a6c7e95addbc6686cf63c80d6c0b509ce9b56"
+    },
+    {
+      "path": ".agents/bootstrap/templates/ci/rust.json",
+      "bytes": 558,
+      "sha256": "f08610aa421a547e7b8fbf24019217f10295f801fbb8e384e7118ddbf548293d"
+    },
+    {
+      "path": ".agents/bootstrap/templates/ci/swift-app.json",
+      "bytes": 795,
+      "sha256": "ca4fc07e4bb6dd0582379f3e7e2cbf331243507377e63374c640aa19b80b3e8f"
+    },
+    {
+      "path": ".agents/bootstrap/templates/ci/swift-package.json",
+      "bytes": 557,
+      "sha256": "16564582d1a0c2c0a3b60220d59aa593912e5d232ae244fa16acce085ee1f949"
+    },
+    {
+      "path": ".agents/bootstrap/templates/ci/tool-bound.json",
+      "bytes": 483,
+      "sha256": "f089e089bc0b7db61be07ae9019b02c904d808fc3e109206f8e5c9e08f5fe33d"
+    },
+    {
       "path": ".agents/bootstrap/templates/context-sources.json",
       "bytes": 1619,
       "sha256": "0bb9aa2ff8bfcba454fa5216156064720a8311dcd1c216151401880285ce2694"
@@ -434,8 +479,8 @@
     },
     {
       "path": ".agents/project/installation.json",
-      "bytes": 439,
-      "sha256": "5be43b21ea51a9d69d766b93dcb25c1c5c0429d7d71437e8b087419a3af1631a"
+      "bytes": 441,
+      "sha256": "30e8e70950204508077a102996170a28ab2ddc75d5a7aeb613d2ed4889bd6584"
     },
     {
       "path": ".agents/project/intent.md",
@@ -534,13 +579,13 @@
     },
     {
       "path": ".agents/skills/coordinate-workers/references/lanes.md",
-      "bytes": 3967,
-      "sha256": "27da0d58e94a148105a460547b7164217d4d0e955a15b03ef504d5434f567b6f"
+      "bytes": 4288,
+      "sha256": "6fd9534e3808bd1772b919332668290cdf29cb75240b778e2a3fdccd58cfdbc2"
     },
     {
       "path": ".agents/skills/coordinate-workers/scripts/lane-watch.py",
-      "bytes": 4905,
-      "sha256": "c8313c6a4557c56151bb2794631b769b51594dc7218f3629d3a2769313fc6594"
+      "bytes": 5569,
+      "sha256": "081998e52dc98fbc2bd02cd4391ff4203713757064e564df842b4246b127e3d1"
     },
     {
       "path": ".agents/skills/github-projects/SKILL.md",
@@ -729,8 +774,8 @@
     },
     {
       "path": "AGENTS.md",
-      "bytes": 16418,
-      "sha256": "3819a87af0ce7e4a78c939bb550de6e876147d4ab667cd3db24e9dd3cea93803"
+      "bytes": 17118,
+      "sha256": "bcbf6dc8ec80b7ea750a7040597393cc57b9b92f011699998a473e7213255375"
     },
     {
       "path": "App/Agent/main.swift",

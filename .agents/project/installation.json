@@ -1,7 +1,7 @@
 {
   "format": "3",
   "bootstrap": "formal-project-bootstrap",
-  "bootstrapVersion": "0.8.7",
+  "bootstrapVersion": "0.8.11",
   "projectId": "apple-mail-mcp",
   "projectName": "Apple Mail MCP",
   "mode": "new",
@@ -10,7 +10,7 @@
   "source": "https://github.com/zachshallbetter/formal-project-bootstrap",
   "unresolvedBootstrapCollisions": [],
   "lastUpgrade": {
-    "fromVersion": "0.8.6",
-    "toVersion": "0.8.7"
+    "fromVersion": "0.8.7",
+    "toVersion": "0.8.11"
   }
 }

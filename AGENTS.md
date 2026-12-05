@@ -258,6 +258,11 @@ to the human as current truth.
   source or refusal (read the script; do not recall what it covers), and the live state (`git ls-remote`, the
   service's answer), not a summary or a memory. A step is not blocked by another agent when this session holds
   the approval and the gate allows it.
+- **A refusal outranks your theory of it.** Explain a refusal from its structured fields (`decision`, `reason`,
+  any later refusal it names, `retry_after`), not from labels such as "advice". When the gate's answer and your
+  explanation disagree, or a retry refutes the explanation, read the gate's source before making the next
+  claim, and say the earlier claim was wrong. Never present an unchecked theory as the cause, and never build on
+  one the evidence has refuted.
 - **Build claims read the pushed commit.** Whether a push starts CI or a deploy is decided by the workflow files
   and `vercel.json` in the commit being pushed: read each trigger block whole from that commit
   (`git show <sha>:.github/workflows/<file>`), never a truncated view or the working tree.
@@ -269,6 +274,9 @@ to the human as current truth.
 Failure this prevents: the human approved a publish in answer to the agent's own question; the agent treated the
 answer as relayed, named a gate it had not read, and repeated "blocked" through a dozen stop-hook rounds while
 the fix was one push it was permitted to make.
+A second: a paced refusal hid a budget refusal behind it; the agent called the budget advisory from its
+label, changed its account with each question, and built a formatter on the refuted reading instead of reading
+the gate.
 
 ## 12. Completion
 

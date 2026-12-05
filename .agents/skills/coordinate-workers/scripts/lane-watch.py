@@ -11,6 +11,7 @@ inbox.jsonl (the coordinator writes). Output lines:
 
   QUESTION <lane> <id>: <text>
   BLOCKED <lane> on <ticket>: <note>
+  NOTE <id>: <text>        a new line in STATE_DIR/coordinator/inbox.jsonl (a CI failure no lane owns)
 
 A question is reported once, and not at all if the inbox already answers it
 (a line with "re" equal to its id). A blocked lane is reported once per
@@ -34,9 +35,10 @@ EMPTY_STATE = {"updated": None, "ticket": None, "status": "unknown", "prs": [],
 def load_seen(state_dir: Path) -> dict:
     try:
         data = json.loads((state_dir / SEEN_NAME).read_text(encoding="utf-8"))
-        return {"questions": list(data.get("questions", [])), "blocked": dict(data.get("blocked", {}))}
+        return {"questions": list(data.get("questions", [])), "blocked": dict(data.get("blocked", {})),
+                "notes": list(data.get("notes", []))}
     except (OSError, ValueError, AttributeError):
-        return {"questions": [], "blocked": {}}
+        return {"questions": [], "blocked": {}, "notes": []}
 
 
 def answered_ids(inbox: Path) -> set:
@@ -79,6 +81,19 @@ def scan(state_dir: Path, seen: dict) -> list[str]:
                 out.append(f"BLOCKED {lane} on {state.get('ticket')}: {str(state.get('note', ''))[:200]}")
         else:
             seen["blocked"].pop(lane, None)  # a later block is a new report
+    try:
+        notes = (state_dir / "coordinator" / "inbox.jsonl").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        notes = []
+    for line in notes:
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        nid = entry.get("id") if isinstance(entry, dict) else None
+        if nid and nid not in seen["notes"]:
+            seen["notes"].append(nid)
+            out.append(f"NOTE {nid}: {str(entry.get('text', ''))[:300]}")
     return out
 
 

@@ -264,6 +264,32 @@ def settings() -> dict:
 DEPLOY_INDICATORS = ("vercel.json", ".vercel/project.json", "netlify.toml")
 
 
+def vercel_builds_main(root: Path) -> bool:
+    """Whether vercel.json lets a push to main build: false when git.deploymentEnabled is false, or false for main
+    (by name, else by a `**`/`*` rule). Projects that build only through ACP (acp deploy vercel) turn it off."""
+    try:
+        config = json.loads((root / "vercel.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return True
+    git_config = config.get("git") if isinstance(config, dict) and isinstance(config.get("git"), dict) else {}
+    enabled = git_config.get("deploymentEnabled", True)
+    if isinstance(enabled, dict):
+        for key in ("main", "**", "*"):
+            if key in enabled:
+                return enabled[key] is not False
+        return True
+    return enabled is not False
+
+
+def deploy_indicators(root: Path) -> list[str]:
+    """Files suggesting that a push to main deploys production on its own. A vercel.json that turns main's
+    Git builds off is not one: production then deploys only on request."""
+    found = [name for name in DEPLOY_INDICATORS if (root / name).exists()]
+    if (root / "vercel.json").exists() and not vercel_builds_main(root):
+        found = [name for name in found if name not in ("vercel.json", ".vercel/project.json")]
+    return found
+
+
 def auto_deploy_rules(acp: dict) -> list[dict]:
     """authorizationProvider.autoDeploy: refs whose update also deploys an environment.
 
@@ -798,7 +824,7 @@ def cmd_authorize(args, cfg) -> int:
                       f"{deploy['decision']} ({deploy.get('reason')}): do not update the ref.", file=sys.stderr)
                 exit_code = EXIT.get(deploy["decision"], 11)
         elif not rule:
-            found = [name for name in DEPLOY_INDICATORS if (PROJECT_ROOT / name).exists()]
+            found = deploy_indicators(PROJECT_ROOT)
             if found and args.ref in ("refs/heads/main", "refs/heads/master"):
                 print(f"warning: {', '.join(found)} suggests {args.ref} deploys automatically, so updating it "
                       "may also deploy production. Declare authorizationProvider.autoDeploy in "
@@ -836,12 +862,22 @@ def priority_context(blocking: str | None, reason: str | None, env_value: str | 
     return {"reason": reason, "blocking": blocking}
 
 
+WAIVES_TEXT = {"pacing": "pacing", "project_budget": "this project's budget"}
+
+
 def advice_lines(decision: dict) -> list[str]:
-    """One `advice: <text>` line per recommendation the gateway attached to a decision."""
+    """One line per recommendation the gateway attached, marked `(not blocking)` where the gateway says so."""
     advice = decision.get("advice")
     items = advice.get("recommendations") if isinstance(advice, dict) else None
-    return [f"advice: {' '.join(item['text'].split())[:300]}" for item in items or []
+    return [f"advice{' (not blocking)' if item.get('blocking') is False else ''}: "
+            f"{' '.join(item['text'].split())[:300]}" for item in items or []
             if isinstance(item, dict) and isinstance(item.get("text"), str) and item["text"].strip()]
+
+
+def after_wait_line(decision: dict) -> str | None:
+    """The refusal the gateway says follows once this wait clears, which waiting alone does not get past."""
+    after = decision.get("after_wait")
+    return f"then: {after}, which waiting does not clear" if isinstance(after, str) and after else None
 
 
 def retry_line(decision: dict) -> str | None:
@@ -859,8 +895,9 @@ def priority_hint(decision: dict, command: str) -> str | None:
         return None
     remaining = request.get("remaining_today")
     left = f" ({remaining} left today)" if type(remaining) is int else ""
-    return (f"priority: ACP can allow this ahead of the limit when it blocks work{left}. Run again with "
-            + command.format(blocking="|".join(blocking)))
+    waives = [WAIVES_TEXT[w] for w in request.get("waives") or [] if w in WAIVES_TEXT]
+    what = f"waives {' and '.join(waives)}" if waives else "can allow this when it blocks work"
+    return f"priority: {what}{left}. Run again with " + command.format(blocking="|".join(blocking))
 
 
 # ------------------------------------------------------------------ others

@@ -79,6 +79,10 @@ On merge, remove the worktree and local branch in the same turn; then take the n
 
 `re` is the answered question id, or null.
 
+`reg ci-worker` also appends a line (`"id": "ci-<job>"`, `"from": "ci-worker"`, `re` null) when a CI job fails on a
+lane's open pull request: repository, gate, branch, commit, exit code and log path. A failure no lane owns goes to
+`<state>/coordinator/inbox.jsonl`, which `lane-watch.py` reports as `NOTE <id>: <text>`.
+
 ## Decision memo
 
 ```markdown
