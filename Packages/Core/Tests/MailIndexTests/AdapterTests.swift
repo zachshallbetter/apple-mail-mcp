@@ -172,7 +172,8 @@ private func supportedAdapter(
             }
             let elapsed = started.duration(to: clock.now)
             #expect(elapsed >= .milliseconds(60), "retried 3 times with 20 ms between: \(elapsed)")
-            #expect(elapsed < .seconds(5))
+            // Upper bound only catches a hang; a loaded CI runner can add seconds to three 20 ms retries.
+            #expect(elapsed < .seconds(30))
 
             locker.release()
             #expect(try await adapter.messages(afterRowID: 0, limit: 10).count == 4)
