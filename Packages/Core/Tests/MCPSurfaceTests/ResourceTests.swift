@@ -51,7 +51,7 @@ struct URITemplateTests {
     }
 }
 
-@Suite("Resources", .mcpGate)
+@Suite("Resources")
 struct ResourceTests {
     @Test func listsAccountsAndTemplates() async throws {
         try await Harness.run { h in
@@ -147,7 +147,7 @@ struct ResourceTests {
     }
 }
 
-@Suite("Subscriptions and logging", .mcpGate)
+@Suite("Subscriptions and logging")
 struct SubscriptionAndLoggingTests {
     @Test func notifyAllReachesEverySubscribedResource() async throws {
         try await Harness.run { h in

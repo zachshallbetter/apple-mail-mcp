@@ -2,7 +2,6 @@ import Foundation
 import MCP
 import MailModel
 import Synchronization
-import Testing
 
 @testable import MCPSurface
 
@@ -295,11 +294,11 @@ func eventually(timeout: Duration = .seconds(5), _ condition: @Sendable () async
 
 // MARK: Concurrency gate
 
-/// Admits a third of the pool's threads at a time. Every harness test builds the full tool catalogue and decodes it
-/// again through the SDK client; in a debug build that is a second or so of CPU per test. Run together, the 60-odd
-/// tests occupy every thread of the cooperative pool (three on a hosted runner) for tens of seconds, and timer-driven
-/// tests in other targets, which share the process there, miss their deadlines. Waiting suspends, so a queued test
-/// holds no thread.
+/// Admits a third of the pool's threads at a time into `Harness.run`. Every harness test builds the full tool
+/// catalogue and decodes it again through the SDK client; in a debug build that is a second or so of CPU per test.
+/// Run together, the 60-odd tests occupy every thread of the cooperative pool (three on a hosted runner) for tens of
+/// seconds, and timer-driven tests in other targets, which share the process there, miss their deadlines. Waiting
+/// suspends, so a queued test holds no thread.
 final class AsyncGate: Sendable {
     private struct State {
         var free: Int
@@ -335,24 +334,8 @@ final class AsyncGate: Sendable {
     }
 }
 
-struct MCPGate: SuiteTrait, TestTrait, TestScoping {
-    static let gate = AsyncGate(limit: max(1, ProcessInfo.processInfo.activeProcessorCount / 3))
-
-    var isRecursive: Bool { true }
-
-    func provideScope(
-        for test: Test, testCase: Test.Case?, performing function: @Sendable () async throws -> Void
-    ) async throws {
-        guard testCase != nil else { return try await function() }
-        await Self.gate.enter()
-        defer { Self.gate.leave() }
-        try await function()
-    }
-}
-
-extension SuiteTrait where Self == MCPGate {
-    static var mcpGate: MCPGate { MCPGate() }
-}
+/// Shared by every `Harness.run`.
+let harnessGate = AsyncGate(limit: max(1, ProcessInfo.processInfo.activeProcessorCount / 3))
 
 // MARK: Harness
 
@@ -370,6 +353,8 @@ struct Harness: Sendable {
         mailboxManagement: Bool = true, additionalTools: [ToolDefinition] = [],
         _ body: @Sendable (Harness) async throws -> T
     ) async throws -> T {
+        await harnessGate.enter()
+        defer { harnessGate.leave() }
         let server = try MailMCPServer(
             service: fake, serverVersion: "0.1.0", writeService: writeService, mailboxManagement: mailboxManagement,
             additionalTools: additionalTools)

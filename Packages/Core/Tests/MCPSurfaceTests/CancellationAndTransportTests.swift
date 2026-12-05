@@ -11,7 +11,7 @@ import Testing
     @preconcurrency import SystemPackage
 #endif
 
-@Suite("Cancellation and transports", .mcpGate)
+@Suite("Cancellation and transports")
 struct CancellationAndTransportTests {
     @Test func cancellingARequestCancelsTheServiceCall() async throws {
         let fake = FakeMailService()

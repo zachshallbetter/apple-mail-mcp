@@ -5,7 +5,7 @@ import Testing
 
 @testable import MCPSurface
 
-@Suite("Error mapping", .mcpGate)
+@Suite("Error mapping")
 struct ErrorMappingTests {
     @Test func samplesCoverEveryCase() {
         for (error, code) in ErrorSamples.all {
