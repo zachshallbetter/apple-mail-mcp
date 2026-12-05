@@ -110,7 +110,7 @@ The full model is in [Privacy and security](docs/guide/privacy-security.md).
 | [`Packages/Core/`](Packages/Core/) | The Swift package: every module, the `apple-mail-mcp` executable and the tests (`Tests/`) |
 | [`App/`](App/), [`Config/`](Config/) | The app, agent, shim and Mail extension targets (XcodeGen spec) and their build settings |
 | [`scripts/`](scripts/), [`packaging/`](packaging/) | Tool reference generator, link checker, `.mcpb` release script and manifest |
-| [`.agents/`](.agents/) | Project intent, profile and bindings, work items and evidence records, and the operating tooling for automated contributors |
+| [`.agents/`](.agents/) | Project intent, profile and bindings, work items and evidence records, and the repository's validation tooling |
 
 ## Development
 
@@ -135,7 +135,7 @@ These are different kinds of evidence. `swift test` covers implementation behavi
 - User guide: [Getting started](docs/guide/getting-started.md), [Connecting clients](docs/guide/clients.md), [Permissions](docs/guide/permissions.md), [Configuration](docs/guide/configuration.md), [Search syntax](docs/guide/search.md), [Features](docs/guide/features.md), [Troubleshooting](docs/guide/troubleshooting.md), [Privacy and security](docs/guide/privacy-security.md).
 - Reference: [Tools, prompts and resources](docs/reference/tools.md), [Errors](docs/reference/errors.md).
 - Contributors: [`CONTRIBUTING.md`](CONTRIBUTING.md), [Development](docs/contributing/development.md), [Architecture](docs/contributing/architecture.md), [Decision records](docs/decisions/README.md), [Requirements](docs/PRD.md), [Plan](docs/PLAN.md).
-- Project: [`SECURITY.md`](SECURITY.md), [`SUPPORT.md`](SUPPORT.md), [`GOVERNANCE.md`](GOVERNANCE.md), [`VERSIONING.md`](VERSIONING.md), [`CHANGELOG.md`](CHANGELOG.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), and [`AGENTS.md`](AGENTS.md) for automated contributors.
+- Project: [`SECURITY.md`](SECURITY.md), [`SUPPORT.md`](SUPPORT.md), [`GOVERNANCE.md`](GOVERNANCE.md), [`VERSIONING.md`](VERSIONING.md), [`CHANGELOG.md`](CHANGELOG.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), and [`AGENTS.md`](AGENTS.md) for the repository's contributor rules.
 
 The same Markdown builds into a local documentation site; see [Development](docs/contributing/development.md#documentation-site).
 
