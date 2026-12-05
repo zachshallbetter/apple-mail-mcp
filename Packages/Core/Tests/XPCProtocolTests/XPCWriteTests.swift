@@ -565,6 +565,7 @@ let writeWireNames = [
     // The deadline must outlast delivery of the request (see deadlineExpiryIsTimeoutAndCancelsServerWork).
     let configuration = try XPCConfiguration(defaultTimeout: .seconds(5))
     try await withHarness(writeService: writes, configuration: configuration) { harness, _ async throws in
+        _ = try await harness.client.status()
         do throws(MailServiceError) {
             _ = try await harness.client.createDraft(DraftInput(subject: "hang"))
             Issue.record("expected timeout")
