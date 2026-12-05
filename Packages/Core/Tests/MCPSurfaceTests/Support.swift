@@ -1,6 +1,8 @@
 import Foundation
 import MCP
 import MailModel
+import Synchronization
+import Testing
 
 @testable import MCPSurface
 
@@ -289,6 +291,67 @@ func eventually(timeout: Duration = .seconds(5), _ condition: @Sendable () async
         try? await Task.sleep(for: .milliseconds(10))
     }
     return await condition()
+}
+
+// MARK: Concurrency gate
+
+/// Admits a third of the pool's threads at a time. Every harness test builds the full tool catalogue and decodes it
+/// again through the SDK client; in a debug build that is a second or so of CPU per test. Run together, the 60-odd
+/// tests occupy every thread of the cooperative pool (three on a hosted runner) for tens of seconds, and timer-driven
+/// tests in other targets, which share the process there, miss their deadlines. Waiting suspends, so a queued test
+/// holds no thread.
+final class AsyncGate: Sendable {
+    private struct State {
+        var free: Int
+        var waiters: [CheckedContinuation<Void, Never>] = []
+    }
+    private let state: Mutex<State>
+
+    init(limit: Int) { state = Mutex(State(free: limit)) }
+
+    func enter() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            let admitted = state.withLock { state -> Bool in
+                if state.free > 0 {
+                    state.free -= 1
+                    return true
+                }
+                state.waiters.append(continuation)
+                return false
+            }
+            if admitted { continuation.resume() }
+        }
+    }
+
+    func leave() {
+        let next = state.withLock { state -> CheckedContinuation<Void, Never>? in
+            if state.waiters.isEmpty {
+                state.free += 1
+                return nil
+            }
+            return state.waiters.removeFirst()
+        }
+        next?.resume()
+    }
+}
+
+struct MCPGate: SuiteTrait, TestTrait, TestScoping {
+    static let gate = AsyncGate(limit: max(1, ProcessInfo.processInfo.activeProcessorCount / 3))
+
+    var isRecursive: Bool { true }
+
+    func provideScope(
+        for test: Test, testCase: Test.Case?, performing function: @Sendable () async throws -> Void
+    ) async throws {
+        guard testCase != nil else { return try await function() }
+        await Self.gate.enter()
+        defer { Self.gate.leave() }
+        try await function()
+    }
+}
+
+extension SuiteTrait where Self == MCPGate {
+    static var mcpGate: MCPGate { MCPGate() }
 }
 
 // MARK: Harness

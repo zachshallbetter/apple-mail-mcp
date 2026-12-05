@@ -516,7 +516,7 @@ let expectedHints: [String: Hints] = {
     return table
 }()
 
-@Suite("Write tools")
+@Suite("Write tools", .mcpGate)
 struct WriteToolTests {
     let allCases = writeToolCases + mailboxToolCases
 

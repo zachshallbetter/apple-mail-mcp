@@ -3,7 +3,7 @@ import Testing
 
 @testable import MCPSurface
 
-@Suite("Prompts")
+@Suite("Prompts", .mcpGate)
 struct PromptTests {
     @Test func listsTheFourPRDPrompts() async throws {
         try await Harness.run { h in

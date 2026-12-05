@@ -35,7 +35,7 @@ let toolCases: [ToolCase] = [
     ToolCase(name: "check_invite", arguments: ["message_id": "msg_inv"], carriesMessageContent: true),
 ]
 
-@Suite("Tools")
+@Suite("Tools", .mcpGate)
 struct ToolTests {
     @Test func listsExactlyTheReadTools() async throws {
         try await Harness.run { h in
@@ -218,7 +218,7 @@ struct ToolTests {
     }
 }
 
-@Suite("Input validation")
+@Suite("Input validation", .mcpGate)
 struct InputValidationTests {
     struct Bad: Sendable, CustomTestStringConvertible {
         var tool: String
@@ -328,7 +328,7 @@ struct SchemaValidatorTests {
     }
 }
 
-@Suite("Output validation and unknown errors")
+@Suite("Output validation and unknown errors", .mcpGate)
 struct OutputValidationTests {
     private func tool(
         name: String, output: Value, handler: @escaping @Sendable (ToolArguments) async throws -> Value
