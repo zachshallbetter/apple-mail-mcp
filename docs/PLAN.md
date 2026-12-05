@@ -99,6 +99,6 @@ Gathered by four read-only research passes. Local reads were limited to `sw_vers
   - PsychQuant/che-apple-mail-mcp (11★, Swift, 142 open issues)
   - supermemoryai/apple-mcp (3114★, inactive since 2025-08)
 - **Gmail parity:** Google's official Gmail MCP has no send tool (https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server). taylorwilsdon/google_workspace_mcp has the broadest Gmail tool set.
-- **Toolchain:** Xcode 27.2, Swift 6.4.2. GRDB.swift 7.12.0 (MIT). Homebrew requires casks to pass Gatekeeper. GitHub macOS runner `macos-26`.
+- **Toolchain:** Xcode 27.2, Swift 6.4.2. GRDB.swift 7.12.1 (MIT). Homebrew requires casks to pass Gatekeeper. GitHub macOS runner `macos-26`.
 
 Unverified items are marked as such in the memos and stay open until a spike closes them.
