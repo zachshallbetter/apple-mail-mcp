@@ -1,0 +1,9 @@
+{
+  "id": "core-modules",
+  "title": "Apple Mail MCP Core package modules",
+  "extractor": "swift-package-dependencies",
+  "renderer": "dependencies",
+  "inputs": {
+    "root": "Packages/Core"
+  }
+}

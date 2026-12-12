@@ -102,6 +102,10 @@ The full model is in [Privacy and security](docs/guide/privacy-security.md).
 
 ## Repository structure
 
+[![Apple Mail MCP Core package products, targets, and module dependencies.](docs/diagrams/core-modules-dark.png)](docs/diagrams/core-modules-dark.png)
+
+Generated with [GitHub Next’s Projections](https://github.com/githubnext/projections) from [Packages/Core/Package.swift](https://github.com/zachshallbetter/apple-mail-mcp/blob/bcf0a1d9ace1cd8c3655f54a1352d02572b6a981/Packages/Core/Package.swift) at `bcf0a1d9`. Refresh locally with `./docs/diagrams/refresh.sh <git-revision>` and update the source link to that revision.
+
 | Path | Contents |
 |---|---|
 | [`docs/PRD.md`](docs/PRD.md), [`docs/decisions/`](docs/decisions/README.md) | Requirements and accepted decisions: the canonical specification |
