@@ -2,13 +2,24 @@
 
 An open-source [Model Context Protocol](https://modelcontextprotocol.io) server for Apple Mail on macOS. It lets an MCP client such as Claude Desktop, Claude Code, Cursor, VS Code or Zed search, read, draft, organize and (under your control) send mail across every account Mail holds: iCloud, Gmail, Exchange and IMAP.
 
-It is a native Swift app. A menu-bar app and a background agent hold the macOS permissions and a local search index; MCP clients launch a small shim that relays to the agent. Reads come from the index. Every write goes through Mail itself and is read back before the tool reports success, and nothing is sent until you confirm it in the app.
+The menu-bar app and background agent hold the macOS permissions and the local search index. MCP clients connect through a small stdio shim.
 
 > **Pre-release (0.1.0-dev).** No signed build has been published yet; you build it from source. See [Status and limitations](#status-and-limitations).
 
 The project's objective and boundaries are set in [`.agents/project/intent.md`](.agents/project/intent.md); the [requirements](docs/PRD.md) and [decision records](docs/decisions/README.md) refine them.
 
 Apple and Apple Mail are trademarks of Apple Inc. This project is not affiliated with Apple (see [`NOTICE`](NOTICE)).
+
+## How a request reaches Mail
+
+Searches use the local index. Writes go through the policy gate and Apple Mail, then the agent reads back the result before reporting success.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/diagrams/request-flow/routes-still-dark.png">
+  <img alt="An MCP client reaches the background agent through a stdio shim. Searches use the local index. Writes go through policy and are verified in Mail." src="docs/diagrams/request-flow/routes-dark.png">
+</picture>
+
+[Still image](docs/diagrams/request-flow/routes-still-dark.png) · [Source and replay](docs/diagrams/request-flow/README.md) · [GitHub Next Projections](https://github.com/githubnext/projections).
 
 ## Why native Swift
 
@@ -102,9 +113,7 @@ The full model is in [Privacy and security](docs/guide/privacy-security.md).
 
 ## Repository structure
 
-[![Apple Mail MCP Core package products, targets, and module dependencies.](docs/diagrams/core-modules-dark.png)](docs/diagrams/core-modules-dark.png)
-
-Generated with [GitHub Next’s Projections](https://github.com/githubnext/projections) from [Packages/Core/Package.swift](https://github.com/zachshallbetter/apple-mail-mcp/blob/bcf0a1d9ace1cd8c3655f54a1352d02572b6a981/Packages/Core/Package.swift) at `bcf0a1d9`. Refresh locally with `./docs/diagrams/refresh.sh <git-revision>` and update the source link to that revision.
+[Browse the Core package map and refresh command](docs/diagrams/README.md).
 
 | Path | Contents |
 |---|---|

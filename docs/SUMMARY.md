@@ -22,6 +22,8 @@
 
 - [Development](contributing/development.md)
 - [Architecture](contributing/architecture.md)
+  - [Read and write walkthrough](diagrams/request-flow/README.md)
+  - [Core package map](diagrams/README.md)
 - [Decision records](decisions/README.md)
   - [0001 Native Swift architecture](decisions/0001-native-swift-architecture.md)
   - [0002 Send and delete policy](decisions/0002-send-and-delete-policy.md)
