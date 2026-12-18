@@ -8,7 +8,7 @@
     "includedCount": 598,
     "includedBytes": 3369940,
     "excludedCounts": {
-      "extension": 196,
+      "extension": 197,
       "unselected-profile": 10
     }
   },
@@ -18,9 +18,9 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "af44bb6335957d341ded1b6ac3a63a37044eb9a8",
+        "commit": "3592f26ba08692d2bd8d329da64b9f00667e2467",
         "branch": "docs/xcode-target-map",
-        "dirty": true,
+        "dirty": false,
         "remote": "https://github.com/zachshallbetter/apple-mail-mcp.git"
       }
     ]
