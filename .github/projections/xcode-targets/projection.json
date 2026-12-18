@@ -1,0 +1,6 @@
+{
+  "id": "xcode-targets",
+  "title": "Apple Mail MCP Xcode targets",
+  "extractor": "xcode-modules",
+  "renderer": "dependencies"
+}
