@@ -18,7 +18,7 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "3297df8a59ea84437d2c2229df8df46013f60592",
+        "commit": "6188a05aed7b7e19ef7c2f01799b3e1c7b1d7d54",
         "branch": null,
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/apple-mail-mcp.git"
