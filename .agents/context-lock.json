@@ -5,10 +5,10 @@
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 597,
-    "includedBytes": 3379944,
+    "includedCount": 598,
+    "includedBytes": 3381202,
     "excludedCounts": {
-      "extension": 196,
+      "extension": 197,
       "unselected-profile": 10
     }
   },
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "af44bb6335957d341ded1b6ac3a63a37044eb9a8",
-        "branch": "chore/bootstrap-0.8.12",
+        "commit": "3297df8a59ea84437d2c2229df8df46013f60592",
+        "branch": null,
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/apple-mail-mcp.git"
       }
     ]
   },
-  "aggregateSourceDigest": "52cda63ce82a0dac98aa471a628ef7a23e87a32e0303a990f3aefa5a90130b95",
+  "aggregateSourceDigest": "afd475b145f80e3308394e736f0224266ee440a97f3452bcdc31df7085911bc1",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -766,6 +766,11 @@
       "path": ".github/projections/core-modules/projection.json",
       "bytes": 199,
       "sha256": "7ebbe53c465765f8ae7c28bf49201ce83269e1f5a206480008609cca221d6171"
+    },
+    {
+      "path": ".github/projections/xcode-targets/projection.json",
+      "bytes": 133,
+      "sha256": "99d546368a0521c05803875a6770726e0bef35fa7fa2dad89722b4125046d960"
     },
     {
       "path": ".github/pull_request_template.md",
@@ -2224,8 +2229,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 12741,
-      "sha256": "71e097cccc8865643a1481c7e1e7c92cf44b784f5f3d999e78cff2fe1c9d787a"
+      "bytes": 12988,
+      "sha256": "cf19f72513216ee849597cfab1cf74d4800e0ce3eb942a21cea265c1a6fc11b9"
     },
     {
       "path": "SECURITY.md",
@@ -2429,13 +2434,13 @@
     },
     {
       "path": "docs/diagrams/README.md",
-      "bytes": 587,
-      "sha256": "4b0637261d87afc6de4e798a67a7b4eb1a9e225c228db08a929cbb8a328d565f"
+      "bytes": 1263,
+      "sha256": "9b34a5b212f4807724d6f99e9cb5a32fe35b961712e2a9c1751f6b8ebcea67bf"
     },
     {
       "path": "docs/diagrams/refresh.sh",
-      "bytes": 546,
-      "sha256": "583dd21841ed481c6366447b5cda0ed4ced29a45121c4de8eae874f88204b785"
+      "bytes": 748,
+      "sha256": "eb3b04702fd3cc4d50a7aef9525aafd28377e16a0a3a6af2f077bb16c0f3b74b"
     },
     {
       "path": "docs/diagrams/request-flow/README.md",

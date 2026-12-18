@@ -113,7 +113,9 @@ The full model is in [Privacy and security](docs/guide/privacy-security.md).
 
 ## Repository structure
 
-[Browse the Core package map and refresh command](docs/diagrams/README.md).
+![Apple Mail MCP’s four Xcode targets and their dependencies](docs/diagrams/xcode-targets-dark.png)
+
+[Xcode graph source and refresh command](docs/diagrams/README.md#xcode-targets) · [Core package map](docs/diagrams/README.md#core-package-modules) · [GitHub Next Projections](https://github.com/githubnext/projections)
 
 | Path | Contents |
 |---|---|
