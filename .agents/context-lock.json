@@ -5,10 +5,10 @@
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 591,
-    "includedBytes": 3364376,
+    "includedCount": 597,
+    "includedBytes": 3368690,
     "excludedCounts": {
-      "extension": 192,
+      "extension": 196,
       "unselected-profile": 10
     }
   },
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "97163aa31b4152b8e634bccdbf26e6dabe2be501",
-        "branch": "dependabot-5",
+        "commit": "af44bb6335957d341ded1b6ac3a63a37044eb9a8",
+        "branch": "chore/pistachio-names",
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/apple-mail-mcp.git"
       }
     ]
   },
-  "aggregateSourceDigest": "8a765fd0bdd3a8f186fc37775f028540d3098a4850af8279cbf3a236eb47b5dc",
+  "aggregateSourceDigest": "a3a5e117ee97f3c02ecf0287f6b7efc43054c17bc9e52396b37834a3d8206daf",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -763,6 +763,11 @@
       "sha256": "b44aaab8dda66d8a77e7b40fe99076db60eabf5daf7ca91b7d9f93d0a12b5190"
     },
     {
+      "path": ".github/projections/core-modules/projection.json",
+      "bytes": 199,
+      "sha256": "7ebbe53c465765f8ae7c28bf49201ce83269e1f5a206480008609cca221d6171"
+    },
+    {
       "path": ".github/pull_request_template.md",
       "bytes": 811,
       "sha256": "71cebb38837ea727cf0ea0dbd0589340542b2551079ee3d2584c87d4ba225e6c"
@@ -804,23 +809,23 @@
     },
     {
       "path": "App/AppleMailMCP/ConfirmationWindow.swift",
-      "bytes": 18812,
-      "sha256": "412b806e08dfdcf5d8783be2a3b7981bd417e09685a20befd2654f59caa8b536"
+      "bytes": 18813,
+      "sha256": "bf8ccdf9b6f43adeec3365a660a60ef8aaf7eae555021bb510e755f398d4dffd"
     },
     {
       "path": "App/AppleMailMCP/MainWindow.swift",
-      "bytes": 25658,
-      "sha256": "ac55dc756d0dafc59587963802f76412f62c8e595ef4d48fa8405b442de8b58f"
+      "bytes": 25659,
+      "sha256": "34b42e46255ed30ec05e59427fc1bd5ffc04ea81efa17d724fa1a3315562f10a"
     },
     {
       "path": "App/AppleMailMCP/MenuBarPanel.swift",
-      "bytes": 5204,
-      "sha256": "2cee957ed145f6e2e0eb9b271df537eddf17f1d9cd7101a06aa6689ba098ac02"
+      "bytes": 5205,
+      "sha256": "446c871127d5e0dd8d090c759599f3e93ae3bab8b1b7b16ac43fed57ed61c743"
     },
     {
       "path": "App/AppleMailMCP/SettingsWindow.swift",
-      "bytes": 1816,
-      "sha256": "b1cec758814101741e3ce2d96fd692c23b9969f7b28f87b36fa5cf2308e6a35b"
+      "bytes": 1817,
+      "sha256": "cc97b2fa392e7c14d424ed73981e37c66d28ff0dce45d45fe464e5cbf33486dd"
     },
     {
       "path": "App/AppleMailMCP/SetupCard.swift",
@@ -829,13 +834,13 @@
     },
     {
       "path": "App/AppleMailMCP/Snapshot.swift",
-      "bytes": 2818,
-      "sha256": "cda76ab51a36a7e729b16ebcf635e4afb65ce11f5d5c64b0829a02a1c8f75d2e"
+      "bytes": 2819,
+      "sha256": "2327fe338bd91d9a4ac4a1b8cd841c599a5002aeac53f09f14f52edd179600e8"
     },
     {
       "path": "App/AppleMailMCP/Style.swift",
-      "bytes": 6712,
-      "sha256": "74a099d1df35d6b3e0560d4f6b6568507a40230362d0dd7769a66876a8209f12"
+      "bytes": 6714,
+      "sha256": "35106941ccdf277884b3eb37bb73cc4c4c4756b57fbc1a23d7b6aed56dee0e5f"
     },
     {
       "path": "App/MailExtension/MailExtension.swift",
@@ -2219,8 +2224,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 12150,
-      "sha256": "25e41acd3e0163120a7e97e37fe45b2ed7cf127fcf1c9705d16cc8542484b399"
+      "bytes": 12741,
+      "sha256": "71e097cccc8865643a1481c7e1e7c92cf44b784f5f3d999e78cff2fe1c9d787a"
     },
     {
       "path": "SECURITY.md",
@@ -2264,8 +2269,8 @@
     },
     {
       "path": "docs/SUMMARY.md",
-      "bytes": 3359,
-      "sha256": "2ccf78d7a9298fa254d3824d215ffc0d7ccc165fc30c895026f41a6b73c00c0a"
+      "bytes": 3468,
+      "sha256": "025f5ab4824479454c7ce8a1cfa2767c431c22c204b0815a523562b9f22b65e9"
     },
     {
       "path": "docs/contributing/architecture.md",
@@ -2364,8 +2369,8 @@
     },
     {
       "path": "docs/decisions/0017-send-confirmation-channel.md",
-      "bytes": 2445,
-      "sha256": "5e057beff646a5b2e209170f12bf03dbdf1f72306deab6634c32011047fe3e8d"
+      "bytes": 2446,
+      "sha256": "76188b03a334e6d7e8beefc1d313507655f73e760ade906951e6dcea78d9b892"
     },
     {
       "path": "docs/decisions/0018-standing-changes-permissions-scheduled-send.md",
@@ -2421,6 +2426,31 @@
       "path": "docs/decisions/README.md",
       "bytes": 4891,
       "sha256": "3fb22e0d4f387855ebcacaa30dc8f39a09b484b9aa27d07fcfa0c2d4179f3997"
+    },
+    {
+      "path": "docs/diagrams/README.md",
+      "bytes": 587,
+      "sha256": "4b0637261d87afc6de4e798a67a7b4eb1a9e225c228db08a929cbb8a328d565f"
+    },
+    {
+      "path": "docs/diagrams/refresh.sh",
+      "bytes": 546,
+      "sha256": "583dd21841ed481c6366447b5cda0ed4ced29a45121c4de8eae874f88204b785"
+    },
+    {
+      "path": "docs/diagrams/request-flow/README.md",
+      "bytes": 535,
+      "sha256": "265ac2afd649e168366b929b3fb5a7346c1298f729deffaa6bc5f0fbaf244498"
+    },
+    {
+      "path": "docs/diagrams/request-flow/projection.json",
+      "bytes": 354,
+      "sha256": "6b7d7431e47d730ac1a9fe4b87dfbac40c482cc6ffd4cf6a2a01582e5da2a940"
+    },
+    {
+      "path": "docs/diagrams/request-flow/render.sh",
+      "bytes": 1385,
+      "sha256": "78f2abdd8c92a4cc7a650a6882ac903315344bdca854cd32c4f9ee8e0aeeb5d4"
     },
     {
       "path": "docs/guide/clients.md",
