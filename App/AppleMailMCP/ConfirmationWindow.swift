@@ -143,7 +143,7 @@ final class KeyPanel: NSPanel {
     override var canBecomeKey: Bool { true }
 }
 
-/// The send confirmation, laid out like Latchkey's approval panel: what's being sent, field by field.
+/// The send confirmation, laid out like Pistachio's approval panel: what's being sent, field by field.
 struct ConfirmationView: View {
     let prompt: ConfirmationPrompt
     /// A scheduled send (decision 0023): when it goes out. Nil for a send now.
