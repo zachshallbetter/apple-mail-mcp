@@ -3,7 +3,7 @@ import MailModel
 import ServiceManagement
 import SwiftUI
 
-/// The main window: a sidebar of pages and the page on the right, laid out like Latchkey's.
+/// The main window: a sidebar of pages and the page on the right, laid out like Pistachio's.
 struct MainWindow: View {
     @Bindable var model: AppModel
 
