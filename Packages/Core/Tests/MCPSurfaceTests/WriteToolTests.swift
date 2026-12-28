@@ -538,7 +538,7 @@ struct WriteToolTests {
         try await Harness.run(writeService: FakeWriteService(), mailboxManagement: false) { h in
             let names = try await h.tools().map(\.name)
             #expect(names == (toolCases + writeToolCases).map(\.name))
-            #expect(h.initialize.instructions?.contains("confirmation") == true)
+            #expect(h.connection.instructions?.contains("confirmation") == true)
         }
     }
 

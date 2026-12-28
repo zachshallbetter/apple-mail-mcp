@@ -11,7 +11,7 @@ Nothing has been released. Work on `main` toward 0.1:
   - `MailQuery` — Gmail-style search language parser.
   - `MailModel` — shared read and write contracts.
   - `MailIndex` — GRDB/FTS5 search index, Envelope Index adapter verified on real Mail data, per-message quarantine, and raw headers, message source and attachment text or saving read from Mail's message files.
-  - `MCPSurface` — read, write, send and mailbox tools on swift-sdk 0.12.1.
+  - `MCPSurface` — read, write, send and mailbox tools on swift-sdk 1.0.0, serving MCP 2025-11-25 and earlier.
   - `XPCProtocol` — versioned, size-capped messages between shim and agent.
   - `MailPolicy` — policy gate, send confirmation with trusted recipients, audit log; the confirmation digest covers attachment contents (decision 0014).
   - Reply and forward text placement is judged from the saved HTML, past Mail's wrapper around scripted text (decision 0015); `list_accounts` reports account addresses from Mail (decision 0016).

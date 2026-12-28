@@ -27,8 +27,8 @@ struct ErrorMappingTests {
                 #expect(result.errorCode == code, "\(testCase.name)")
                 #expect(result.structuredContent == nil)
                 #expect(result.firstTextMeta?["untrusted_content"] == .bool(true))
-                #expect(result._meta?["error_code"] == .string(code))
-                #expect(result._meta?["untrusted_content"] == .bool(true))
+                #expect(result.meta?["error_code"] == .string(code))
+                #expect(result.meta?["untrusted_content"] == .bool(true))
             }
         }
     }

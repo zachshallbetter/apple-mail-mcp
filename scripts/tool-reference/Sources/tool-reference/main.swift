@@ -8,7 +8,7 @@ import MailModel
 
 let server = MailMCPServer(service: StubService(), serverVersion: "reference", writeService: StubService())
 let client = Client(name: "tool-reference", version: "1")
-let (clientTransport, serverTransport) = await InMemoryTransport.createConnectedPair()
+let (clientTransport, serverTransport) = InMemoryTransport.makePair()
 try await server.start(transport: serverTransport)
 _ = try await client.connect(transport: clientTransport)
 

@@ -9,7 +9,7 @@ let package = Package(
     dependencies: [
         .package(path: "../../Packages/Core"),
         // Same pin as Packages/Core (decision 0007).
-        .package(url: "https://github.com/modelcontextprotocol/swift-sdk.git", exact: "0.12.1"),
+        .package(url: "https://github.com/modelcontextprotocol/swift-sdk.git", exact: "1.0.0"),
     ],
     targets: [
         .executableTarget(

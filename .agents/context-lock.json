@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 598,
-    "includedBytes": 3381210,
+    "includedBytes": 3381276,
     "excludedCounts": {
       "extension": 197,
       "unselected-profile": 10
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "b2cd678947a3e0d21dbb5cea196de5ac6b49da2c",
-        "branch": null,
+        "commit": "d26505b55773c4c1379806a26726aa85a2dba7d6",
+        "branch": "fix/swift-sdk-1",
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/apple-mail-mcp.git"
       }
     ]
   },
-  "aggregateSourceDigest": "a36c4307608043571cbcefe2a37638c22a4207e359ef2636f45c290befcc2b34",
+  "aggregateSourceDigest": "573cf3dd2e7963e67a9f12bb863a7174c28454952aa0141f9e9a5306e4fa60d1",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -474,8 +474,8 @@
     },
     {
       "path": ".agents/project/formal-resources.json",
-      "bytes": 4251,
-      "sha256": "ff76931d5e8095f01cdf59bdf7596f78f8aa84715541e1d6055e537df104af0d"
+      "bytes": 4286,
+      "sha256": "d6065148e764aacdbac60556b10863735972a36f78f838a9a6ca135d158438a2"
     },
     {
       "path": ".agents/project/installation.json",
@@ -859,8 +859,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 2436,
-      "sha256": "925c1f06b323f0dff97252798a80f4d9077636e96f2a5409ab5ef26f9896ec12"
+      "bytes": 2471,
+      "sha256": "772f2d2d7dfbf20a4a3bde77a2db9d53fd8995e0e140a5e73d1b87520904d022"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -879,8 +879,8 @@
     },
     {
       "path": "Packages/Core/Package.swift",
-      "bytes": 4151,
-      "sha256": "eb7e688dd5d8529ff183667326079421a82fa0b3aa0bcd5f370b3b9818ee2fa7"
+      "bytes": 4150,
+      "sha256": "ff00764eeae243862b6351509e793b999eb1704fa8ff79609f439d4ba4592ea7"
     },
     {
       "path": "Packages/Core/Sources/AppleMailMCP/ShimSettings.swift",
@@ -889,8 +889,8 @@
     },
     {
       "path": "Packages/Core/Sources/AppleMailMCP/main.swift",
-      "bytes": 2796,
-      "sha256": "bfbd00fae294db35b94c91b4f3e5868f31a5265168e1e1d92490af9b8936412c"
+      "bytes": 2832,
+      "sha256": "c02779d75951c270b331928dac481c3c6ca0993094b2ab1ca2dae5f7d5ee124e"
     },
     {
       "path": "Packages/Core/Sources/MCPSurface/CleanupTools.swift",
@@ -914,23 +914,23 @@
     },
     {
       "path": "Packages/Core/Sources/MCPSurface/MailJSON.swift",
-      "bytes": 3896,
-      "sha256": "36210ef91eee152139864abebfc70449e115bd91587c5661913fd98d08d90494"
+      "bytes": 3085,
+      "sha256": "6b5aa5f37d29b639dca3722e9250d4b19c5b8b74062a3c685597526a1651fede"
     },
     {
       "path": "Packages/Core/Sources/MCPSurface/MailMCPServer.swift",
-      "bytes": 12055,
-      "sha256": "20d113a7abcabe293b5ae7f290afe1ca93df0b0e45dc6c68db4c6bd0766c22db"
+      "bytes": 12306,
+      "sha256": "27137e985c49efea5d6510246df279b58798f498526e0ad9bb586c23431a6f42"
     },
     {
       "path": "Packages/Core/Sources/MCPSurface/MailPrompts.swift",
       "bytes": 5030,
-      "sha256": "b5b62b59b5801e59fa725bd27175bd46fa63712bc9e2bdcecb3d17a70484eb31"
+      "sha256": "b60ed1f8540f6c38161b7a3b7c1165f28a9af0ef6a37a88f72ac3b5df7d3fa78"
     },
     {
       "path": "Packages/Core/Sources/MCPSurface/MailResources.swift",
-      "bytes": 5399,
-      "sha256": "d10671f3ef32fc2e6ea0e2b25a8d6511a8557315e2f5cf321be8e644d8339550"
+      "bytes": 5413,
+      "sha256": "4eefc37408348a1564cd13ec362442ca0ed6d6b21337f94a821446b3883767b0"
     },
     {
       "path": "Packages/Core/Sources/MCPSurface/MailboxTools.swift",
@@ -954,8 +954,8 @@
     },
     {
       "path": "Packages/Core/Sources/MCPSurface/SchemaValidator.swift",
-      "bytes": 6801,
-      "sha256": "d0287876aeabeb92608c5ca674a3cf1c0f5e300645c90b3e0c67c7d0bf5c5788"
+      "bytes": 6794,
+      "sha256": "3ca0b7cedd4dbdb565314ffe2068129aecdc9507543617257d9c59a89f2c0e06"
     },
     {
       "path": "Packages/Core/Sources/MCPSurface/SendTools.swift",
@@ -964,18 +964,18 @@
     },
     {
       "path": "Packages/Core/Sources/MCPSurface/ServerState.swift",
-      "bytes": 1311,
-      "sha256": "29bbfb6c1f1d748494088ecec02e74833b08d5332419cfade011685f5e9d2027"
+      "bytes": 1341,
+      "sha256": "cae90be5e89c88eecd911cb8bcb7e38048684ebc84bef5195c51ce0e176b3061"
     },
     {
       "path": "Packages/Core/Sources/MCPSurface/ToolDefinition.swift",
       "bytes": 3637,
-      "sha256": "e63912bef8739338b918589e37aaadeeebec9cc9f761cdcf2e0eacc55c3e83e0"
+      "sha256": "99e4b2a6582b92e9d56be224dacc905cd37cd2dd8161ac44c8d7a1c1afda0ad2"
     },
     {
       "path": "Packages/Core/Sources/MCPSurface/ToolError.swift",
-      "bytes": 5449,
-      "sha256": "d4ee6bf6423022d4d18f32d149742e7f7ab77860e5980a0a7b813ccc8f5df6db"
+      "bytes": 5413,
+      "sha256": "42dd58cba6435f688692658d8ff5021ad4657d6a05e7048b079f92456b293461"
     },
     {
       "path": "Packages/Core/Sources/MCPSurface/ToolSchemas.swift",
@@ -1494,38 +1494,38 @@
     },
     {
       "path": "Packages/Core/Tests/MCPSurfaceTests/CancellationAndTransportTests.swift",
-      "bytes": 3398,
-      "sha256": "38e8b818eccb708d4bf62c213eb34632de89a8de4af9858a65222033f99700df"
+      "bytes": 3384,
+      "sha256": "d0a30b794eb85c9c43453604b15918783c387558e5548be2b39fe4a2606c62c9"
     },
     {
       "path": "Packages/Core/Tests/MCPSurfaceTests/ErrorMappingTests.swift",
-      "bytes": 2710,
-      "sha256": "4b2394f94daa9d782b62d7f5c084b157a215ce0f7cf72e5bac1ff476ca3d457a"
+      "bytes": 2708,
+      "sha256": "d34f94bb8550fa2d2f57973b41ff1ef87f9fef2e08621d9f9c68ae370f493be3"
     },
     {
       "path": "Packages/Core/Tests/MCPSurfaceTests/PromptTests.swift",
-      "bytes": 2507,
-      "sha256": "ed05ac290c7e7f73e7443c18a69094bed48238cab8cc8980cd6557eac76c9cb7"
+      "bytes": 2519,
+      "sha256": "1a4f6dcda9df328eae9be1942d08328797dfd3f4c5409f8aeadd2d798b92bf69"
     },
     {
       "path": "Packages/Core/Tests/MCPSurfaceTests/ResourceTests.swift",
-      "bytes": 11285,
-      "sha256": "9d61a9dafe089851fa224b69b8cbc46350e334ab4a1b010e63025c32f60d9df6"
+      "bytes": 11071,
+      "sha256": "3485ae0beaf1dcade37ac8e9edb881d94aad849d7fbbab1bc03c4513b2f88625"
     },
     {
       "path": "Packages/Core/Tests/MCPSurfaceTests/Support.swift",
-      "bytes": 19047,
-      "sha256": "44e1de7057d695f994d7b540a9b180557e81032fdbcefa4bbc8674c1f2eea498"
+      "bytes": 19215,
+      "sha256": "bacd0d00a92fb7a9fb9427b98ee8ef52eee8cf0dfa3d773082081139109b0337"
     },
     {
       "path": "Packages/Core/Tests/MCPSurfaceTests/ToolTests.swift",
-      "bytes": 18653,
-      "sha256": "17a6adab38685d652297ea8f8bdf847811511bb8dabbb41c8aae5e56cd3a8f0e"
+      "bytes": 19066,
+      "sha256": "cd74fe29cb553cc3420e6b7cab10d527fe951645ac3c0ed9f4e7c4b4b20eaf7a"
     },
     {
       "path": "Packages/Core/Tests/MCPSurfaceTests/WriteToolTests.swift",
       "bytes": 43391,
-      "sha256": "fcb13ad9599c62c2e8c167204567b0fde1d50e7f6c36901516547800fa1a29f3"
+      "sha256": "d7316ca14a9bfb53168e5fe28706e276881281b4b205104e4df5871cbb942e0f"
     },
     {
       "path": "Packages/Core/Tests/MailIdentityTests/Fixtures/golden.json",
@@ -2259,8 +2259,8 @@
     },
     {
       "path": "docs/PLAN.md",
-      "bytes": 9266,
-      "sha256": "6fdd45c814d38f362fe878a178c973d0fd76994e8849d8bd0322858beac65503"
+      "bytes": 9339,
+      "sha256": "63fcd20712454deee5d7e257eee45d03884a8d191c4eab03622d7ab277094769"
     },
     {
       "path": "docs/PRD.md",
@@ -2279,8 +2279,8 @@
     },
     {
       "path": "docs/contributing/architecture.md",
-      "bytes": 11605,
-      "sha256": "d971c73d50d8b263834841334c04d2142b07c31db14776bb04c9d7a85e1bb879"
+      "bytes": 11707,
+      "sha256": "4fa49de858c8c71f7338b7e46da8c42d73b6ad57b89c443f3eb9bbf2b4270243"
     },
     {
       "path": "docs/contributing/development.md",
@@ -3004,8 +3004,8 @@
     },
     {
       "path": "scripts/tool-reference/Package.swift",
-      "bytes": 963,
-      "sha256": "850ac5c23edd13f98dbc38be49bde3314721265fbfd0622fc20133277e820563"
+      "bytes": 962,
+      "sha256": "e31b2503594d06d5a490b26fef762b5b4522c7f91becf4ad4329c490f04dbf5a"
     },
     {
       "path": "scripts/tool-reference/Sources/tool-reference/StubService.swift",
@@ -3014,8 +3014,8 @@
     },
     {
       "path": "scripts/tool-reference/Sources/tool-reference/main.swift",
-      "bytes": 1398,
-      "sha256": "c28485854b13f68a2ff9547ba95fc6d5b5ffd20db5ab01b04ca65886d5f126df"
+      "bytes": 1381,
+      "sha256": "41cb848e4161d3a0f739a90f3cf2dfe38f2495d674f183dbbc16c6cd096cc9f2"
     }
   ]
 }

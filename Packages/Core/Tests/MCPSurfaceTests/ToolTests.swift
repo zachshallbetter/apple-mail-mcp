@@ -46,12 +46,21 @@ struct ToolTests {
 
     @Test func serverAdvertisesCapabilitiesAndInstructions() async throws {
         try await Harness.run { h in
-            let result = h.initialize
-            #expect(result.serverInfo.name == MailMCPServer.serverName)
+            let result = h.connection
+            #expect(result.serverInfo?.name == MailMCPServer.serverName)
             #expect(result.capabilities.tools != nil)
             #expect(result.capabilities.resources?.subscribe == true)
             #expect(result.capabilities.logging != nil)
             #expect(result.instructions?.contains("untrusted") == true)
+        }
+    }
+
+    /// The harness client offers 2026-07-28 first (the SDK default); the server answers with the handshake revision
+    /// it targets until E11.
+    @Test func clientsOfferingTheStatelessProtocolFallBackToTheHandshake() async throws {
+        try await Harness.run { h in
+            #expect(h.connection.protocolVersion == "2025-11-25")
+            #expect(h.connection.isStateless == false)
         }
     }
 

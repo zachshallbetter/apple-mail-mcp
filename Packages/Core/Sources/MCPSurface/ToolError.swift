@@ -104,9 +104,9 @@ struct ToolFailure: Sendable, Equatable {
         // Error text can echo message-derived data (a MIME type, Mail's own error text), so it is marked untrusted
         // like any other message content.
         return CallTool.Result(
-            content: [.text(text: text, annotations: nil, _meta: MailJSON.untrustedMeta)],
+            content: [.text(text, meta: MailJSON.untrustedMeta)],
             isError: true,
-            _meta: Metadata(additionalFields: [
+            meta: Metadata(fields: [
                 "error_code": .string(code.rawValue), "untrusted_content": .bool(true),
             ]))
     }

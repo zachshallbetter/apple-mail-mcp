@@ -87,7 +87,7 @@ struct MailResources: Sendable {
     }
 
     /// MCP resource-not-found (spec 2025-11-25).
-    static let resourceNotFoundCode = -32002
+    static let resourceNotFoundCode: MCPError.Code = -32002
 
     private static func protocolError(_ failure: ToolFailure) -> MCPError {
         switch failure.code {
@@ -106,7 +106,7 @@ struct MailResources: Sendable {
         .init(contents: [
             .text(
                 try MailJSON.render(value), uri: uri, mimeType: Self.jsonType,
-                _meta: untrusted ? MailJSON.untrustedMeta : nil)
+                meta: untrusted ? MailJSON.untrustedMeta : nil)
         ])
     }
 }
