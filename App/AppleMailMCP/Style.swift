@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The pieces every window is built from, matching the owner's Latchkey app (App/Latchkey/Style.swift there): a tinted
+// The pieces every window is built from, matching the owner's Pistachio app (App/Pistachio/Style.swift there): a tinted
 // icon tile, a header and footer, a card of rows, a link card and a sidebar row. Plain system backgrounds throughout;
 // colour comes from the tiles and the selection.
 

@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 598,
-    "includedBytes": 3381202,
+    "includedBytes": 3381210,
     "excludedCounts": {
       "extension": 197,
       "unselected-profile": 10
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "6188a05aed7b7e19ef7c2f01799b3e1c7b1d7d54",
+        "commit": "b2cd678947a3e0d21dbb5cea196de5ac6b49da2c",
         "branch": null,
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/apple-mail-mcp.git"
       }
     ]
   },
-  "aggregateSourceDigest": "afd475b145f80e3308394e736f0224266ee440a97f3452bcdc31df7085911bc1",
+  "aggregateSourceDigest": "a36c4307608043571cbcefe2a37638c22a4207e359ef2636f45c290befcc2b34",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -814,23 +814,23 @@
     },
     {
       "path": "App/AppleMailMCP/ConfirmationWindow.swift",
-      "bytes": 18812,
-      "sha256": "412b806e08dfdcf5d8783be2a3b7981bd417e09685a20befd2654f59caa8b536"
+      "bytes": 18813,
+      "sha256": "bf8ccdf9b6f43adeec3365a660a60ef8aaf7eae555021bb510e755f398d4dffd"
     },
     {
       "path": "App/AppleMailMCP/MainWindow.swift",
-      "bytes": 25658,
-      "sha256": "ac55dc756d0dafc59587963802f76412f62c8e595ef4d48fa8405b442de8b58f"
+      "bytes": 25659,
+      "sha256": "34b42e46255ed30ec05e59427fc1bd5ffc04ea81efa17d724fa1a3315562f10a"
     },
     {
       "path": "App/AppleMailMCP/MenuBarPanel.swift",
-      "bytes": 5204,
-      "sha256": "2cee957ed145f6e2e0eb9b271df537eddf17f1d9cd7101a06aa6689ba098ac02"
+      "bytes": 5205,
+      "sha256": "446c871127d5e0dd8d090c759599f3e93ae3bab8b1b7b16ac43fed57ed61c743"
     },
     {
       "path": "App/AppleMailMCP/SettingsWindow.swift",
-      "bytes": 1816,
-      "sha256": "b1cec758814101741e3ce2d96fd692c23b9969f7b28f87b36fa5cf2308e6a35b"
+      "bytes": 1817,
+      "sha256": "cc97b2fa392e7c14d424ed73981e37c66d28ff0dce45d45fe464e5cbf33486dd"
     },
     {
       "path": "App/AppleMailMCP/SetupCard.swift",
@@ -839,13 +839,13 @@
     },
     {
       "path": "App/AppleMailMCP/Snapshot.swift",
-      "bytes": 2818,
-      "sha256": "cda76ab51a36a7e729b16ebcf635e4afb65ce11f5d5c64b0829a02a1c8f75d2e"
+      "bytes": 2819,
+      "sha256": "2327fe338bd91d9a4ac4a1b8cd841c599a5002aeac53f09f14f52edd179600e8"
     },
     {
       "path": "App/AppleMailMCP/Style.swift",
-      "bytes": 6712,
-      "sha256": "74a099d1df35d6b3e0560d4f6b6568507a40230362d0dd7769a66876a8209f12"
+      "bytes": 6714,
+      "sha256": "35106941ccdf277884b3eb37bb73cc4c4c4756b57fbc1a23d7b6aed56dee0e5f"
     },
     {
       "path": "App/MailExtension/MailExtension.swift",
@@ -2374,8 +2374,8 @@
     },
     {
       "path": "docs/decisions/0017-send-confirmation-channel.md",
-      "bytes": 2445,
-      "sha256": "5e057beff646a5b2e209170f12bf03dbdf1f72306deab6634c32011047fe3e8d"
+      "bytes": 2446,
+      "sha256": "76188b03a334e6d7e8beefc1d313507655f73e760ade906951e6dcea78d9b892"
     },
     {
       "path": "docs/decisions/0018-standing-changes-permissions-scheduled-send.md",
