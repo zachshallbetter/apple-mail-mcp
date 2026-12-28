@@ -18,7 +18,7 @@ Decision 0003 puts send confirmation in a native dialog from the signed host app
 
 ## Recommendation
 
-Option 1. Direct mode keeps its `osascript` dialog. The app's dialog follows Latchkey's approval panel: a sheet header, the fields as card rows, and Send/Don't Send in a footer.
+Option 1. Direct mode keeps its `osascript` dialog. The app's dialog follows Pistachio's approval panel: a sheet header, the fields as card rows, and Send/Don't Send in a footer.
 
 ## Unblocks
 

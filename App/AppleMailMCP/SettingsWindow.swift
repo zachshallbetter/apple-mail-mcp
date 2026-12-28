@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Settings window: one tab per section, each a short form, as in Latchkey.
+/// The Settings window: one tab per section, each a short form, as in Pistachio.
 struct SettingsWindow: View {
     let model: AppModel
 

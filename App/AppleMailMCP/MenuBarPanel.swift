@@ -3,7 +3,7 @@ import Observation
 import SwiftUI
 
 /// The menu bar icon: a click opens the main window; a right-click (or Control-click) shows the panel below it.
-/// SwiftUI's MenuBarExtra can't tell the two apart, so this is an AppKit status item, as in Latchkey.
+/// SwiftUI's MenuBarExtra can't tell the two apart, so this is an AppKit status item, as in Pistachio.
 @MainActor
 final class MenuBarItem: NSObject {
     private static var shared: MenuBarItem?

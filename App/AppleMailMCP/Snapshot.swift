@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Debug builds only. `Apple Mail MCP --snapshot DIR` draws each page, the menu bar panel and the Settings window to
 /// PNGs in DIR and exits. An app may always draw its own views, so this needs no screen-recording permission (the same
-/// approach as Latchkey's Snapshot).
+/// approach as Pistachio's Snapshot).
 @MainActor
 enum Snapshot {
     static var directory: String? {
