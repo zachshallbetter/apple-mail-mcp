@@ -344,10 +344,10 @@ struct Harness: Sendable {
     let server: MailMCPServer
     let fake: FakeMailService
     let events: EventLog
-    let initialize: Initialize.Result
+    let connection: Client.ConnectionInfo
 
     /// Runs `body` against a server and an SDK client joined by `InMemoryTransport`
-    /// (`Sources/MCP/Base/Transports/InMemoryTransport.swift`, swift-sdk 0.12.1), then shuts both down.
+    /// (`Sources/MCP/Base/Transports/InMemoryTransport.swift`, swift-sdk 1.0.0), then shuts both down.
     static func run<T: Sendable>(
         fake: FakeMailService = FakeMailService(), writeService: (any MailWriteService)? = nil,
         mailboxManagement: Bool = true, additionalTools: [ToolDefinition] = [],
@@ -360,16 +360,16 @@ struct Harness: Sendable {
             additionalTools: additionalTools)
         let events = EventLog()
         let client = Client(name: "test-client", version: "1")
-        await client.onNotification(ResourceUpdatedNotification.self) { message in
+        _ = await client.addNotificationHandler(for: ResourceUpdatedNotification.self) { message in
             await events.updated(message.params.uri)
         }
-        await client.onNotification(LogMessageNotification.self) { message in
+        _ = await client.addNotificationHandler(for: LogMessageNotification.self) { message in
             await events.logged(message.params.level, message.params.data)
         }
-        let (clientTransport, serverTransport) = await InMemoryTransport.createConnectedPair()
+        let (clientTransport, serverTransport) = InMemoryTransport.makePair()
         try await server.start(transport: serverTransport)
-        let initialize = try await client.connect(transport: clientTransport)
-        let harness = Harness(client: client, server: server, fake: fake, events: events, initialize: initialize)
+        let connection = try await client.connect(transport: clientTransport)
+        let harness = Harness(client: client, server: server, fake: fake, events: events, connection: connection)
         do {
             let value = try await body(harness)
             await client.disconnect()
@@ -391,6 +391,13 @@ struct Harness: Sendable {
 }
 
 // MARK: Result inspection
+
+extension Resource.Content {
+    var bodyText: String? {
+        guard case .text(let text) = body else { return nil }
+        return text
+    }
+}
 
 extension CallTool.Result {
     var firstText: String? {

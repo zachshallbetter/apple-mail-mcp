@@ -22,7 +22,7 @@ struct ToolDefinition: Sendable {
         var annotations = annotations
         annotations.title = title
         tool = Tool(
-            name: name, title: title, description: description, inputSchema: inputSchema,
+            name: name, description: description, inputSchema: inputSchema, title: title,
             annotations: annotations, outputSchema: outputSchema)
         self.carriesMessageContent = carriesMessageContent
         self.handler = handler

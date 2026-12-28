@@ -63,9 +63,10 @@ case .none:
 do {
     try await server.startOnStdio()
     log("serving MCP on stdio (server \(serverVersion))")
-    await server.waitUntilCompleted()
+    try await server.waitUntilFinished()
 } catch {
     log("MCP server failed: \(error)")
+    await runtime?.engine.stop()
     exit(1)
 }
 await runtime?.engine.stop()

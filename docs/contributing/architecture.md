@@ -40,7 +40,7 @@ The same `apple-mail-mcp` executable, run from anywhere other than `*.app/Conten
 
 ## Swift package
 
-`Packages/Core` is a Swift 6.2 package (Swift 6 language mode, macOS 26) with two pinned dependencies: [GRDB.swift](https://github.com/groue/GRDB.swift) 7.12.1 and the [MCP Swift SDK](https://github.com/modelcontextprotocol/swift-sdk) 0.12.1 ([decisions 0007](../decisions/0007-dependencies-and-toolchain.md) and [0011](../decisions/0011-mime-parser-and-sdk-dependency-graph.md)).
+`Packages/Core` is a Swift 6.2 package (Swift 6 language mode, macOS 26) with two pinned dependencies: [GRDB.swift](https://github.com/groue/GRDB.swift) 7.12.1 and the [MCP Swift SDK](https://github.com/modelcontextprotocol/swift-sdk) 1.0.0 ([decisions 0007](../decisions/0007-dependencies-and-toolchain.md) and [0011](../decisions/0011-mime-parser-and-sdk-dependency-graph.md)).
 
 | Module | Depends on | Role |
 |---|---|---|
@@ -96,7 +96,7 @@ Scheduled sends and snoozes are stored in `actions.sqlite`; the agent checks for
 
 ## Wire format
 
-`MCPSurface` builds every result from `MailModel` DTOs through one encoder (`MailJSON`): snake_case keys, ISO 8601 dates. Each tool declares an `outputSchema`, and every result is validated against it before it is sent; a result that doesn't match is replaced by `internal_error` rather than sent. Text from mail is wrapped as `{ "text": …, "untrusted_content": true }`, and results that carry it are marked in `_meta`. The server targets MCP specification revision 2025-11-25.
+`MCPSurface` builds every result from `MailModel` DTOs through one encoder (`MailJSON`): snake_case keys, ISO 8601 dates. Each tool declares an `outputSchema`, and every result is validated against it before it is sent; a result that doesn't match is replaced by `internal_error` rather than sent. Text from mail is wrapped as `{ "text": …, "untrusted_content": true }`, and results that carry it are marked in `_meta`. The server targets MCP specification revision 2025-11-25. The SDK can also serve 2026-07-28; `MailMCPServer` turns that off until E11 in the [plan](../PLAN.md).
 
 ## Where to look
 

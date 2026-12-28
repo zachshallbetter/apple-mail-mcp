@@ -20,13 +20,13 @@ enum MailPrompts {
         Prompt(
             name: "summarize_thread", title: "Summarize thread",
             description: "Summarize a conversation: who said what, decisions, open questions.",
-            arguments: [.init(name: "thread_id", description: "Thread or message ID.", required: true)]),
+            arguments: [.init(name: "thread_id", description: "Thread or message ID.", isRequired: true)]),
         Prompt(
             name: "draft_reply", title: "Draft reply",
             description: "Write a reply as a draft in Mail for the user to review. Never sends.",
             arguments: [
-                .init(name: "message_id", description: "The message to reply to.", required: true),
-                .init(name: "intent", description: "What the reply should say.", required: true),
+                .init(name: "message_id", description: "The message to reply to.", isRequired: true),
+                .init(name: "intent", description: "What the reply should say.", isRequired: true),
             ]),
         Prompt(
             name: "daily_digest", title: "Daily digest",
@@ -87,6 +87,6 @@ enum MailPrompts {
             throw .unknownPrompt(name)
         }
         return GetPrompt.Result(
-            description: all.first { $0.name == name }?.description, messages: [.user(.text(text: text))])
+            messages: [.user(.text(text))], description: all.first { $0.name == name }?.description)
     }
 }
