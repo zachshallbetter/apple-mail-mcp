@@ -71,9 +71,10 @@ public final class TimedActionStore: Sendable {
             let fd = open(path, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0o600)
             guard fd >= 0 else { throw MailServiceError.internalError(reason: "cannot open actions store") }
             var info = stat()
-            let valid =
-                fstat(fd, &info) == 0 && info.st_mode & S_IFMT == S_IFREG && info.st_uid == getuid()
-                && info.st_nlink == 1 && info.st_mode & 0o077 == 0
+            let hasInfo = fstat(fd, &info) == 0
+            let isRegularFile = (info.st_mode & S_IFMT) == S_IFREG
+            let isOwnerOnly = info.st_uid == getuid() && (info.st_mode & 0o077) == 0
+            let valid = hasInfo && isRegularFile && isOwnerOnly && info.st_nlink == 1
             close(fd)
             guard valid else { throw MailServiceError.policyDenied(reason: "unsafe actions store") }
             journalPath = path

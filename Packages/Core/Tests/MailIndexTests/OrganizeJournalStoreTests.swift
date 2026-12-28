@@ -272,4 +272,25 @@ extension OrganizeJournalStoreTests {
             await #expect(throws: MailServiceError.self) { try await store.organizeRecover(now: now) }
         }
     }
+
+    @Test func openingRefusesLooseLinkedOrSymlinkedStores() async throws {
+        try await withStore { _, path in
+            let files = FileManager.default
+            #expect(throws: Never.self) { try TimedActionStore(path: path) }
+            try files.setAttributes([.posixPermissions: 0o640], ofItemAtPath: path)
+            #expect(throws: MailServiceError.policyDenied(reason: "unsafe actions store")) {
+                try TimedActionStore(path: path)
+            }
+            try files.setAttributes([.posixPermissions: 0o600], ofItemAtPath: path)
+            try files.linkItem(atPath: path, toPath: path + ".hard")
+            #expect(throws: MailServiceError.policyDenied(reason: "unsafe actions store")) {
+                try TimedActionStore(path: path)
+            }
+            try files.removeItem(atPath: path + ".hard")
+            try files.createSymbolicLink(atPath: path + ".soft", withDestinationPath: path)
+            #expect(throws: MailServiceError.internalError(reason: "cannot open actions store")) {
+                try TimedActionStore(path: path + ".soft")
+            }
+        }
+    }
 }

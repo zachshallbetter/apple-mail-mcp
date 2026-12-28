@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 619,
-    "includedBytes": 3585268,
+    "includedBytes": 3586486,
     "excludedCounts": {
       "extension": 196,
       "unselected-profile": 10
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "2f49428d2af89cfadb41861edfa8631d3f2732b5",
+        "commit": "c7a151446e446df45cfc0f5be1a061fa3a2a7a47",
         "branch": "fix/organize-receipts",
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/apple-mail-mcp.git"
       }
     ]
   },
-  "aggregateSourceDigest": "8cc8f2e5ebde82e237b6e38aa0fc4a6a0f0fe0fc2bedabd8c704c6e2d8d5398d",
+  "aggregateSourceDigest": "7ca5b3a3f8f3a946c39189b545e2ee5080d717860f5cae91804678d44ab5e601",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1124,8 +1124,8 @@
     },
     {
       "path": "Packages/Core/Sources/MailIndex/TimedActionStore.swift",
-      "bytes": 30110,
-      "sha256": "58a3342d2afdc70b6d018a305d9cd6525e83da18be9cba22d3d303b1630ebed3"
+      "bytes": 30204,
+      "sha256": "43e22d38ab938b9e28fcedf83415582c0089ec90744b2c4752277120fb71e6d6"
     },
     {
       "path": "Packages/Core/Sources/MailIndex/Triage.swift",
@@ -1619,8 +1619,8 @@
     },
     {
       "path": "Packages/Core/Tests/MailIndexTests/OrganizeJournalStoreTests.swift",
-      "bytes": 15226,
-      "sha256": "747787200ccce89fa8d35923079052cdaecfb07c5512ccf060b7819023e06ec0"
+      "bytes": 16350,
+      "sha256": "b9bcf41dee3d52726564b62e4ab6fdd67a031beb78b3412fad6513c95a40bce2"
     },
     {
       "path": "Packages/Core/Tests/MailIndexTests/OrganizeRecoveryWorkflowStoreTests.swift",
