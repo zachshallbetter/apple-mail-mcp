@@ -57,7 +57,11 @@ extension AppleMailWriteService {
         let first = try await h.service.archiveMessages(ids: [id])
         #expect(first.outcomes.first?.status == .unverified)
         #expect(first.outcomes.first?.error == .timeout)
-        try await Task.sleep(for: .milliseconds(250))
+        // Wait for the late completion itself: a fixed sleep can end before it on a loaded machine.
+        let deadline = ContinuousClock.now.advanced(by: .seconds(10))
+        while !finished.withLock({ $0 }), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
         #expect(finished.withLock { $0 })
         let retry = try await h.service.archiveMessages(ids: [id])
         #expect(retry == first)

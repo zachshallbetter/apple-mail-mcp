@@ -82,7 +82,7 @@ The shim holds no permissions and no data. It only relays MCP to the agent, whic
 
 ## What it can do
 
-69 tools, 4 prompts and 5 resources. The [tool reference](docs/reference/tools.md) is generated from the server's own tool list.
+74 tools, 4 prompts and 5 resources. The [tool reference](docs/reference/tools.md) is generated from the server's own tool list.
 
 | Area | Tools |
 |---|---|
@@ -92,6 +92,7 @@ The shim holds no permissions and no data. It only relays MCP to the agent, whic
 | Triage | `triage_inbox`, `list_subscriptions` |
 | Drafts | `create_draft`, `update_draft`, `create_reply_draft`, `create_forward_draft`, `create_redirect_draft`, `discard_draft` |
 | Organize | `move_messages`, `copy_messages`, `set_message_state`, `archive_messages`, `trash_messages`, `plan_batch`, `apply_plan`, `create_mailbox`, `rename_mailbox`, `delete_mailbox` |
+| Organize receipts | `list_pending_organize_operations`, `get_organize_operation`, `resume_organize_operation`, `reconcile_organize_operation`, `cancel_organize_operation` |
 | Send | `request_send`, `get_send_status`, `schedule_send`, `get_scheduled_send`, `list_scheduled_sends`, `cancel_scheduled_send` |
 | Rules | `list_rules`, `create_rule`, `update_rule`, `delete_rule`, `get_rule_change_status` |
 | Follow-up and snooze | `set_follow_up`, `list_follow_ups`, `cancel_follow_up`, `snooze_messages`, `get_snooze_status`, `list_snoozed`, `unsnooze_messages` |

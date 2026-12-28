@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 619,
-    "includedBytes": 3583492,
+    "includedBytes": 3585268,
     "excludedCounts": {
       "extension": 196,
       "unselected-profile": 10
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "acc0e5a0e4be4f00257c88f6953ea649f54e22ac",
+        "commit": "2f49428d2af89cfadb41861edfa8631d3f2732b5",
         "branch": "fix/organize-receipts",
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/apple-mail-mcp.git"
       }
     ]
   },
-  "aggregateSourceDigest": "42b5372b548a8ab4e812f89fff7538bfb6dc599d9edb909df1a325cfa6dd1528",
+  "aggregateSourceDigest": "8cc8f2e5ebde82e237b6e38aa0fc4a6a0f0fe0fc2bedabd8c704c6e2d8d5398d",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -2249,8 +2249,8 @@
     },
     {
       "path": "Packages/Core/Tests/MailServiceTests/OrganizeTimeoutTests.swift",
-      "bytes": 4637,
-      "sha256": "639be33b49e39b6fb3ca722298b23aa72b6d891ebe02f545ded754f88de7a598"
+      "bytes": 4896,
+      "sha256": "2d85b6f5f9876f0f98efaa3c82be106fbf09e5fe48dede3ae61110b88c7a7caa"
     },
     {
       "path": "Packages/Core/Tests/MailServiceTests/OrganizeWorkflowTests.swift",
@@ -2314,8 +2314,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 12741,
-      "sha256": "71e097cccc8865643a1481c7e1e7c92cf44b784f5f3d999e78cff2fe1c9d787a"
+      "bytes": 12916,
+      "sha256": "f6336570620963cc24b61428233640db2fabcd8017a4c85edfde4e2ea229423a"
     },
     {
       "path": "SECURITY.md",
@@ -2349,8 +2349,8 @@
     },
     {
       "path": "docs/PRD.md",
-      "bytes": 20047,
-      "sha256": "43759b5b8d2ebb5529d8bf21ddb1af9257898824bb71acf7c58b89750d1da951"
+      "bytes": 20463,
+      "sha256": "07c3d28f5549052ee9e3d2814a911e37b35d4bbdacd5eb05ec9b36a3ba6761a7"
     },
     {
       "path": "docs/README.md",
@@ -2569,8 +2569,8 @@
     },
     {
       "path": "docs/guide/features.md",
-      "bytes": 24149,
-      "sha256": "8eaf608ba473fd5339c9166b156522748860d836b955f43b3a6ca1499fc40d65"
+      "bytes": 25075,
+      "sha256": "d9f9dec51f824e37148d4e90d9732e7894912741853cd8f68b3d8e9bed97759b"
     },
     {
       "path": "docs/guide/getting-started.md",

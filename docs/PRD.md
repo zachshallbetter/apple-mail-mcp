@@ -72,6 +72,9 @@ Message content in results sits in fields marked `untrusted_content: true`, both
 | `set_message_state` | read, flagged, flag color, junk; applies to every copy of a message outside Trash |
 | `archive_messages` | the account's archive mailbox |
 | `trash_messages` | to Trash (`destructiveHint: true`); never deletes permanently |
+| `get_organize_operation` / `list_pending_organize_operations` | stored receipts for move, archive and trash, by the required `operation_key`; unsettled requests (decision 0028) |
+| `resume_organize_operation` / `cancel_organize_operation` | continue or drop only the messages never sent to Mail |
+| `reconcile_organize_operation` | read where an uncertain message is now and update its receipt; never moves mail |
 | `plan_batch` / `apply_plan` | build a dry-run plan from a query and a set of actions; apply only if the snapshot still matches |
 
 ### Compose (drafts)
