@@ -71,18 +71,22 @@ import Testing
         }
     }
 
+    private func waitUntil(_ condition: () async -> Bool) async throws {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(30))
+        while !(await condition()) {
+            try #require(ContinuousClock.now < deadline)
+            try await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
     @Test func lateSuccessIsObservedWithoutASecondMove() async throws {
-        let finished = Mutex(false)
+        // The move stays outstanding until the test releases it, so neither check depends on machine speed.
+        let held = Mutex<CheckedContinuation<Void, Never>?>(nil)
         let h = try await Harness(
             settings: policy(),
             responder: { call in
                 if call.handler == .inspectRelocation { return .list([.string("ok"), .int(0), .int(1)]) }
-                await withCheckedContinuation { continuation in
-                    DispatchQueue.global().asyncAfter(deadline: .now() + 0.15) {
-                        finished.withLock { $0 = true }
-                        continuation.resume()
-                    }
-                }
+                await withCheckedContinuation { continuation in held.withLock { $0 = continuation } }
                 return relocation()
             }, scriptTimeout: .milliseconds(20))
         defer { h.cleanup() }
@@ -93,8 +97,9 @@ import Testing
         let early = try await h.service.reconcileOrganize(key: req.key)
         #expect(early.items.first?.state == .uncertain)
         #expect(h.calls(.inspectRelocation).isEmpty)
-        try await Task.sleep(for: .milliseconds(250))
-        #expect(finished.withLock { $0 })
+        try await waitUntil { held.withLock { $0 != nil } }
+        held.withLock { $0 }?.resume()
+        try await waitUntil { !(await h.service.bridge.hasUnsettledExecution) }
         let reconciled = try await h.service.reconcileOrganize(key: req.key)
         #expect(reconciled.items.first?.state == .reconciled)
         #expect(h.calls(.moveMessage).count == 1)

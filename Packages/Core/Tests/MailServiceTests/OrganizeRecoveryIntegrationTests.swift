@@ -42,7 +42,7 @@ import XPCProtocol
                 return taken
             }?.resume()
         }
-        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        let deadline = ContinuousClock.now.advanced(by: .seconds(30))
         while waiting.withLock({ $0 == nil }), ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(10))
         }

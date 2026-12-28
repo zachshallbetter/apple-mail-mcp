@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 619,
-    "includedBytes": 3586486,
+    "includedBytes": 3586834,
     "excludedCounts": {
       "extension": 196,
       "unselected-profile": 10
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "c7a151446e446df45cfc0f5be1a061fa3a2a7a47",
+        "commit": "365f4a5cc97fbdbbeab8d5f63f76f597e73af03f",
         "branch": "fix/organize-receipts",
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/apple-mail-mcp.git"
       }
     ]
   },
-  "aggregateSourceDigest": "7ca5b3a3f8f3a946c39189b545e2ee5080d717860f5cae91804678d44ab5e601",
+  "aggregateSourceDigest": "bab14ebcf624656fbfe144d88e80a91caaab2b8e64bda5933f5a2e4d9b060e6f",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -2219,8 +2219,8 @@
     },
     {
       "path": "Packages/Core/Tests/MailServiceTests/DurableOrganizeTests.swift",
-      "bytes": 6856,
-      "sha256": "9f53780f43fec247dbcdf7e7344d14db972258b30b0b123a12eb25838f230311"
+      "bytes": 7203,
+      "sha256": "4273735cb0f2b2f084e4bac40d77c084804a2c75f1f83af700f0114d50f164a4"
     },
     {
       "path": "Packages/Core/Tests/MailServiceTests/FollowUpTests.swift",
@@ -2239,8 +2239,8 @@
     },
     {
       "path": "Packages/Core/Tests/MailServiceTests/OrganizeRecoveryIntegrationTests.swift",
-      "bytes": 7892,
-      "sha256": "50458e6094e396d9f85243b6a1ae62683bafef4665bbcc7040738ff2b90aa62f"
+      "bytes": 7893,
+      "sha256": "33d1f1fb36d44117563df473bcae7f8b09ca732f5bb9cd58c65ab9afdac888b1"
     },
     {
       "path": "Packages/Core/Tests/MailServiceTests/OrganizeTests.swift",
@@ -2250,7 +2250,7 @@
     {
       "path": "Packages/Core/Tests/MailServiceTests/OrganizeTimeoutTests.swift",
       "bytes": 4896,
-      "sha256": "2d85b6f5f9876f0f98efaa3c82be106fbf09e5fe48dede3ae61110b88c7a7caa"
+      "sha256": "408e7744a17a611479323401b3a528499f83a8041ae0c7cce277b7e26005cc6c"
     },
     {
       "path": "Packages/Core/Tests/MailServiceTests/OrganizeWorkflowTests.swift",

@@ -58,7 +58,7 @@ extension AppleMailWriteService {
         #expect(first.outcomes.first?.status == .unverified)
         #expect(first.outcomes.first?.error == .timeout)
         // Wait for the late completion itself: a fixed sleep can end before it on a loaded machine.
-        let deadline = ContinuousClock.now.advanced(by: .seconds(10))
+        let deadline = ContinuousClock.now.advanced(by: .seconds(30))
         while !finished.withLock({ $0 }), ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(10))
         }
