@@ -22,7 +22,7 @@ struct PromptTests {
             ]
             for (name, arguments, needle) in cases {
                 let result = try await h.client.getPrompt(name: name, arguments: arguments)
-                guard case .text(let text) = try #require(result.messages.first).content else {
+                guard case .text(let text, _, _) = try #require(result.messages.first).content else {
                     Issue.record("\(name): not text")
                     continue
                 }
@@ -34,7 +34,7 @@ struct PromptTests {
 
     @Test func draftReplyNeverAsksToSend() throws {
         let result = try MailPrompts.messages(name: "draft_reply", arguments: ["message_id": "m", "intent": "x"])
-        guard case .text(let text) = try #require(result.messages.first).content else {
+        guard case .text(let text, _, _) = try #require(result.messages.first).content else {
             Issue.record("not text")
             return
         }

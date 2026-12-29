@@ -33,7 +33,7 @@ The biggest risk is S1: whether a signed agent really holds the permissions inst
 | E8 | On-device intelligence | embeddings search, thread summaries within 4,096 tokens, triage, awaiting-reply |
 | E9 | Qualification | fixture corpus, golden tests, perf benchmarks, security review, macOS 26 + 27 runs, Inspector checks |
 | E10 | Distribution | release script, notarized DMG, tap, `.mcpb`, README and docs, CONTRIBUTING/SECURITY |
-| E11 | Protocol 2026-07-28 | server works with 2026-07-28 clients (SDK upgrade or an adapter), conformance suite passes |
+| E11 | Protocol 2026-07-28 | server works with 2026-07-28 clients (swift-sdk 1.0.0 supports it; `MailMCPServer` is pinned to the handshake revisions until this lands), conformance suite passes |
 
 ## 3. Spikes (E2)
 

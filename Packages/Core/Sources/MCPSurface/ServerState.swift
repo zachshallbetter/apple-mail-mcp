@@ -1,7 +1,7 @@
 import MCP
 
-/// Resource subscriptions for the connection. The SDK declares a `subscriptions` set and never uses it (S10),
-/// so the set lives here. One server instance serves one connection (stdio).
+/// Resource subscriptions for the connection: which URIs `resources/subscribe` asked for. One server instance
+/// serves one connection (stdio).
 actor SubscriptionRegistry {
     private var uris: Set<String> = []
 
@@ -11,8 +11,9 @@ actor SubscriptionRegistry {
     var all: Set<String> { uris }
 }
 
-/// Minimum log level set by `logging/setLevel`. The SDK delivers every message regardless (S10), so the
-/// filter is ours. Severity order is RFC 5424, as in the MCP logging spec.
+/// Minimum log level set by `logging/setLevel`. The SDK's own filter sends every level until the client sets one;
+/// ours starts at `info`, so the per-call debug messages stay off by default. Severity order is RFC 5424, as in the
+/// MCP logging spec.
 actor LogFilter {
     private var minimum: LogLevel
 

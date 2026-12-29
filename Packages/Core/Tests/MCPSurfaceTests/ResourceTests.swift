@@ -68,21 +68,21 @@ struct ResourceTests {
 
     @Test func readsAttachmentTextWithTheUntrustedMarker() async throws {
         try await Harness.run { h in
-            let contents = try await h.client.readResource(uri: "mail://message/msg_1/attachment/0")
+            let contents = try await h.client.readResource(uri: "mail://message/msg_1/attachment/0").contents
             let first = try #require(contents.first)
-            #expect(first.text?.contains("extracted") == true)
-            #expect(first._meta?["untrusted_content"] == .bool(true))
+            #expect(first.bodyText?.contains("extracted") == true)
+            #expect(first.meta?["untrusted_content"] == .bool(true))
         }
     }
 
     @Test func readsAccounts() async throws {
         try await Harness.run { h in
-            let contents = try await h.client.readResource(uri: "mail://accounts")
+            let contents = try await h.client.readResource(uri: "mail://accounts").contents
             let content = try #require(contents.first)
             #expect(content.uri == "mail://accounts")
             #expect(content.mimeType == "application/json")
-            #expect(content._meta?["untrusted_content"] == nil)
-            let json = try JSONDecoder().decode(Value.self, from: Data(try #require(content.text).utf8))
+            #expect(content.meta?["untrusted_content"] == nil)
+            let json = try JSONDecoder().decode(Value.self, from: Data(try #require(content.bodyText).utf8))
             #expect(
                 json.objectValue?["accounts"]?.arrayValue?.first?.objectValue?["email_addresses"] == ["me@example.test"]
             )
@@ -91,8 +91,8 @@ struct ResourceTests {
 
     @Test func readsMailboxByID() async throws {
         try await Harness.run { h in
-            let content = try #require(try await h.client.readResource(uri: "mail://mailbox/mbx_2").first)
-            let json = try JSONDecoder().decode(Value.self, from: Data(try #require(content.text).utf8))
+            let content = try #require(try await h.client.readResource(uri: "mail://mailbox/mbx_2").contents.first)
+            let json = try JSONDecoder().decode(Value.self, from: Data(try #require(content.bodyText).utf8))
             #expect(json.objectValue?["path"] == "[Gmail]/All Mail")
             #expect(json.objectValue?["role"] == "allMail")
         }
@@ -101,9 +101,9 @@ struct ResourceTests {
     @Test func messageAndThreadResourcesAreMarkedUntrusted() async throws {
         try await Harness.run { h in
             for uri in ["mail://message/msg_1", "mail://thread/thr_1"] {
-                let content = try #require(try await h.client.readResource(uri: uri).first)
-                #expect(content._meta?["untrusted_content"] == .bool(true), "\(uri)")
-                let json = try JSONDecoder().decode(Value.self, from: Data(try #require(content.text).utf8))
+                let content = try #require(try await h.client.readResource(uri: uri).contents.first)
+                #expect(content.meta?["untrusted_content"] == .bool(true), "\(uri)")
+                let json = try JSONDecoder().decode(Value.self, from: Data(try #require(content.bodyText).utf8))
                 if uri.contains("message") {
                     let subject = json.objectValue?["summary"]?.objectValue?["subject"]?.objectValue
                     #expect(subject?["untrusted_content"] == .bool(true))
@@ -171,12 +171,7 @@ struct SubscriptionAndLoggingTests {
             #expect(try await h.server.notifyResourceUpdated(uri: a) == true)
             #expect(await eventually { await h.events.updatedURIs == [a] })
 
-            // Unsubscribe via the raw request: the client API has no wrapper at 0.12.1, and
-            // `ResourceUnsubscribe.Parameters` has no public initializer, so build it by decoding.
-            let parameters = try JSONDecoder().decode(
-                ResourceUnsubscribe.Parameters.self, from: Data("{\"uri\":\"\(a)\"}".utf8))
-            let context = try await h.client.send(ResourceUnsubscribe.request(parameters))
-            _ = try await context.value
+            _ = try await h.client.send(UnsubscribeFromResource.request(.init(uri: a))).value
             try await h.client.subscribeToResource(uri: b)
             #expect(try await h.server.notifyResourceUpdated(uri: a) == false)
             #expect(try await h.server.notifyResourceUpdated(uri: b) == true)
@@ -198,7 +193,7 @@ struct SubscriptionAndLoggingTests {
 
     @Test func logLevelFiltersOutgoingMessages() async throws {
         try await Harness.run { h in
-            try await h.client.setLoggingLevel(.warning)
+            _ = try await h.client.send(SetLoggingLevel.request(.init(level: .warning))).value
             await h.server.log(level: .debug, logger: "t", data: "debug")
             await h.server.log(level: .info, logger: "t", data: "info")
             await h.server.log(level: .warning, logger: "t", data: "warning")
@@ -207,7 +202,7 @@ struct SubscriptionAndLoggingTests {
             let levels = await h.events.logs.map(\.level)
             #expect(levels == [.warning, .emergency])
 
-            try await h.client.setLoggingLevel(.debug)
+            _ = try await h.client.send(SetLoggingLevel.request(.init(level: .debug))).value
             await h.server.log(level: .debug, logger: "t", data: "debug2")
             #expect(await eventually { await h.events.logs.count == 3 })
         }
@@ -226,7 +221,7 @@ struct SubscriptionAndLoggingTests {
             #expect(!"\(info.data)".contains("SECRET"))
 
             // At warning, info-level failure logs are filtered but internal errors still arrive.
-            try await h.client.setLoggingLevel(.warning)
+            _ = try await h.client.send(SetLoggingLevel.request(.init(level: .warning))).value
             let before = await h.events.logs.count
             _ = try await h.call("get_message", ["id": "msg_SECRET"])
             await fake.setFailure(.internalError(reason: "x"))

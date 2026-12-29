@@ -12,7 +12,7 @@
       "mountOrAddress": "https://modelcontextprotocol.io/specification/2025-11-25",
       "authorityRole": "normative: target protocol for v1 (docs/decisions/0007)",
       "license": "Apache-2.0 (MIT for unrelicensed prior contributions)",
-      "notes": "Revision implemented by swift-sdk 0.12.1."
+      "notes": "Revision served through swift-sdk 1.0.0 (handshake configuration)."
     },
     {
       "id": "mcp-spec-2026-07-28",
@@ -30,13 +30,13 @@
       "id": "swift-sdk",
       "kind": "library",
       "required": true,
-      "version": "0.12.1",
-      "revisionOrDigest": "git:a0ae212ebf6eab5f754c3129608bc5557637e605",
-      "canonicalSource": "https://github.com/modelcontextprotocol/swift-sdk/releases/tag/0.12.1",
+      "version": "1.0.0",
+      "revisionOrDigest": "git:b91d1f08f156dafb5028e59f652b02a2ead029fa",
+      "canonicalSource": "https://github.com/modelcontextprotocol/swift-sdk/releases/tag/1.0.0",
       "mountOrAddress": "https://github.com/modelcontextprotocol/swift-sdk.git",
       "authorityRole": "implementation dependency: MCP protocol layer (MCPSurface module only)",
       "license": "Apache-2.0 / MIT transition (LICENSE at pinned commit)",
-      "notes": "Supports spec 2025-11-25 and earlier."
+      "notes": "Supports spec 2026-07-28, 2025-11-25 and earlier."
     },
     {
       "id": "grdb-swift",

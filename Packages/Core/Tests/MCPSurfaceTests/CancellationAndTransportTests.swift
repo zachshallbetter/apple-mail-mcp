@@ -22,7 +22,7 @@ struct CancellationAndTransportTests {
             #expect(await eventually { await fake.getMessageStarted })
             #expect(await fake.observedCancellation == false)
 
-            try await h.client.cancelRequest(context.requestID, reason: "test")
+            try await h.client.cancelRequest(context.id, reason: "test")
             #expect(await eventually { await fake.observedCancellation })
 
             // The server is still responsive afterwards.
@@ -42,7 +42,7 @@ struct CancellationAndTransportTests {
             // A second tool answers while the first is still waiting on the service.
             let status = try await h.call("list_accounts")
             #expect(status.isError != true)
-            try await h.client.cancelRequest(blocked.requestID)
+            try await h.client.cancelRequest(blocked.id)
             #expect(await eventually { await fake.observedCancellation })
         }
     }
