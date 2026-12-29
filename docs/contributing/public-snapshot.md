@@ -18,7 +18,7 @@ Subsequent changes from private development must be ported as reviewed source
 patches, never merged or cherry-picked with private ancestry. Review new docs,
 fixtures, commit identities and reachable objects before any public push.
 
-This initial snapshot does not include the pending durable organize-operation fix.
+The initial public root does not include the durable organize-operation fix; subsequent candidates must qualify that change separately.
 Timeouts can leave uncertain write outcomes; do not retry a timed-out organize batch
 without checking its actual state. Publication is not installation or deployment
 approval, and this snapshot has not been qualified for a live-Mail rollout.

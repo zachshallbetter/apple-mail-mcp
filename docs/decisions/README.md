@@ -33,6 +33,8 @@ A record is not rewritten once accepted. A later record amends or supersedes it 
 | [0025](0025-calendar-invites.md) | Calendar invites | accepted; answering left out after its live check failed |
 | [0026](0026-app-store-edition.md) | App Store edition | accepted; no store edition after spike S11 failed |
 | [0027](0027-standing-cleanups.md) | Standing Inbox cleanups | accepted |
+| [0028](0028-organize-operation-journal.md) | Durable organize operation receipts | accepted |
+| [0029](0029-coordinated-journal-rollout.md) | Coordinated journal rollout and rollback | proposed |
 
 ## Spike reports
 

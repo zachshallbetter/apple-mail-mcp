@@ -109,6 +109,39 @@ actor FakeWriteService: MailWriteService {
         return writeResult(ids)
     }
 
+    func organizeMessages(_ request: OrganizeRequest) async throws(MailServiceError) -> OrganizeReceipt {
+        try enter("organizeMessages")
+        organizeArgs.append((request.action.rawValue, request.ids, request.destinationID))
+        return journalReceipt(request)
+    }
+    func pendingOrganize() async throws(MailServiceError) -> [OrganizeReceipt] {
+        try enter("pendingOrganize")
+        return []
+    }
+    func organizeStatus(key: String) async throws(MailServiceError) -> OrganizeReceipt {
+        try enter("organizeStatus")
+        return journalReceipt(OrganizeRequest(key: key, action: .archive, ids: ["msg_1"]))
+    }
+    func resumeOrganize(key: String) async throws(MailServiceError) -> OrganizeReceipt {
+        try await organizeStatus(key: key)
+    }
+    func reconcileOrganize(key: String) async throws(MailServiceError) -> OrganizeReceipt {
+        try await organizeStatus(key: key)
+    }
+    func cancelOrganize(key: String) async throws(MailServiceError) -> OrganizeReceipt {
+        try await organizeStatus(key: key)
+    }
+    private func journalReceipt(_ request: OrganizeRequest) -> OrganizeReceipt {
+        OrganizeReceipt(
+            operationID: "00000000-0000-0000-0000-000000000002", action: request.action,
+            createdAt: Fixture.date, updatedAt: Fixture.date, accountIDs: ["acc_1"],
+            items: request.ids.enumerated().map { ordinal, id in
+                OrganizeItemReceipt(
+                    ordinal: ordinal, messageID: id, accountID: "acc_1", sourceID: "mbx_1",
+                    destinationID: request.destinationID ?? "mbx_2", destinationAccountID: "acc_1", state: .verified)
+            })
+    }
+
     func archiveMessages(ids: [String]) async throws(MailServiceError) -> WriteResult {
         organizeArgs.append(("archive", ids, nil))
         try enter("archiveMessages")
@@ -390,15 +423,37 @@ let writeToolCases: [ToolCase] = [
         name: "create_redirect_draft", arguments: ["message_id": "msg_1", "to": [ann]], carriesMessageContent: true),
     ToolCase(name: "discard_draft", arguments: ["draft_id": "msg_d"], carriesMessageContent: false),
     ToolCase(
-        name: "move_messages", arguments: ["ids": ["msg_1", "msg_2"], "to_mailbox_id": "mbx_2"],
+        name: "move_messages",
+        arguments: [
+            "operation_key": "00000000-0000-0000-0000-000000000001", "ids": ["msg_1", "msg_2"],
+            "to_mailbox_id": "mbx_2",
+        ],
         carriesMessageContent: false),
     ToolCase(
         name: "copy_messages", arguments: ["ids": ["msg_1"], "to_mailbox_id": "mbx_2"], carriesMessageContent: false),
     ToolCase(
         name: "set_message_state", arguments: ["ids": ["msg_1"], "read": true, "flag_color": 3],
         carriesMessageContent: false),
-    ToolCase(name: "archive_messages", arguments: ["ids": ["msg_1"]], carriesMessageContent: false),
-    ToolCase(name: "trash_messages", arguments: ["ids": ["msg_1"]], carriesMessageContent: false),
+    ToolCase(
+        name: "archive_messages",
+        arguments: ["operation_key": "00000000-0000-0000-0000-000000000001", "ids": ["msg_1"]],
+        carriesMessageContent: false),
+    ToolCase(
+        name: "trash_messages", arguments: ["operation_key": "00000000-0000-0000-0000-000000000001", "ids": ["msg_1"]],
+        carriesMessageContent: false),
+    ToolCase(name: "list_pending_organize_operations", arguments: [:], carriesMessageContent: false),
+    ToolCase(
+        name: "get_organize_operation", arguments: ["operation_key": "00000000-0000-0000-0000-000000000001"],
+        carriesMessageContent: false),
+    ToolCase(
+        name: "resume_organize_operation", arguments: ["operation_key": "00000000-0000-0000-0000-000000000001"],
+        carriesMessageContent: false),
+    ToolCase(
+        name: "reconcile_organize_operation", arguments: ["operation_key": "00000000-0000-0000-0000-000000000001"],
+        carriesMessageContent: false),
+    ToolCase(
+        name: "cancel_organize_operation", arguments: ["operation_key": "00000000-0000-0000-0000-000000000001"],
+        carriesMessageContent: false),
     ToolCase(
         name: "plan_batch",
         arguments: [
@@ -506,6 +561,10 @@ let expectedHints: [String: Hints] = {
                 "delete_cleanup", "run_cleanup",
             ].contains(name),
             idempotent: [
+                "move_messages", "archive_messages", "trash_messages", "get_organize_operation",
+                "list_pending_organize_operations",
+                "resume_organize_operation",
+                "reconcile_organize_operation", "cancel_organize_operation",
                 "set_message_state", "get_send_status", "list_rules", "get_rule_change_status", "list_follow_ups",
                 "get_snooze_status", "list_snoozed", "list_signatures", "list_templates", "save_template",
                 "get_scheduled_send", "list_scheduled_sends", "triage_inbox", "list_cleanups", "preview_cleanup",
@@ -558,7 +617,9 @@ struct WriteToolTests {
                 #expect(
                     tool.annotations.readOnlyHint
                         == [
-                            "get_send_status", "list_rules", "get_rule_change_status", "list_follow_ups",
+                            "get_organize_operation", "list_pending_organize_operations", "get_send_status",
+                            "list_rules", "get_rule_change_status",
+                            "list_follow_ups",
                             "get_snooze_status", "list_snoozed", "list_signatures", "list_templates",
                             "get_scheduled_send", "list_scheduled_sends", "triage_inbox", "list_cleanups",
                             "preview_cleanup", "get_cleanup_change_status", "review_cleanups",
@@ -648,7 +709,8 @@ struct WriteToolTests {
     @Test func organizeResultsKeepPerMessageOutcomes() async throws {
         try await Harness.run(writeService: FakeWriteService()) { h in
             let result = try #require(
-                try await h.call("trash_messages", ["ids": ["msg_1"]]).structuredContent?.objectValue)
+                try await h.call("copy_messages", ["ids": ["msg_1"], "to_mailbox_id": "mbx_2"]).structuredContent?
+                    .objectValue)
             let outcomes = try #require(result["outcomes"]?.arrayValue)
             #expect(outcomes.count == 2)
             let bad = try #require(outcomes[1].objectValue)
@@ -676,7 +738,9 @@ struct WriteToolTests {
                 ["message_id": "m", "to": [ann], "body": "F", "include_attachments": false])
             _ = try await h.call(
                 "set_message_state", ["ids": ["a", "b"], "flagged": true, "flag_color": 6, "junk": false])
-            _ = try await h.call("move_messages", ["ids": ["a"], "to_mailbox_id": "mbx_2"])
+            _ = try await h.call(
+                "move_messages",
+                ["operation_key": "00000000-0000-0000-0000-000000000001", "ids": ["a"], "to_mailbox_id": "mbx_2"])
         }
         let drafts = await fake.draftInputs
         #expect(drafts[0].accountID == "acc_1" && drafts[0].from == "me@example.test")
@@ -756,10 +820,18 @@ struct WriteToolTests {
 
     static let ids51: Value = .array((0..<51).map { .string("m\($0)") })
     static let bad: [Bad] = [
+        Bad(tool: "archive_messages", arguments: ["ids": ["msg_1"]], field: "operation_key"),
         // Limits and shapes
-        Bad(tool: "move_messages", arguments: ["ids": ids51, "to_mailbox_id": "b"], field: "ids"),
-        Bad(tool: "trash_messages", arguments: ["ids": ids51], field: "ids"),
-        Bad(tool: "archive_messages", arguments: ["ids": []], field: "ids"),
+        Bad(
+            tool: "move_messages",
+            arguments: ["operation_key": "00000000-0000-0000-0000-000000000001", "ids": ids51, "to_mailbox_id": "b"],
+            field: "ids"),
+        Bad(
+            tool: "trash_messages", arguments: ["operation_key": "00000000-0000-0000-0000-000000000001", "ids": ids51],
+            field: "ids"),
+        Bad(
+            tool: "archive_messages", arguments: ["operation_key": "00000000-0000-0000-0000-000000000001", "ids": []],
+            field: "ids"),
         Bad(tool: "copy_messages", arguments: ["ids": ["a"]], field: "to_mailbox_id"),
         Bad(tool: "set_message_state", arguments: ["ids": ["a"], "flag_color": 7], field: "flag_color"),
         Bad(tool: "set_message_state", arguments: ["ids": ["a"], "flag_color": -1], field: "flag_color"),
@@ -858,7 +930,9 @@ struct WriteToolTests {
         let fake = FakeWriteService()
         try await Harness.run(writeService: fake) { h in
             let ids: Value = .array((0..<50).map { .string("m\($0)") })
-            let result = try await h.call("move_messages", ["ids": ids, "to_mailbox_id": "b"])
+            let result = try await h.call(
+                "move_messages",
+                ["operation_key": "00000000-0000-0000-0000-000000000001", "ids": ids, "to_mailbox_id": "b"])
             #expect(result.isError != true)
         }
     }

@@ -55,13 +55,14 @@ final class OneShot<Value: Sendable>: Sendable {
 /// cannot hold a caller past the deadline plus a short grace period.
 ///
 /// `@unchecked Sendable`: `NSXPCConnection` is not annotated `Sendable`. Safe because the connection is fully
-/// configured and resumed in `init`, never reconfigured afterwards, and this type only calls
-/// `remoteObjectProxyWithErrorHandler(_:)` and `invalidate()`, which Apple documents as thread-safe.
+/// configured before use and never reconfigured afterwards. Managed replacement is synchronized, and each
+/// request retains its own connection. Requests only use the thread-safe proxy and invalidation entry points.
 public final class XPCMailClient: MailReadService, MailWriteService, @unchecked Sendable {
     /// Time the client waits beyond the deadline for the server's own timeout reply.
     static let deadlineGrace: Duration = .milliseconds(500)
 
-    private let connection: NSXPCConnection
+    private let connection: NSXPCConnection?
+    private let connectionManager: XPCConnectionManager?
     private let configuration: XPCConfiguration
 
     /// Configures `connection` (interface, optional peer requirement) and resumes it.
@@ -70,6 +71,7 @@ public final class XPCMailClient: MailReadService, MailWriteService, @unchecked 
         configuration.applyPeerRequirement(to: connection)
         connection.resume()
         self.connection = connection
+        self.connectionManager = nil
         self.configuration = configuration
     }
 
@@ -77,7 +79,17 @@ public final class XPCMailClient: MailReadService, MailWriteService, @unchecked 
         self.init(connection: NSXPCConnection(listenerEndpoint: endpoint), configuration: configuration)
     }
 
-    public func invalidate() { connection.invalidate() }
+    /// Reconnects future requests after permanent connection invalidation. Never retries an in-flight request.
+    public init(configuration: XPCConfiguration, connectionFactory: @escaping @Sendable () -> NSXPCConnection) {
+        self.connection = nil
+        self.configuration = configuration
+        self.connectionManager = XPCConnectionManager(configuration: configuration, factory: connectionFactory)
+    }
+
+    public func invalidate() {
+        connectionManager?.close()
+        connection?.invalidate()
+    }
 
     // MARK: MailReadService
 
@@ -220,6 +232,25 @@ public final class XPCMailClient: MailReadService, MailWriteService, @unchecked 
         -> WriteResult
     {
         try await perform(.setMessageState, SetMessageStateArguments(ids: ids, change: change))
+    }
+
+    public func organizeMessages(_ request: OrganizeRequest) async throws(MailServiceError) -> OrganizeReceipt {
+        try await perform(.organizeMessages, request)
+    }
+    public func pendingOrganize() async throws(MailServiceError) -> [OrganizeReceipt] {
+        try await perform(.pendingOrganize, EmptyArguments())
+    }
+    public func organizeStatus(key: String) async throws(MailServiceError) -> OrganizeReceipt {
+        try await perform(.organizeStatus, IDArguments(id: key))
+    }
+    public func resumeOrganize(key: String) async throws(MailServiceError) -> OrganizeReceipt {
+        try await perform(.resumeOrganize, IDArguments(id: key))
+    }
+    public func cancelOrganize(key: String) async throws(MailServiceError) -> OrganizeReceipt {
+        try await perform(.cancelOrganize, IDArguments(id: key))
+    }
+    public func reconcileOrganize(key: String) async throws(MailServiceError) -> OrganizeReceipt {
+        try await perform(.reconcileOrganize, IDArguments(id: key))
     }
 
     public func archiveMessages(ids: [String]) async throws(MailServiceError) -> WriteResult {
@@ -378,7 +409,10 @@ public final class XPCMailClient: MailReadService, MailWriteService, @unchecked 
     /// (0025), so they get longer than the default.
     static func timeout(for method: XPCMethod, default fallback: Duration) -> Duration {
         switch method {
-        case .setFollowUp, .cancelFollowUp, .checkInvite: max(fallback, .seconds(120))
+        case .setFollowUp, .cancelFollowUp, .checkInvite, .organizeMessages, .resumeOrganize, .reconcileOrganize,
+            .moveMessages, .copyMessages, .setMessageState, .archiveMessages, .trashMessages, .applyPlan, .runCleanup,
+            .restoreCleanupMessages:
+            max(fallback, .seconds(120))
         default: fallback
         }
     }
@@ -401,6 +435,14 @@ public final class XPCMailClient: MailReadService, MailWriteService, @unchecked 
             throw Self.serviceError(for: error)
         }
 
+        let connection: NSXPCConnection
+        if let manager = connectionManager {
+            connection = try manager.connection()
+        } else if let existing = self.connection {
+            connection = existing
+        } else {
+            throw .internalError(reason: "xpc connection unavailable")
+        }
         let shot = OneShot<Result<Data, MailServiceError>>()
         let proxy = connection.remoteObjectProxyWithErrorHandler { _ in
             shot.complete(.failure(.internalError(reason: "xpc connection lost")))

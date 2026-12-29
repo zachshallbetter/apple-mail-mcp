@@ -64,7 +64,63 @@ public final class MailRuntime: Sendable {
             }
         }
 
-        let bridge = MailScriptBridge(runner: MailScriptRunner(executor: AppleScriptExecutor()))
+        let auditPath = supportDirectory.appendingPathComponent("audit.log").path
+        let audit: AuditLog
+        do {
+            audit = try AuditLog(configuration: AuditLogConfiguration(path: auditPath))
+        } catch {
+            throw MailRuntimeError(description: "cannot open the audit log: \(error)")
+        }
+        do { try SupportFiles.restrictFile(auditPath) } catch {
+            throw MailRuntimeError(description: "cannot secure the audit log: \(error)")
+        }
+        // Follow-ups and snoozes live beside the index, not in it, so a rebuilt index keeps them (decision 0022).
+        let actionsPath = supportDirectory.appendingPathComponent("actions.sqlite").path
+        // Fail closed if an existing installation lost its durable state; do not silently create a fresh journal.
+        if !FileManager.default.fileExists(atPath: actionsPath),
+            FileManager.default.fileExists(atPath: supportDirectory.appendingPathComponent("audit.log").path)
+        {
+            throw MailRuntimeError(
+                description: "actions.sqlite is missing from an existing installation; recovery required")
+        }
+        let writerLease: JournalWriterLease
+        do {
+            writerLease = try JournalWriterLease(path: actionsPath + ".writer-lock")
+        } catch { throw MailRuntimeError(description: "journal writer ownership unavailable: \(error)") }
+        let timedActions: TimedActionStore
+        do {
+            timedActions = try TimedActionStore(
+                path: actionsPath,
+                organizeCheckpointObserver: { (before, after) async throws(MailServiceError) in
+                    do throws(PolicyError) { try await audit.advanceOrganizeCheckpoint(from: before, to: after) } catch
+                    { throw error.serviceError }
+                })
+        } catch {
+            throw MailRuntimeError(description: "cannot open the follow-up store: \(error)")
+        }
+        for suffix in ["", "-wal", "-shm"] where FileManager.default.fileExists(atPath: actionsPath + suffix) {
+            do { try SupportFiles.restrictFile(actionsPath + suffix) } catch {
+                throw MailRuntimeError(description: "cannot secure the follow-up store: \(error)")
+            }
+        }
+
+        let bridge = MailScriptBridge(
+            runner: MailScriptRunner(
+                executor: AppleScriptExecutor(),
+                beforeDispatch: { (handler) async throws(MailServiceError) in
+                    try writerLease.validate()
+                    if !handler.isReadOnly {
+                        let checkpoint = try await timedActions.organizeCheckpoint()
+                        do throws(PolicyError) {
+                            try await audit.advanceOrganizeCheckpoint(from: checkpoint, to: checkpoint)
+                        } catch { throw error.serviceError }
+                    }
+                    if !handler.isReadOnly,
+                        try await timedActions.organizeHasHolds(excluding: MailMutationContext.operationID)
+                    {
+                        throw .sourceBusy
+                    }
+                }))
         let embedder = NLSentenceEmbedder()
         let contacts = SystemContactsDirectory()
         let calendar = SystemCalendarDirectory()
@@ -96,30 +152,6 @@ public final class MailRuntime: Sendable {
             // Asked for on the first check_invite (decisions 0018, 0025); refused, it answers from mail alone.
             calendar: calendar)
 
-        // Follow-ups and snoozes live beside the index, not in it, so a rebuilt index keeps them (decision 0022).
-        let actionsPath = supportDirectory.appendingPathComponent("actions.sqlite").path
-        let timedActions: TimedActionStore
-        do {
-            timedActions = try TimedActionStore(path: actionsPath)
-        } catch {
-            throw MailRuntimeError(description: "cannot open the follow-up store: \(error)")
-        }
-        for suffix in ["", "-wal", "-shm"] where FileManager.default.fileExists(atPath: actionsPath + suffix) {
-            do { try SupportFiles.restrictFile(actionsPath + suffix) } catch {
-                throw MailRuntimeError(description: "cannot secure the follow-up store: \(error)")
-            }
-        }
-
-        let auditPath = supportDirectory.appendingPathComponent("audit.log").path
-        let audit: AuditLog
-        do {
-            audit = try AuditLog(configuration: AuditLogConfiguration(path: auditPath))
-        } catch {
-            throw MailRuntimeError(description: "cannot open the audit log: \(error)")
-        }
-        do { try SupportFiles.restrictFile(auditPath) } catch {
-            throw MailRuntimeError(description: "cannot secure the audit log: \(error)")
-        }
         let registry = SendConfirmationRegistry(settings: settings, audit: audit)
         let writer = AppleMailWriteService(
             resolver: MailResolver(store: store), reader: readService, bridge: bridge, settings: settings, audit: audit,
@@ -127,7 +159,9 @@ public final class MailRuntime: Sendable {
             refresh: { touched in
                 await engine.markHot(messageIDs: touched)
                 do { _ = try await engine.syncNow() } catch { log("refresh after write failed: \(error)") }
-            }, timedActions: timedActions)
+            }, timedActions: timedActions,
+            journalScope: "uid:\(getuid());service:\(Bundle.main.bundleIdentifier ?? "direct-mail-service")",
+            validateJournalOwnership: { () throws(MailServiceError) in try writerLease.validate() })
         self.engine = engine
         self.readService = readService
         self.writer = writer

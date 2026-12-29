@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import GRDB
 import MailModel
@@ -54,14 +55,47 @@ public final class TimedActionStore: Sendable {
         }
     }
 
-    private let queue: DatabaseQueue
+    let queue: DatabaseQueue
+    let organizeCommitGate = OrganizeCommitGate()
+    let organizeCheckpointObserver: (@Sendable (String, String) async throws(MailServiceError) -> Void)?
+    let journalPath: String
+    let journalDevice: dev_t
+    let journalInode: ino_t
 
-    public init(path: String) throws(MailServiceError) {
+    public init(
+        path: String,
+        organizeCheckpointObserver: (@Sendable (String, String) async throws(MailServiceError) -> Void)? = nil
+    ) throws(MailServiceError) {
+        self.organizeCheckpointObserver = organizeCheckpointObserver
         do {
+            let fd = open(path, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0o600)
+            guard fd >= 0 else { throw MailServiceError.internalError(reason: "cannot open actions store") }
+            var info = stat()
+            let hasInfo = fstat(fd, &info) == 0
+            let isRegularFile = (info.st_mode & S_IFMT) == S_IFREG
+            let isOwnerOnly = info.st_uid == getuid() && (info.st_mode & 0o077) == 0
+            let valid = hasInfo && isRegularFile && isOwnerOnly && info.st_nlink == 1
+            close(fd)
+            guard valid else { throw MailServiceError.policyDenied(reason: "unsafe actions store") }
+            journalPath = path
+            journalDevice = info.st_dev
+            journalInode = info.st_ino
             var configuration = Configuration()
             configuration.busyMode = .timeout(5)
+            configuration.prepareDatabase { db in
+                try db.execute(sql: "PRAGMA synchronous = FULL")
+            }
             queue = try DatabaseQueue(path: path, configuration: configuration)
             try Self.migrator.migrate(queue)
+            try queue.read { db in
+                guard
+                    try Int.fetchOne(db, sql: "SELECT format_version FROM organize_journal_meta WHERE singleton=1") == 1
+                else {
+                    throw MailServiceError.schemaUnsupported(fingerprint: "organize-journal")
+                }
+            }
+        } catch let error as MailServiceError {
+            throw error
         } catch let error as DatabaseError {
             throw mapDatabaseError(error)
         } catch {
@@ -155,6 +189,20 @@ public final class TimedActionStore: Sendable {
                         restored INTEGER NOT NULL DEFAULT 0,
                         PRIMARY KEY (run_id, message_id)
                     ) STRICT, WITHOUT ROWID;
+                    """)
+        }
+        migrator.registerMigration("v4-organize-journal") { db in
+            try Self.createOrganizeJournal(db)
+        }
+        migrator.registerMigration("v5-organize-recovery-workflows") { db in
+            try db.execute(
+                sql: """
+                    ALTER TABLE organize_items ADD COLUMN dispatch_boot TEXT;
+                    ALTER TABLE cleanups ADD COLUMN last_run_id TEXT;
+                    CREATE TABLE organize_cleanup_links (
+                        operation_id TEXT PRIMARY KEY NOT NULL REFERENCES organize_operations(id) ON DELETE CASCADE,
+                        run_id TEXT NOT NULL REFERENCES cleanup_runs(id), restoring INTEGER NOT NULL CHECK(restoring IN (0,1))
+                    ) STRICT;
                     """)
         }
         return migrator
@@ -471,17 +519,18 @@ public final class TimedActionStore: Sendable {
                         arguments: [runID, move.messageID, move.from, move.to])
                 }
                 try db.execute(
-                    sql: "UPDATE cleanups SET last_run_at = ?, last_run_moved = ? WHERE id = ?",
-                    arguments: [Self.seconds(at), moves.count, cleanup.id])
+                    sql: "UPDATE cleanups SET last_run_at = ?, last_run_moved = ?, last_run_id = ? WHERE id = ?",
+                    arguments: [Self.seconds(at), moves.count, runID, cleanup.id])
                 // Restored moves outlive the horizon: they keep the cleanup from moving those messages again.
                 try db.execute(
                     sql: """
                         DELETE FROM cleanup_moves
-                        WHERE restored = 0 AND run_id IN (SELECT id FROM cleanup_runs WHERE at < ?)
+                        WHERE restored = 0 AND run_id NOT IN (SELECT run_id FROM organize_cleanup_links) AND run_id IN (SELECT id FROM cleanup_runs WHERE at < ?)
                         """,
                     arguments: [horizon])
                 try db.execute(
-                    sql: "DELETE FROM cleanup_runs WHERE at < ? AND id NOT IN (SELECT run_id FROM cleanup_moves)",
+                    sql:
+                        "DELETE FROM cleanup_runs WHERE at < ? AND id NOT IN (SELECT run_id FROM cleanup_moves) AND id NOT IN (SELECT run_id FROM organize_cleanup_links)",
                     arguments: [horizon])
             }
         }

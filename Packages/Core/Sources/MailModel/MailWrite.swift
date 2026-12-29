@@ -116,12 +116,14 @@ public struct MessageStateChange: Codable, Sendable, Hashable {
     }
 }
 
-/// Outcome for one message in an organize call. Calls never stop at the first failure.
+/// Outcome for one message in an organize call. A bounded pass may leave IDs unattempted.
+/// `failed/cancelled` means the organize item was not dispatched; `unverified/timeout` or
+/// `unverified/cancelled` means it may have applied. Reconcile before retrying uncertain items.
 public struct WriteOutcome: Codable, Sendable, Hashable {
     public enum Status: String, Codable, Sendable, Hashable {
         /// Applied and confirmed by read-back.
         case verified
-        /// Mail reported success but the read-back did not confirm it.
+        /// The write may have applied, but completion or read-back did not confirm it.
         case unverified
         case failed
         /// Already in the requested state; nothing was done.
@@ -131,11 +133,14 @@ public struct WriteOutcome: Codable, Sendable, Hashable {
     public var id: String
     public var status: Status
     public var error: MailServiceError?
+    /// Journal key for a covered workflow item; retain for status after a partial result.
+    public var operationKey: String?
 
-    public init(id: String, status: Status, error: MailServiceError? = nil) {
+    public init(id: String, status: Status, error: MailServiceError? = nil, operationKey: String? = nil) {
         self.id = id
         self.status = status
         self.error = error
+        self.operationKey = operationKey
     }
 }
 
@@ -221,6 +226,12 @@ public struct SendStatus: Codable, Sendable, Hashable {
 
 /// Write operations (0.2–0.3). Implemented by the agent; called by the shim over XPC.
 public protocol MailWriteService: Sendable {
+    func organizeMessages(_ request: OrganizeRequest) async throws(MailServiceError) -> OrganizeReceipt
+    func pendingOrganize() async throws(MailServiceError) -> [OrganizeReceipt]
+    func organizeStatus(key: String) async throws(MailServiceError) -> OrganizeReceipt
+    func resumeOrganize(key: String) async throws(MailServiceError) -> OrganizeReceipt
+    func cancelOrganize(key: String) async throws(MailServiceError) -> OrganizeReceipt
+    func reconcileOrganize(key: String) async throws(MailServiceError) -> OrganizeReceipt
     func createDraft(_ input: DraftInput) async throws(MailServiceError) -> DraftResult
     func updateDraft(id: String, patch: DraftPatch) async throws(MailServiceError) -> DraftResult
     func createReplyDraft(

@@ -30,7 +30,7 @@ public enum AuditReason: String, Sendable, Hashable, CaseIterable {
 
 /// What a digest in the log was computed from.
 public enum AuditDigestField: String, Sendable, Hashable, CaseIterable {
-    case draft, subject, body, recipients, sender, query, path, name, rule, snooze, schedule, cleanup
+    case draft, subject, body, recipients, sender, query, path, name, rule, snooze, schedule, cleanup, journal
 }
 
 /// SHA-256 helpers for anything personal. The log stores only the hex.
@@ -123,6 +123,8 @@ public struct AuditLogConfiguration: Sendable, Hashable {
 public actor AuditLog: AuditSink {
     private let configuration: AuditLogConfiguration
     private let clock: any PolicyClock
+    private var journalAnchorLoaded = false
+    private var journalAnchor: String?
 
     public init(configuration: AuditLogConfiguration, clock: any PolicyClock = SystemPolicyClock()) {
         self.configuration = configuration
@@ -150,6 +152,71 @@ public actor AuditLog: AuditSink {
             throw error
         }
         close(fd)
+    }
+
+    /// Decision 0028: checkpoint an actions.sqlite generation/revision in the existing fsynced audit format.
+    /// A DB-only rollback or missing/rotated anchor fails closed. Rolling back BOTH independent stores cannot be
+    /// detected locally and is an explicitly prohibited restore procedure.
+    public func advanceOrganizeCheckpoint(from before: String, to after: String) throws(PolicyError) {
+        if !journalAnchorLoaded {
+            journalAnchor = try loadOrganizeAnchor()
+            journalAnchorLoaded = true
+        }
+        let previous = AuditDigest.sha256Hex(before)
+        let next = AuditDigest.sha256Hex(after)
+        if let anchor = journalAnchor {
+            guard anchor == previous else {
+                throw .auditInvalidField("journal rollback or checkpoint mismatch; recovery required")
+            }
+        } else {
+            guard before.hasSuffix(":0") else {
+                throw .auditInvalidField("journal checkpoint missing; recovery required")
+            }
+        }
+        if journalAnchor == next { return }
+        try append(AuditEntry(operation: .organizeCheckpoint, outcome: .verified, digests: [.journal: next]))
+        journalAnchor = next
+    }
+
+    private func loadOrganizeAnchor() throws(PolicyError) -> String? {
+        for suffix in [""] + (1...configuration.maxRotatedFiles).map({ ".\($0)" }) {
+            let fd = open(configuration.path + suffix, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+            if fd < 0 {
+                if errno == ENOENT { continue }
+                throw .auditIO(operation: "checkpoint-open", errno: errno)
+            }
+            var info = stat()
+            guard fstat(fd, &info) == 0, info.st_mode & S_IFMT == S_IFREG, info.st_uid == getuid(),
+                info.st_mode & 0o077 == 0, info.st_nlink == 1, info.st_size >= 0,
+                info.st_size <= configuration.maxBytes + 65_536
+            else {
+                close(fd)
+                throw .auditInvalidField("unsafe journal checkpoint log")
+            }
+            let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+            let data: Data
+            do {
+                data = try handle.readToEnd() ?? Data()
+                try handle.close()
+            } catch { throw .auditIO(operation: "checkpoint-read", errno: EIO) }
+            for line in data.split(separator: 10).reversed() {
+                let object: [String: Any]
+                do {
+                    guard let parsed = try JSONSerialization.jsonObject(with: Data(line)) as? [String: Any] else {
+                        throw PolicyError.auditInvalidField("invalid checkpoint log")
+                    }
+                    object = parsed
+                } catch { throw .auditInvalidField("invalid checkpoint log") }
+                if object["op"] as? String == WriteOperation.organizeCheckpoint.rawValue {
+                    guard let digest = (object["digests"] as? [String: String])?["journal"], Self.isValidDigest(digest)
+                    else {
+                        throw .auditInvalidField("invalid journal checkpoint")
+                    }
+                    return digest
+                }
+            }
+        }
+        return nil
     }
 
     // MARK: Encoding

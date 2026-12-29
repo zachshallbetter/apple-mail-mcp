@@ -80,7 +80,7 @@ let package = Package(
         .testTarget(name: "XPCProtocolTests", dependencies: ["XPCProtocol"], swiftSettings: strict),
         .testTarget(name: "MailScriptingTests", dependencies: ["MailScripting"], swiftSettings: strict),
         .testTarget(name: "MailPolicyTests", dependencies: ["MailPolicy"], swiftSettings: strict),
-        .testTarget(name: "MailServiceTests", dependencies: ["MailService"], swiftSettings: strict),
+        .testTarget(name: "MailServiceTests", dependencies: ["MailService", "XPCProtocol"], swiftSettings: strict),
         .testTarget(name: "AppleMailMCPTests", dependencies: ["AppleMailMCP"], swiftSettings: strict),
     ]
 )

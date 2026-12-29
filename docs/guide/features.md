@@ -22,7 +22,7 @@ Everything Apple Mail MCP does, what it deliberately doesn't do, and what is pro
 | [The app](#the-app) | Menu-bar app for setup, confirmations, settings and activity |
 | [Safety](#safety-and-policy) | Off-by-default sending, read-back checks, allowlists, audit log, untrusted-content marking |
 
-The server offers 69 tools, 4 prompts and 5 resource types.
+The server offers 74 tools, 4 prompts and 5 resource types.
 
 ## Reading and search
 
@@ -108,6 +108,17 @@ Drafts never send. Sending is a separate, confirmed step.
 - `set_message_state` sets read, flagged, flag colour (0–6) or junk. A message with copies in several mailboxes changes in all of them, except copies in Trash.
 - `trash_messages` moves to Trash. No tool deletes a message permanently.
 - `create_mailbox`, `rename_mailbox` and `delete_mailbox` manage mailboxes. A mailbox is deleted only when it is empty. These tools can be turned off for a build.
+
+### Receipts and retries
+
+`move_messages`, `archive_messages` and `trash_messages` need an `operation_key`, a UUID the client makes up for each request and keeps. The server records each message's outcome under that key ([decision 0028](../decisions/0028-organize-operation-journal.md)):
+
+- Calling again with the same key and messages returns the stored receipt; it never moves mail twice.
+- After a timeout or a lost connection, `get_organize_operation` shows what happened, and `list_pending_organize_operations` finds requests that aren't settled.
+- `resume_organize_operation` continues only with messages that were never sent to Mail, and `cancel_organize_operation` drops them.
+- A message whose outcome is unknown is held, not retried. `reconcile_organize_operation` checks where it is now, without moving it.
+
+[Organize receipts and recovery](../contributing/organize-timeout-recovery.md) has the states and limits.
 
 ### Batch plans
 

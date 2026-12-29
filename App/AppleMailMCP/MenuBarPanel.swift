@@ -40,7 +40,9 @@ final class MenuBarItem: NSObject {
 
     /// Redraws the icon for the model's condition, and again whenever it changes.
     private func showCondition() {
-        let condition = withObservationTracking { model.condition } onChange: {
+        let condition = withObservationTracking {
+            model.condition
+        } onChange: {
             Task { @MainActor in MenuBarItem.shared?.showCondition() }
         }
         guard let button = item.button else { return }
@@ -68,7 +70,12 @@ final class MenuBarItem: NSObject {
         if wantsPanel {
             model.refresh()
             popover.show(relativeTo: sender.bounds, of: sender, preferredEdge: .minY)
-            popover.contentViewController?.view.window?.makeKey()
+            if let window = popover.contentViewController?.view.window {
+                window.makeKey()
+                // Pointer opening should not select the first footer button. Keep the normal key-view loop
+                // so Tab can still move focus to a button and display its keyboard focus indicator.
+                window.makeFirstResponder(nil)
+            }
         } else {
             model.openMainWindow()
         }

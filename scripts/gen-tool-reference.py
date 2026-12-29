@@ -78,7 +78,7 @@ SECTIONS: list[tuple[str, str | None, str, list[str]]] = [
         None,
         "Moves and state changes through Mail, each read back. Nothing is ever deleted permanently.",
         ["move_messages", "copy_messages", "set_message_state", "archive_messages", "trash_messages", "plan_batch",
-         "apply_plan"],
+         "apply_plan", "list_pending_organize_operations", "get_organize_operation", "resume_organize_operation", "reconcile_organize_operation", "cancel_organize_operation"],
     ),
     (
         "Mailboxes",

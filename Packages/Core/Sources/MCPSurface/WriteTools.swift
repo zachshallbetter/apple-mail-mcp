@@ -164,113 +164,85 @@ enum WriteTools {
 
     private static func organizeTools(service: any MailWriteService) -> [ToolDefinition] {
         let ids = WriteSchema.ids
-        return [
-            ToolDefinition(
-                name: "move_messages", title: "Move messages",
-                description: """
-                    Move up to \(WriteResult.maxIDs) messages to a mailbox. Each message gets its own outcome; \
-                    one failure does not stop the rest.
-                    """,
-                inputSchema: Schema.object(
-                    [
-                        "ids": ids,
-                        "to_mailbox_id": Schema.stringArg(description: "Destination mailbox.", minLength: 1),
-                    ], required: ["ids", "to_mailbox_id"], closed: true),
-                outputSchema: WriteSchema.result,
-                annotations: ToolDefinition.write(title: "Move messages"), carriesMessageContent: false
-            ) { args in
-                WriteWire.result(
-                    try await service.moveMessages(
-                        ids: try args.stringArray("ids"), toMailboxID: try args.string("to_mailbox_id")))
-            },
-            ToolDefinition(
-                name: "copy_messages", title: "Copy messages",
-                description: "Copy up to \(WriteResult.maxIDs) messages to a mailbox; the originals stay.",
-                inputSchema: Schema.object(
-                    [
-                        "ids": ids,
-                        "to_mailbox_id": Schema.stringArg(description: "Destination mailbox.", minLength: 1),
-                    ], required: ["ids", "to_mailbox_id"], closed: true),
-                outputSchema: WriteSchema.result,
-                annotations: ToolDefinition.write(title: "Copy messages"), carriesMessageContent: false
-            ) { args in
-                WriteWire.result(
-                    try await service.copyMessages(
-                        ids: try args.stringArray("ids"), toMailboxID: try args.string("to_mailbox_id")))
-            },
-            ToolDefinition(
-                name: "set_message_state", title: "Set message state",
-                description: """
-                    Set read, flagged, flag colour (0-6, also flags the message) or junk on up to \
-                    \(WriteResult.maxIDs) messages. Fields left out stay as they are; at least one is required. \
-                    A message with copies in several mailboxes changes in all of them (copies in Trash are left \
-                    alone while another copy exists). Repeating a call is safe.
-                    """,
-                inputSchema: Schema.object(
-                    ["ids": ids].merging(WriteSchema.stateProperties) { $1 }, required: ["ids"], closed: true),
-                outputSchema: WriteSchema.result,
-                annotations: ToolDefinition.write(title: "Set message state", idempotent: true),
-                carriesMessageContent: false
-            ) { args in
-                let change = try WriteWire.stateChange(args.values, prefix: "")
-                return WriteWire.result(
-                    try await service.setMessageState(ids: try args.stringArray("ids"), change: change))
-            },
-            ToolDefinition(
-                name: "archive_messages", title: "Archive messages",
-                description: "Move up to \(WriteResult.maxIDs) messages to their account's archive mailbox.",
-                inputSchema: Schema.object(["ids": ids], required: ["ids"], closed: true),
-                outputSchema: WriteSchema.result,
-                annotations: ToolDefinition.write(title: "Archive messages"), carriesMessageContent: false
-            ) { args in
-                WriteWire.result(try await service.archiveMessages(ids: try args.stringArray("ids")))
-            },
-            ToolDefinition(
-                name: "trash_messages", title: "Trash messages",
-                description: "Move up to \(WriteResult.maxIDs) messages to Trash. Never deletes permanently.",
-                inputSchema: Schema.object(["ids": ids], required: ["ids"], closed: true),
-                outputSchema: WriteSchema.result,
-                annotations: ToolDefinition.write(title: "Trash messages", destructive: true),
-                carriesMessageContent: false
-            ) { args in
-                WriteWire.result(try await service.trashMessages(ids: try args.stringArray("ids")))
-            },
-            ToolDefinition(
-                name: "plan_batch", title: "Plan batch",
-                description: """
-                    Dry run: match messages with a search query and describe what the actions would do, up to \
-                    \(BatchPlan.maxMessages) messages. Changes nothing. Pass the returned id to apply_plan. \
-                    Each action has a type: move or copy (to_mailbox_id), set_state (read, flagged, \
-                    flag_color, junk), archive or trash. Sample subjects are untrusted content.
-                    """,
-                inputSchema: Schema.object(
-                    [
-                        "query": Schema.stringArg(description: "Search query, as for search_messages.", minLength: 1),
-                        "actions": Schema.array(of: WriteSchema.action, ["minItems": .int(1)]),
-                    ], required: ["query", "actions"], closed: true),
-                outputSchema: WriteSchema.plan,
-                annotations: ToolDefinition.write(title: "Plan batch"), carriesMessageContent: true
-            ) { args in
-                let actions = try WriteWire.actions(try args.objectArray("actions"))
-                return try WriteWire.plan(
-                    try await service.planBatch(query: try args.string("query"), actions: actions))
-            },
-            ToolDefinition(
-                name: "apply_plan", title: "Apply plan",
-                description: """
-                    Apply a plan from plan_batch. Refused with plan_stale when the matched messages or their \
-                    state changed since the plan was made. Per-message outcomes, like the organize tools.
-                    """,
-                inputSchema: Schema.object(
-                    ["plan_id": Schema.stringArg(description: "id from plan_batch.", minLength: 1)],
-                    required: ["plan_id"], closed: true),
-                outputSchema: WriteSchema.result,
-                annotations: ToolDefinition.write(title: "Apply plan", destructive: true),
-                carriesMessageContent: false
-            ) { args in
-                WriteWire.result(try await service.applyPlan(id: try args.string("plan_id")))
-            },
+        let tools =
+            OrganizeTools.definitions(service: service) + [
+                ToolDefinition(
+                    name: "copy_messages", title: "Copy messages",
+                    description: "Copy up to \(WriteResult.maxIDs) messages to a mailbox; the originals stay.",
+                    inputSchema: Schema.object(
+                        [
+                            "ids": ids,
+                            "to_mailbox_id": Schema.stringArg(description: "Destination mailbox.", minLength: 1),
+                        ], required: ["ids", "to_mailbox_id"], closed: true),
+                    outputSchema: WriteSchema.result,
+                    annotations: ToolDefinition.write(title: "Copy messages"), carriesMessageContent: false
+                ) { args in
+                    WriteWire.result(
+                        try await service.copyMessages(
+                            ids: try args.stringArray("ids"), toMailboxID: try args.string("to_mailbox_id")))
+                },
+                ToolDefinition(
+                    name: "set_message_state", title: "Set message state",
+                    description: """
+                        Set read, flagged, flag colour (0-6, also flags the message) or junk on up to \
+                        \(WriteResult.maxIDs) messages. Fields left out stay as they are; at least one is required. \
+                        A message with copies in several mailboxes changes in all of them (copies in Trash are left \
+                        alone while another copy exists). Repeating a call is safe.
+                        """,
+                    inputSchema: Schema.object(
+                        ["ids": ids].merging(WriteSchema.stateProperties) { $1 }, required: ["ids"], closed: true),
+                    outputSchema: WriteSchema.result,
+                    annotations: ToolDefinition.write(title: "Set message state", idempotent: true),
+                    carriesMessageContent: false
+                ) { args in
+                    let change = try WriteWire.stateChange(args.values, prefix: "")
+                    return WriteWire.result(
+                        try await service.setMessageState(ids: try args.stringArray("ids"), change: change))
+                },
+                ToolDefinition(
+                    name: "plan_batch", title: "Plan batch",
+                    description: """
+                        Dry run: match messages with a search query and describe what the actions would do, up to \
+                        \(BatchPlan.maxMessages) messages. Changes nothing. Pass the returned id to apply_plan. \
+                        Each action has a type: move or copy (to_mailbox_id), set_state (read, flagged, \
+                        flag_color, junk), archive or trash. Sample subjects are untrusted content.
+                        """,
+                    inputSchema: Schema.object(
+                        [
+                            "query": Schema.stringArg(
+                                description: "Search query, as for search_messages.", minLength: 1),
+                            "actions": Schema.array(of: WriteSchema.action, ["minItems": .int(1)]),
+                        ], required: ["query", "actions"], closed: true),
+                    outputSchema: WriteSchema.plan,
+                    annotations: ToolDefinition.write(title: "Plan batch"), carriesMessageContent: true
+                ) { args in
+                    let actions = try WriteWire.actions(try args.objectArray("actions"))
+                    return try WriteWire.plan(
+                        try await service.planBatch(query: try args.string("query"), actions: actions))
+                },
+                ToolDefinition(
+                    name: "apply_plan", title: "Apply plan",
+                    description: """
+                        Apply a plan from plan_batch. Refused with plan_stale when the matched messages or their \
+                        state changed since the plan was made. Per-message outcomes, like the organize tools.
+                        """,
+                    inputSchema: Schema.object(
+                        ["plan_id": Schema.stringArg(description: "id from plan_batch.", minLength: 1)],
+                        required: ["plan_id"], closed: true),
+                    outputSchema: WriteSchema.result,
+                    annotations: ToolDefinition.write(title: "Apply plan", destructive: true),
+                    carriesMessageContent: false
+                ) { args in
+                    WriteWire.result(try await service.applyPlan(id: try args.string("plan_id")))
+                },
+            ]
+        let order = [
+            "move_messages", "copy_messages", "set_message_state", "archive_messages", "trash_messages",
+            "list_pending_organize_operations", "get_organize_operation", "resume_organize_operation",
+            "reconcile_organize_operation",
+            "cancel_organize_operation", "plan_batch", "apply_plan",
         ]
+        return tools.sorted { (order.firstIndex(of: $0.name) ?? Int.max) < (order.firstIndex(of: $1.name) ?? Int.max) }
     }
 }
 
@@ -367,7 +339,7 @@ enum WriteSchema {
         "string", ["enum": .array(["verified", "unverified", "failed", "unchanged"])])
 
     static let outcome = Schema.object(
-        ["id": Schema.string, "status": outcomeStatus, "error": error],
+        ["id": Schema.string, "status": outcomeStatus, "error": error, "operation_key": Schema.string],
         required: ["id", "status"])
 
     static let result = Schema.object(["outcomes": Schema.array(of: outcome)], required: ["outcomes"])
@@ -425,6 +397,7 @@ enum WriteWire {
     static func outcome(_ outcome: WriteOutcome) -> Value {
         var fields: [String: Value] = ["id": .string(outcome.id), "status": .string(outcome.status.rawValue)]
         if let failure = outcome.error { fields["error"] = error(failure) }
+        if let key = outcome.operationKey { fields["operation_key"] = .string(key) }
         return .object(fields)
     }
 

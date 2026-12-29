@@ -1,5 +1,7 @@
 /// Every operation the gate decides on: each `MailWriteService` method, plus the host-app click that confirms a send.
 public enum WriteOperation: String, Sendable, Hashable, CaseIterable {
+    /// Internal durability checkpoint; never a Mail mutation or client-callable action.
+    case organizeCheckpoint = "organize_journal_checkpoint"
     case createDraft = "create_draft"
     case updateDraft = "update_draft"
     case createReplyDraft = "create_reply_draft"
@@ -78,7 +80,8 @@ public enum WriteOperation: String, Sendable, Hashable, CaseIterable {
         case .requestSend, .confirmSend, .scheduleSend, .sendScheduled:
             return .send
         // Cancelling a scheduled send only stops one: it stays allowed when sending or writing is turned off.
-        case .planBatch, .sendStatus, .listRules, .ruleChangeStatus, .listFollowUps, .snoozeStatus, .listSnoozed,
+        case .organizeCheckpoint, .planBatch, .sendStatus, .listRules, .ruleChangeStatus, .listFollowUps, .snoozeStatus,
+            .listSnoozed,
             .listSignatures, .listTemplates, .scheduledSendStatus, .cancelScheduledSend, .triageInbox, .listCleanups,
             .previewCleanup, .cleanupChangeStatus, .reviewCleanups:
             return .query

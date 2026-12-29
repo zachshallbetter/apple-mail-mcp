@@ -192,13 +192,19 @@ public enum WriteVerifier {
     public static func moveOutcome(id: String, readBack: RelocationReadBack, sameMailbox: Bool = false) -> WriteOutcome
     {
         if sameMailbox { return WriteOutcome(id: id, status: .unchanged) }
-        let landed = readBack.destinationAfter == readBack.destinationBefore + 1
+        let (expected, overflow) = readBack.destinationBefore.addingReportingOverflow(1)
+        let landed =
+            !overflow && readBack.destinationBefore >= 0 && readBack.destinationAfter >= 0
+            && readBack.remainingInSource >= 0 && readBack.destinationAfter == expected
         return WriteOutcome(id: id, status: landed && readBack.remainingInSource == 0 ? .verified : .unverified)
     }
 
     /// Copy: one more in the destination and the original is still in the source.
     public static func copyOutcome(id: String, readBack: RelocationReadBack) -> WriteOutcome {
-        let landed = readBack.destinationAfter == readBack.destinationBefore + 1
+        let (expected, overflow) = readBack.destinationBefore.addingReportingOverflow(1)
+        let landed =
+            !overflow && readBack.destinationBefore >= 0 && readBack.destinationAfter >= 0
+            && readBack.remainingInSource >= 0 && readBack.destinationAfter == expected
         return WriteOutcome(id: id, status: landed && readBack.remainingInSource >= 1 ? .verified : .unverified)
     }
 

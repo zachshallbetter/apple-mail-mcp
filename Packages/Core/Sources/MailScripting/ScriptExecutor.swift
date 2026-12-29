@@ -42,6 +42,7 @@ public enum ScriptHandler: String, Sendable, Hashable, CaseIterable {
     case composeForward = "compose_forward"
     case composeRedirect = "compose_redirect"
     case readMessage = "read_message"
+    case inspectRelocation = "inspect_relocation"
     case moveMessage = "move_message"
     case copyMessage = "copy_message"
     case archiveMessage = "archive_message"
@@ -59,6 +60,15 @@ public enum ScriptHandler: String, Sendable, Hashable, CaseIterable {
     case createReminder = "create_reminder"
     case deleteReminder = "delete_reminder"
     case listSignatures = "list_signatures"
+}
+
+extension ScriptHandler {
+    public var isReadOnly: Bool {
+        switch self {
+        case .readMessage, .inspectRelocation, .accountAddresses, .listRules, .readRule, .listSignatures: true
+        default: false
+        }
+    }
 }
 
 /// One handler call. `timeoutSeconds` is sent to the script as the first handler parameter (Mail's own event

@@ -79,3 +79,16 @@ It offers tools, prompts, resources with subscriptions, and logging. Clients tha
 ## Development builds without the app
 
 For development, the same `apple-mail-mcp` executable runs on its own when it is not inside an app bundle ("direct mode"). It then indexes Mail and drives it in one process, and macOS attributes Full Disk Access and Automation to whatever app launched it, usually your terminal or MCP client. That is the trade-off the app exists to avoid, so use direct mode only for development. See [Development](../contributing/development.md#direct-mode).
+
+## Connection recovery
+
+Each bundled client keeps one connection to the configured launchd agent. The operating system manages the
+agent process; opening another MCP client does not create an independent Mail writer. If a connection becomes
+permanently invalid, the next request creates a fresh connection with the same service name and peer-signature
+requirement. Explicitly closing a client prevents further reconnection. Transient interruption uses XPC's normal
+reconnection behavior.
+
+Connection recovery never resends a failed request, including reads. A lost write reply is an uncertain outcome:
+inspect its durable operation receipt before deciding whether anything can resume. Reconnecting a client does
+not prove an old Apple event has finished and does not authorize a process replacement, restart, or journal
+rollback. The separate coordinated-rollout requirements still apply.
